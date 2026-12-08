@@ -126,7 +126,7 @@ func (sl *Initial) WriteConfig(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, sl.InitialConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}

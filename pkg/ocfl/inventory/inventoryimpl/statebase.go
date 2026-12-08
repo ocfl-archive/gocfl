@@ -136,7 +136,7 @@ func (s *stateBase) FileChecksum(path string) string {
 }
 
 func (s *stateBase) Check(version *inventory.VersionNumber, manifestDigests []string, manifestDigestsLower []string) error {
-	logPaths := []string{}
+	var logPaths []string
 	if s.Err() != nil {
 		s.logger.ValidationError(validation.E050, "invalid state format in version '%s': %v", version, s.Err().Error())
 	}

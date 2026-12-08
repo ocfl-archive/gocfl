@@ -203,7 +203,7 @@ func addFileTest(t *testing.T, test inventoryTest) {
 
 	fileList := resManifest.GetFilesFlat()
 	for file := range fileList {
-		if !slices.Contains(test.expectedFilesFlat, strings.TrimSpace(string(file))) {
+		if !slices.Contains(test.expectedFilesFlat, strings.TrimSpace(file)) {
 			log.Println(file)
 			t.Errorf(
 				"file '%s' not in expected file list, expected '%s'",

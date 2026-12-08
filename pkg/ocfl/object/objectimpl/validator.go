@@ -269,7 +269,7 @@ func (val *validator) checkFilesAndVersions() error {
 func (val *validator) walkVersionFiles(versionStrings []*inventory.VersionNumber) (map[string][]string, []string, error) {
 	inv := val.GetInventory()
 	objectContentFiles := map[string][]string{}
-	objectFilesFlat := []string{}
+	var objectFilesFlat []string
 
 	for _, ver := range versionStrings {
 		verStr := ver.String()
@@ -556,7 +556,7 @@ func (val *validator) calculateFileChecksums(versionFS fs.FS, version *inventory
 	if err != nil {
 		return errors.Wrapf(err, "cannot open file '%s'", fpath)
 	}
-	defer fp.Close()
+	defer func() { _ = fp.Close() }()
 
 	css, err := checksum.Copy(digestAlgorithms, fp, &checksum.NullWriter{})
 	if err != nil {

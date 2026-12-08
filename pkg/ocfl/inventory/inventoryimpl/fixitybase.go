@@ -193,7 +193,7 @@ func (f *FixityBase) Check(fileManifest map[checksum.DigestAlgorithm]map[string]
 			if !ok {
 				return errors.Errorf("checksum for '%s' not created", digestAlg)
 			}
-			var digests = []string{}
+			var digests []string
 			for digest, files := range fixity {
 				csFilenames, ok := csFiles[digest]
 				if !ok {
@@ -220,7 +220,7 @@ func (f *FixityBase) Check(fileManifest map[checksum.DigestAlgorithm]map[string]
 		}
 		// check consistency and format
 		//todo: what happens with digests?
-		digests := []string{}
+		var digests []string
 		for digest, files := range fixity {
 			lowerDigest := strings.ToLower(digest)
 			if _, found := slices.BinarySearch(digests, lowerDigest); found {

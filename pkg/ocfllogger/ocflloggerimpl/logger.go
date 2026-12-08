@@ -1,4 +1,4 @@
-// Package ocfllogger provides a logging interface for OCFL operations that integrates
+// Package ocflloggerimpl provides a logging interface for OCFL operations that integrates
 // with the OCFL validation system. It wraps a standard logger and adds functionality
 // to track validation errors and maintain OCFL-specific context.
 package ocflloggerimpl

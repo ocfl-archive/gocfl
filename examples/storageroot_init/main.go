@@ -43,7 +43,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to create vfs: %v", err)
 	}
-	defer vfs.Close()
+	defer func() { _ = vfs.Close() }()
 
 	// Register the local filesystem (OS-specific root) to the VFS.
 	if err := vfsrw.AddLocal(vfs, nil); err != nil {
@@ -66,10 +66,11 @@ func main() {
 
 	// Execute the initialization process using the helper function.
 	// This creates the necessary OCFL structure (e.g., ocfl_layout.json, namaste file) on disk.
-	_, err = ocfl.InitStorageRoot(ctx, storageRootFS, nil, ocflVer, checksum.DigestSHA512, nil, logger)
+	sr, err := ocfl.InitStorageRoot(ctx, storageRootFS, nil, ocflVer, checksum.DigestSHA512, nil, logger)
 	if err != nil {
 		log.Fatalf("failed to initialize storage root at '%s': %v", srPath, err)
 	}
+	defer func() { _ = sr.Close() }()
 
 	fmt.Printf("OCFL Storage Root successfully initialized at '%s'.\n", srPath)
 }

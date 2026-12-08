@@ -114,7 +114,7 @@ func (manager *GOCFLExtensionManager[T]) Load(data jsontext.Value, _ fs.FS) erro
 
 // Terminate shuts down all managed extensions.
 func (manager *GOCFLExtensionManager[T]) Terminate() error {
-	var errs = []error{}
+	var errs []error
 	for _, ext := range manager.extensions {
 		if err := ext.Terminate(); err != nil {
 			errs = append(errs, errors.Wrapf(err, "cannot terminate '%s'", ext.GetName()))
@@ -242,7 +242,7 @@ func excludeExtensions[E extension.Extension](list []E, exclusionSort []string) 
 
 	// find out, which have to be deleted
 	var first = true
-	var remove = []int{}
+	var remove []int
 	for num, entry := range list {
 		/*
 			if entry == nil {
@@ -296,7 +296,6 @@ func (manager *GOCFLExtensionManager[T]) Finalize() {
 	manager.newVersion = organize(manager, manager.newVersion, object.ExtensionNewVersionName)
 }
 
-// Extension
 // IsRegistered returns true if the extension is registered.
 func (manager *GOCFLExtensionManager[T]) IsRegistered() bool {
 	return true
@@ -321,21 +320,24 @@ func (manager *GOCFLExtensionManager[T]) WriteConfig(fsys appendfs.FS) error {
 			return errors.Wrapf(err, "cannot create sub filesystem for %v/%s", fsys, ext.GetName())
 		}
 		if err := ext.WriteConfig(subFS); err != nil {
+			_ = closer.Close()
 			return errors.Wrapf(err, "cannot store '%s'", ext.GetName())
 		}
-		closer.Close()
+		if err := closer.Close(); err != nil {
+			return errors.Wrapf(err, "cannot close sub filesystem for %v/%s", fsys, ext.GetName())
+		}
 	}
 
 	subFS, closer, err := appendfs.Sub(fsys, manager.GetName())
 	if err != nil {
 		return errors.Wrapf(err, "cannot create sub filesystem for %v/%s", fsys, manager.GetName())
 	}
-	defer closer.Close()
+	defer func() { _ = closer.Close() }()
 	configWriter, err := writefs.Create(subFS, "config.json")
 	if err != nil {
 		return errors.Wrap(err, "cannot open config.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, manager.ManagerConfig, jsontext.WithIndent("   ")); err != nil {
 		return errors.Wrapf(err, "cannot encode config to file")
 	}
@@ -354,7 +356,7 @@ func (manager *GOCFLExtensionManager[T]) StoreRootLayout(fsys appendfs.FS) error
 
 // BuildStorageRootPath builds the storage root path for a given object ID.
 func (manager *GOCFLExtensionManager[T]) BuildStorageRootPath(storageRoot storageroot.StorageRoot, id string) (string, error) {
-	var errs = []error{}
+	var errs []error
 	for _, srp := range manager.storageRootPath {
 		p, err := srp.BuildStorageRootPath(storageRoot, id)
 		if err != nil {
@@ -380,7 +382,7 @@ func (manager *GOCFLExtensionManager[T]) WriteLayout(fsys appendfs.FS) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot open ocfl_layout.json")
 	}
-	defer configWriter.Close()
+	defer func() { _ = configWriter.Close() }()
 	if err := json.MarshalWrite(configWriter, struct {
 		Extension   string `json:"extension"`
 		Description string `json:"description"`
@@ -410,7 +412,7 @@ func (manager *GOCFLExtensionManager[T]) SetParams(params map[string]string) err
 
 // BuildObjectManifestPath builds the manifest path for an object file.
 func (manager *GOCFLExtensionManager[T]) BuildObjectManifestPath(originalPath string, area string) (string, error) {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.objectContentPath {
 		p, err := ocp.BuildObjectManifestPath(originalPath, area)
 		if err != nil {
@@ -427,7 +429,7 @@ func (manager *GOCFLExtensionManager[T]) BuildObjectManifestPath(originalPath st
 
 // BuildObjectStatePath builds the state path for an object file.
 func (manager *GOCFLExtensionManager[T]) BuildObjectStatePath(originalPath string, area string) (string, error) {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.objectExternalPath {
 		p, err := ocp.BuildObjectStatePath(originalPath, area)
 		if err != nil {
@@ -444,7 +446,7 @@ func (manager *GOCFLExtensionManager[T]) BuildObjectStatePath(originalPath strin
 
 // AddFileBefore is called before adding a file to an object.
 func (manager *GOCFLExtensionManager[T]) AddFileBefore(object object.VersionWriter, sourceFS fs.FS, source string, dest string, area string, isDir bool) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.contentChange {
 		if err := ocp.AddFileBefore(object, sourceFS, source, dest, area, isDir); err != nil {
 			errs = append(errs, err)
@@ -456,7 +458,7 @@ func (manager *GOCFLExtensionManager[T]) AddFileBefore(object object.VersionWrit
 
 // UpdateFileBefore is called before updating a file in an object.
 func (manager *GOCFLExtensionManager[T]) UpdateFileBefore(object object.VersionWriter, sourceFS fs.FS, source, dest, area string, isDir bool) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.contentChange {
 		if err := ocp.UpdateFileBefore(object, sourceFS, source, dest, area, isDir); err != nil {
 			errs = append(errs, err)
@@ -468,7 +470,7 @@ func (manager *GOCFLExtensionManager[T]) UpdateFileBefore(object object.VersionW
 
 // DeleteFileBefore is called before deleting a file from an object.
 func (manager *GOCFLExtensionManager[T]) DeleteFileBefore(versionWriter object.VersionWriter, dest string, area string) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.contentChange {
 		if err := ocp.DeleteFileBefore(versionWriter, dest, area); err != nil {
 			errs = append(errs, err)
@@ -480,7 +482,7 @@ func (manager *GOCFLExtensionManager[T]) DeleteFileBefore(versionWriter object.V
 
 // AddFileAfter is called after adding a file to an object.
 func (manager *GOCFLExtensionManager[T]) AddFileAfter(versionWriter object.VersionWriter, sourceFS fs.FS, source []string, internalPath, digest, area string, isDir bool) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.contentChange {
 		if err := ocp.AddFileAfter(versionWriter, sourceFS, source, internalPath, digest, area, isDir); err != nil {
 			errs = append(errs, err)
@@ -492,7 +494,7 @@ func (manager *GOCFLExtensionManager[T]) AddFileAfter(versionWriter object.Versi
 
 // UpdateFileAfter is called after updating a file in an object.
 func (manager *GOCFLExtensionManager[T]) UpdateFileAfter(object object.VersionWriter, sourceFS fs.FS, source, area string, isDir bool) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.contentChange {
 		if err := ocp.UpdateFileAfter(object, sourceFS, source, area, isDir); err != nil {
 			errs = append(errs, err)
@@ -504,7 +506,7 @@ func (manager *GOCFLExtensionManager[T]) UpdateFileAfter(object object.VersionWr
 
 // DeleteFileAfter is called after deleting a file from an object.
 func (manager *GOCFLExtensionManager[T]) DeleteFileAfter(object object.VersionWriter, dest string, area string) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.contentChange {
 		if err := ocp.DeleteFileAfter(object, dest, area); err != nil {
 			errs = append(errs, err)
@@ -516,7 +518,7 @@ func (manager *GOCFLExtensionManager[T]) DeleteFileAfter(object object.VersionWr
 
 // UpdateObjectBefore is called before updating an object.
 func (manager *GOCFLExtensionManager[T]) UpdateObjectBefore(object object.VersionWriter) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.objectChange {
 		if err := ocp.UpdateObjectBefore(object); err != nil {
 			errs = append(errs, err)
@@ -528,7 +530,7 @@ func (manager *GOCFLExtensionManager[T]) UpdateObjectBefore(object object.Versio
 
 // UpdateObjectAfter is called after updating an object.
 func (manager *GOCFLExtensionManager[T]) UpdateObjectAfter(object object.VersionWriter) error {
-	var errs = []error{}
+	var errs []error
 	for _, ocp := range manager.objectChange {
 		if err := ocp.UpdateObjectAfter(object); err != nil {
 			errs = append(errs, err)
@@ -540,7 +542,7 @@ func (manager *GOCFLExtensionManager[T]) UpdateObjectAfter(object object.Version
 
 // GetFixityDigests returns the fixity digests supported by the managed extensions.
 func (manager *GOCFLExtensionManager[T]) GetFixityDigests() []checksum.DigestAlgorithm {
-	var digests = []checksum.DigestAlgorithm{}
+	var digests []checksum.DigestAlgorithm
 	for _, ext := range manager.fixityDigest {
 		digests = append(digests, ext.GetFixityDigests()...)
 	}
@@ -586,7 +588,7 @@ func (manager *GOCFLExtensionManager[T]) GetMetadata(sourceFS fs.FS, obj object.
 
 // GetAreaPath returns the path for a given area.
 func (manager *GOCFLExtensionManager[T]) GetAreaPath(area string) (string, error) {
-	var errs = []error{}
+	var errs []error
 	for _, ext := range manager.area {
 		path, err := ext.GetAreaPath(area)
 		if err != nil {
@@ -631,7 +633,7 @@ func (manager *GOCFLExtensionManager[T]) StreamObject(versionWriter object.Versi
 		return nil
 	}
 	var wg = sync.WaitGroup{}
-	writer := []*iou.WriteIgnoreCloser{}
+	var writer []*iou.WriteIgnoreCloser
 	extErrors := make(chan error, len(manager.stream))
 	for _, ext := range manager.stream {
 		wg.Add(1)
@@ -646,7 +648,7 @@ func (manager *GOCFLExtensionManager[T]) StreamObject(versionWriter object.Versi
 			_, _ = io.Copy(io.Discard, r)
 		}(pr, ext)
 	}
-	var ws = []io.Writer{}
+	var ws []io.Writer
 	for _, w := range writer {
 		ws = append(ws, bufio.NewWriterSize(w, 1024*1024))
 	}
@@ -659,7 +661,7 @@ func (manager *GOCFLExtensionManager[T]) StreamObject(versionWriter object.Versi
 		}
 	}
 	for _, w := range writer {
-		w.ForceClose()
+		_ = w.ForceClose()
 	}
 	if err != nil {
 		return errors.Wrap(err, "cannot copy stream to actions")
@@ -667,7 +669,7 @@ func (manager *GOCFLExtensionManager[T]) StreamObject(versionWriter object.Versi
 	// wait for all actions to finish
 	wg.Wait()
 	close(extErrors)
-	var errs = []error{}
+	var errs []error
 	for err := range extErrors {
 		errs = append(errs, err)
 	}

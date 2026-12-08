@@ -91,9 +91,9 @@ func (manifest *ManifestBase) Check(csFiles map[string][]string, versionDigests 
 	slices.Sort(versionDigests)
 	versionDigests = slices.Compact(versionDigests)
 
-	digests := []string{}
-	allPaths := []string{}
-	manifests := []string{}
+	var digests []string
+	var allPaths []string
+	var manifests []string
 	for digest, paths := range manifest.Iterate() {
 		//		digest = strings.ToLower(digest)
 		if slices.Contains(digests, digest) {

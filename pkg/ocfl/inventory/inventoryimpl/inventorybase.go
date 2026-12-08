@@ -265,7 +265,7 @@ func (i *InventoryBase) IterateFiles(version *inventory.VersionNumber, fn invent
 }
 
 func (i *InventoryBase) check() error {
-	var manifestDigest = []string{}
+	var manifestDigest []string
 	var alg = i.GetDigestAlgorithm()
 	var fileManifestDigest = map[checksum.DigestAlgorithm]map[string][]string{alg: {}}
 	for digest, files := range i.GetManifest().Iterate() {
@@ -275,7 +275,7 @@ func (i *InventoryBase) check() error {
 	if err := i.GetVersions().Check(manifestDigest); err != nil {
 		return errors.WithStack(err)
 	}
-	versionDigests := []string{}
+	var versionDigests []string
 	for versionNumber, ver := range i.Versions.Iterate() {
 		state := ver.GetState()
 		if state == nil {
@@ -390,7 +390,7 @@ func (i *InventoryBase) CheckFiles(fileManifest map[checksum.DigestAlgorithm]map
 			return errors.Errorf("checksum for '%s' not created", i.GetDigestAlgorithm())
 		*/
 	}
-	var versionDigests = []string{}
+	var versionDigests []string
 	for _, ver := range i.GetVersions().Iterate() {
 		for digest, _ := range ver.GetState().Iterate() {
 			versionDigests = append(versionDigests, digest)
@@ -618,7 +618,7 @@ func (i *InventoryBase) AddFile(stateFilenames []string, manifestFilename string
 	return nil
 }
 
-// clear unmodified version
+// Clean clears unmodified version.
 func (i *InventoryBase) Clean() error {
 	i.logger.Debug()
 	// read only means nothing to do

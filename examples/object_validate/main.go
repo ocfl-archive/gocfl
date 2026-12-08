@@ -44,7 +44,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to create vfs: %v", err)
 	}
-	defer vfs.Close()
+	defer func() { _ = vfs.Close() }()
 
 	if err := vfsrw.AddLocal(vfs, &vfsrw.ZipAsFolder{
 		Enabled:   true,
@@ -84,7 +84,7 @@ func main() {
 		if err != nil {
 			logger.Fatal().Err(err).Msgf("failed to load storage root at '%v'", storageRootFS)
 		}
-		defer sr.Close()
+		defer func() { _ = sr.Close() }()
 
 		objFolder, err = sr.IdToFolder(objID)
 		if err != nil {
@@ -105,7 +105,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to load object '%s' at '%s': %v", objID, objFolder, err)
 	}
-	defer obj.Close()
+	defer func() { _ = obj.Close() }()
 
 	fmt.Printf("OCFL Object '%s' successfully loaded from folder '%s'.\n", objID, objFolder)
 

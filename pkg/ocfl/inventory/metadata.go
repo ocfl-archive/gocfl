@@ -27,9 +27,9 @@ type FilesMetadata map[string]*FileMetadata
 // Obfuscate replaces sensitive file names with random UUIDs and removes sensitive parts of metadata.
 func (fms FilesMetadata) Obfuscate() error {
 	var stringMap = map[string]string{}
-	var errs = []error{}
+	var errs []error
 	for _, fm := range fms {
-		names := []string{}
+		var names []string
 		for _, str := range fm.InternalName {
 			parts := strings.SplitN(str, "/", 3)
 			if len(parts) != 3 {
@@ -48,7 +48,7 @@ func (fms FilesMetadata) Obfuscate() error {
 	for _, fm := range fms {
 		for _, key := range maps.Keys(fm.VersionName) {
 			strs := fm.VersionName[key]
-			names := []string{}
+			var names []string
 			for _, str := range strs {
 				replace, ok := stringMap[str]
 				if !ok {
@@ -176,7 +176,7 @@ type StorageRootMetadata struct {
 
 // Obfuscate sensitive information in the storage root metadata.
 func (srm *StorageRootMetadata) Obfuscate() error {
-	var errs = []error{}
+	var errs []error
 	for _, om := range srm.Objects {
 		if err := om.Obfuscate(); err != nil {
 			errs = append(errs, err)

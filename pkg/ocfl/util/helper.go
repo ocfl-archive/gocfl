@@ -56,17 +56,17 @@ import (
  * https://www.dwheeler.com/essays/fixing-unix-linux-filenames.html
  */
 func FixFilename(fname string) string {
-	rule_1_5 := regexp.MustCompile("[\u0000-\u001F\u007F\n\r\t*?:\\[\\]\"<>|(){}&'!;]")
-	rule_2_4_6 := regexp.MustCompile(`^[\s\-~]*(.*?)\s*$`)
+	rule15 := regexp.MustCompile("[\u0000-\u001F\u007F\n\r\t*?:\\[\\]\"<>|(){}&'!;]")
+	rule246 := regexp.MustCompile(`^[\s\-~]*(.*?)\s*$`)
 
 	fname = strings.ToValidUTF8(fname, "")
 
 	names := strings.Split(fname, "/")
-	result := []string{}
+	var result []string
 
 	for _, n := range names {
-		n = rule_1_5.ReplaceAllString(n, "_")
-		n = rule_2_4_6.ReplaceAllString(n, "$1")
+		n = rule15.ReplaceAllString(n, "_")
+		n = rule246.ReplaceAllString(n, "$1")
 		result = append(result, n)
 	}
 
@@ -293,8 +293,8 @@ func sliceInsertAt[E comparable](data []E, i int, v E) []E {
  *
  * https://www.dwheeler.com/essays/fixing-unix-linux-filenames.html
  */
-var rule_1_5 = regexp.MustCompile("[\x00-\x1F\x7F\n\r\t*?:\\[\\]\"<>|(){}&'!\\;#@]")
-var rule_2_4_6 = regexp.MustCompile(`^[\s\-~]*(.*?)\s*$`)
+var rule15 = regexp.MustCompile("[\x00-\x1F\x7F\n\r\t*?:\\[\\]\"<>|(){}&'!\\;#@]")
+var rule246 = regexp.MustCompile(`^[\s\-~]*(.*?)\s*$`)
 
 var ErrFilenameTooLong = errors.New("filename too long")
 var ErrPathnameTooLong = errors.New("pathname too long")
@@ -304,11 +304,11 @@ func CleanPath(fname string, MaxFilenameLength, MaxPathnameLength int) (string, 
 	fname = strings.ToValidUTF8(fname, "_")
 
 	names := strings.Split(fname, "/")
-	result := []string{}
+	var result []string
 
 	for _, n := range names {
-		n = rule_1_5.ReplaceAllString(n, "_")
-		n = rule_2_4_6.ReplaceAllString(n, "$1")
+		n = rule15.ReplaceAllString(n, "_")
+		n = rule246.ReplaceAllString(n, "$1")
 
 		lenN := len(n)
 		if lenN > MaxFilenameLength {

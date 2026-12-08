@@ -81,7 +81,7 @@ func (initializer *initializer) Init(id string, digest checksum.DigestAlgorithm,
 	if err != nil {
 		return errors.Wrapf(err, "cannot create subfs of %v for folder '%s'", initializer.GetWriteFS(), "extensions")
 	}
-	defer closer.Close()
+	defer func() { _ = closer.Close() }()
 	if err := initializer.GetExtensionManager().WriteConfig(subFS); err != nil {
 		return errors.Wrapf(err, "cannot write extension config to %v", subFS)
 	}

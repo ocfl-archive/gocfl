@@ -64,7 +64,7 @@ func (ext *extractor) GetMetadata() (*inventory.Metadata, error) {
 		Versions:        map[string]*inventory.VersionMetadata{},
 	}
 	versions := inv.GetVersions()
-	versionStrings := []string{}
+	var versionStrings []string
 	for v, ver := range versions.Iterate() {
 		result.Versions[v.String()] = &inventory.VersionMetadata{
 			Created: ver.GetCreated(),

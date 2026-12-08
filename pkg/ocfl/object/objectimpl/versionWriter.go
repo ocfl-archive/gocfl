@@ -240,7 +240,7 @@ func (versionWriter *versionWriter) storeExtensions() error {
 	if err != nil {
 		return errors.Wrapf(err, "cannot create sub filesystem %v/extensions", versionWriter.objectWriteFS)
 	}
-	defer closer.Close()
+	defer func() { _ = closer.Close() }()
 	if err := versionWriter.obj.GetExtensionManager().WriteConfig(subFS); err != nil {
 		return errors.Wrap(err, "cannot store extension configs")
 	}
@@ -387,7 +387,7 @@ func (versionWriter *versionWriter) AddFile(sourceFS fs.FS, path string, checkDu
 	var digest string
 	if !isDir {
 
-		digestAlgorithms := []checksum.DigestAlgorithm{}
+		var digestAlgorithms []checksum.DigestAlgorithm
 		for alg := range inv.GetFixity().GetDigestAlgorithms() {
 			digestAlgorithms = append(digestAlgorithms, alg)
 		}
@@ -481,7 +481,7 @@ func (versionWriter *versionWriter) AddFile(sourceFS fs.FS, path string, checkDu
 
 func (versionWriter *versionWriter) _addReader(r io.ReadCloser, names *object.NamesStruct, filename string, noExtensionHook bool) (string, error) {
 	inv := versionWriter.obj.GetInventory()
-	digestAlgorithms := []checksum.DigestAlgorithm{}
+	var digestAlgorithms []checksum.DigestAlgorithm
 	for alg := range inv.GetFixity().GetDigestAlgorithms() {
 		digestAlgorithms = append(digestAlgorithms, alg)
 	}
@@ -498,7 +498,7 @@ func (versionWriter *versionWriter) _addReader(r io.ReadCloser, names *object.Na
 	if err != nil {
 		return "", errors.Wrapf(err, "cannot create '%s'", filename)
 	}
-	defer writer.Close()
+	defer func() { _ = writer.Close() }()
 
 	var checksums map[checksum.DigestAlgorithm]string
 	if noExtensionHook {
@@ -562,7 +562,7 @@ func (versionWriter *versionWriter) AddData(data []byte, path string, checkDupli
 		return errors.Errorf("version %s not found", inv.GetHead())
 	}
 
-	digestAlgorithms := []checksum.DigestAlgorithm{}
+	var digestAlgorithms []checksum.DigestAlgorithm
 	for alg := range inv.GetFixity().GetDigestAlgorithms() {
 		digestAlgorithms = append(digestAlgorithms, alg)
 	}

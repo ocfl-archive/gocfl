@@ -238,12 +238,11 @@ func (ve *Error) AppendContext(format string, a ...any) *Error {
 }
 
 // Error implements the error interface for the Error struct.
-func (verr *Error) Error() string {
-	if len(verr.Code) > 0 && verr.Code[0] == 'W' {
-		return fmt.Sprintf("Warning #%s [%s]  %s (%s) [%s]", verr.Code, verr.Context, verr.Description, verr.Ref, verr.Description2)
-	} else {
-		return fmt.Sprintf("Error #%s [%s] %s (%s) [%s]", verr.Code, verr.Context, verr.Description, verr.Ref, verr.Description2)
+func (ve *Error) Error() string {
+	if len(ve.Code) > 0 && ve.Code[0] == 'W' {
+		return fmt.Sprintf("Warning #%s [%s]  %s (%s) [%s]", ve.Code, ve.Context, ve.Description, ve.Ref, ve.Description2)
 	}
+	return fmt.Sprintf("Error #%s [%s] %s (%s) [%s]", ve.Code, ve.Context, ve.Description, ve.Ref, ve.Description2)
 }
 
 // DetailString returns a string representation of the error including OCFL version prefix.
@@ -263,12 +262,12 @@ func GetValidationError(version version.OCFLVersion, errno ErrorCode) *Error {
 	var mapping map[ErrorCode]ErrorCode
 	switch version {
 	default:
-		errlist = OCFLValidationError1_1
-		mapping = OCFLValidationErrorMapping1_1
+		errlist = OCFLValidationError11
+		mapping = OCFLValidationErrorMapping11
 	case "1.0":
 		//case "1.0":
-		errlist = OCFLValidationError1_0
-		mapping = OCFLValidationErrorMapping1_0
+		errlist = OCFLValidationError10
+		mapping = OCFLValidationErrorMapping10
 		//		errlist = map[ValidationErrorCode]*ValidationError{}
 	}
 	err, ok := errlist[errno]

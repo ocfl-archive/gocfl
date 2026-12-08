@@ -65,7 +65,7 @@ func GetExtensionParamValues(command string, callback GetParamsFunc) error {
 
 // GetExternalParams returns all external parameters for all registered extensions.
 func GetExternalParams() ([]*ExternalParam, error) {
-	result := []*ExternalParam{}
+	var result []*ExternalParam
 	for name, reg := range registration {
 		if reg == nil || reg.externalParamFunc == nil {
 			continue

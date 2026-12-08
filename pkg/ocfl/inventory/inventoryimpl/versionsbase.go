@@ -52,7 +52,7 @@ type versionsBase struct {
 	ctx     context.Context
 }
 
-// todo: remove head parameter
+// NewVersion creates a new version with the given message, user name, and address.
 func (v *versionsBase) NewVersion(msg string, UserName string, UserAddress string) error {
 	var newVersionNumber *inventory.VersionNumber
 	head := v.LatestVersionNumber()
@@ -86,7 +86,7 @@ func (v *versionsBase) Err() error {
 	if v == nil {
 		return nil
 	}
-	var errs = []error{}
+	var errs []error
 	for _, version := range v.Iterate() {
 		errs = append(errs, version.Err())
 	}
@@ -215,9 +215,9 @@ func (v *versionsBase) Check(manifestDigests []string) error {
 		v.logger.ValidationError(validation.E008, "length of ver is 0")
 		return nil
 	}
-	var versionsSeq = []int{}
-	var paddingLength int = -1
-	manifestDigestsLower := []string{}
+	var versionsSeq []int
+	var paddingLength = -1
+	var manifestDigestsLower []string
 	for _, manifestDigest := range manifestDigests {
 		manifestDigestsLower = append(manifestDigestsLower, strings.ToLower(manifestDigest))
 	}

@@ -25,7 +25,7 @@ import (
 
 type StorageRootBaseConfig struct{}
 
-// NewOCFL creates an empty OCFL structure
+// NewStorageRootBase creates an empty OCFL storage root base structure.
 func NewStorageRootBase(ctx context.Context, fact factory.FactoryStorageRoot, defaultVersion version.OCFLVersion, extensionFactory extension.Factory[storageroot.ExtensionManager], conf any, logger ocfllogger.OCFLLogger) *StorageRootBase {
 	storageRootBaseConfig, ok := conf.(*StorageRootBaseConfig)
 	if conf != nil && !ok {
@@ -146,7 +146,7 @@ func (osr *StorageRootBase) GetFolders() ([]string, error) {
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot read folders of storage root")
 	}
-	var result = []string{}
+	var result []string
 	for _, dir := range dirs {
 		if !dir.IsDir() || dir.Name() == "." || dir.Name() == ".." {
 			continue
@@ -186,7 +186,7 @@ func (osr *StorageRootBase) ObjectExists(id string) (bool, error) {
 	return len(dirs) > 0, nil
 }
 
-// all folder trees, which end in a folder containing a file
+// GetObjectFolders returns all folder trees which end in a folder containing a file.
 func (osr *StorageRootBase) GetObjectFolders() ([]string, error) {
 	var recurse func(base string) ([]string, error)
 	recurse = func(base string) ([]string, error) {
@@ -194,7 +194,7 @@ func (osr *StorageRootBase) GetObjectFolders() ([]string, error) {
 		if err != nil {
 			return nil, errors.Wrapf(err, "cannot read content of %s", base)
 		}
-		result := []string{}
+		var result []string
 		for _, de := range des {
 			currPath := filepath.ToSlash(filepath.Join(base, de.Name()))
 			// directory hierarchy must contain only folders, no files --> if file exists, it's an object folder
@@ -219,7 +219,7 @@ func (osr *StorageRootBase) GetObjectFolders() ([]string, error) {
 	if err != nil {
 		return nil, errors.WithStack(err)
 	}
-	var result = []string{}
+	var result []string
 	for _, dir := range dirs {
 		if dir == "extensions" {
 			continue
@@ -247,9 +247,8 @@ func (osr *StorageRootBase) Check() error {
 
 	if err := osr.CheckDirectory(); err != nil {
 		return errors.WithStack(err)
-	} else {
-		osr.logger.Info().Msgf("StorageRoot with version '%s' found", osr.version)
 	}
+	osr.logger.Info().Msgf("StorageRoot with version '%s' found", osr.version)
 	/*
 		if err := osr.CheckObjects(); err != nil {
 			return errors.WithStack(err)

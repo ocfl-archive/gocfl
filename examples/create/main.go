@@ -41,7 +41,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("VFS konnte nicht erstellt werden: %v", err)
 	}
-	defer vfs.Close()
+	defer func() { _ = vfs.Close() }()
 
 	if err := vfsrw.AddLocal(vfs, &vfsrw.ZipAsFolder{
 		Enabled:   true,
@@ -54,11 +54,11 @@ func main() {
 	}
 
 	srPath := writefs.RealPath(vfs, *pathPtr)
-	storageRootFS, closer, err := appendfs.Sub(vfs, srPath)
+	storageRootFS, srCloser, err := appendfs.Sub(vfs, srPath)
 	if err != nil {
 		log.Fatalf("Sub-FS für Storage Root '%s' konnte nicht erstellt werden: %v", srPath, err)
 	}
-	defer closer.Close()
+	defer func() { _ = srCloser.Close() }()
 
 	// --- Schritt 4: Initialisierung des OCFL Storage Roots ---
 	ocflVer := version.Version1_1
@@ -66,6 +66,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Storage Root bei '%s' konnte nicht initialisiert werden: %v", srPath, err)
 	}
+	defer func() { _ = sr.Close() }()
 	fmt.Printf("OCFL Storage Root erfolgreich bei '%s' initialisiert.\n", srPath)
 
 	// --- Schritt 5: Bestimmung des Objektpfads innerhalb des Storage Roots ---
@@ -76,16 +77,17 @@ func main() {
 	}
 
 	// --- Schritt 6: Initialisierung des OCFL-Objekts ---
-	objFS, closer, err := appendfs.Sub(storageRootFS, objFolder)
+	objFS, objCloser, err := appendfs.Sub(storageRootFS, objFolder)
 	if err != nil {
 		log.Fatalf("Sub-FS für Objektordner '%s' konnte nicht erstellt werden: %v", objFolder, err)
 	}
-	defer closer.Close()
+	defer func() { _ = objCloser.Close() }()
 
 	obj, err := ocfl.InitObject(ctx, objFS, nil, ocflVer, objID, checksum.DigestSHA512, nil, logger)
 	if err != nil {
 		log.Fatalf("Objekt '%s' bei '%s' konnte nicht initialisiert werden: %v", objID, objFolder, err)
 	}
+	defer func() { _ = obj.Close() }()
 	fmt.Printf("OCFL-Objekt '%s' erfolgreich im Ordner '%s' erstellt.\n", objID, objFolder)
 
 	// --- Schritt 7: Dateien zum Objekt hinzufügen ---

@@ -21,7 +21,7 @@ func NewInitialDummyFSWithStrictConfig(fsys fs.FS, strict bool) (extension.Exten
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot open config.json")
 	}
-	defer fp.Close()
+	defer func() { _ = fp.Close() }()
 	data, err := io.ReadAll(fp)
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot read config.json")

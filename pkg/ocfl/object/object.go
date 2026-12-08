@@ -61,7 +61,7 @@ type VersionWriter interface {
 // Validator is the interface for validating an OCFL object.
 type Validator interface {
 	io.Closer
-	// Check performs the validation of the object.
+	// Validate performs the validation of the object.
 	Validate() error
 	// WithObject sets the object to be checked.
 	WithObject(obj Object) Validator

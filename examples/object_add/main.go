@@ -48,7 +48,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to create vfs: %v", err)
 	}
-	defer vfs.Close()
+	defer func() { _ = vfs.Close() }()
 
 	// Register the local filesystem (OS-specific root) to the VFS.
 	if err := vfsrw.AddLocal(vfs, nil); err != nil {
@@ -118,6 +118,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to initialize object '%s' at '%s': %v", objID, objFolder, err)
 	}
+	defer func() { _ = obj.Close() }()
 
 	fmt.Printf("OCFL Object '%s' successfully created in folder '%s'.\n", objID, objFolder)
 

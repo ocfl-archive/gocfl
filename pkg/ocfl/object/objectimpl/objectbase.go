@@ -116,7 +116,7 @@ func (objectBase *ObjectBase) Stat(w io.Writer, statInfo []object.StatInfo) erro
 	i := objectBase.i
 	fmt.Fprintf(w, "[%s] Head: %s\n", objectBase.i.GetID(), i.GetHead())
 	fixity := i.GetFixity()
-	algs := []string{}
+	var algs []string
 	for alg := range fixity.GetDigestAlgorithms() {
 		algs = append(algs, string(alg))
 	}

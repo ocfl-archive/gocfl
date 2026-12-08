@@ -50,7 +50,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to create vfs: %v", err)
 	}
-	defer vfs.Close()
+	defer func() { _ = vfs.Close() }()
 
 	// Register the local filesystem (OS-specific root) to the VFS.
 	if err := vfsrw.AddLocal(vfs, nil); err != nil {
@@ -80,7 +80,7 @@ func main() {
 		if err != nil {
 			logger.Fatal().Err(err).Msgf("failed to load storage root at '%v'", storageRootFS)
 		}
-		defer sr.Close()
+		defer func() { _ = sr.Close() }()
 
 		// Determine the folder path for the given Object ID within the Storage Root.
 		objFolder, err = sr.IdToFolder(objID)
@@ -102,7 +102,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to load object '%s' at '%s': %v", objID, objFolder, err)
 	}
-	defer obj.Close()
+	defer func() { _ = obj.Close() }()
 
 	// --- Step 6: Extracting the OCFL Object ---
 	// The objFS is used twice here for different purposes:
