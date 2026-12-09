@@ -125,9 +125,15 @@ func genericStateJSONUnmarshalError(ver version.OCFLVersion, t *testing.T) {
 func genericStateDelete(ver version.OCFLVersion, t *testing.T) {
 	f := getFactory(ver)
 	var state = f.NewState(context.Background())
-	state.AddFile("file1", "digest1")
-	state.AddFile("file2", "digest1")
-	state.AddFile("file3", "digest2")
+	if _, err := state.AddFile("file1", "digest1"); err != nil {
+		t.Fatalf("Error adding file1: %v", err)
+	}
+	if _, err := state.AddFile("file2", "digest1"); err != nil {
+		t.Fatalf("Error adding file2: %v", err)
+	}
+	if _, err := state.AddFile("file3", "digest2"); err != nil {
+		t.Fatalf("Error adding file3: %v", err)
+	}
 
 	if _, err := state.DeleteFile("file1"); err != nil {
 		t.Fatalf("Error deleting file1: %v", err)
@@ -161,7 +167,9 @@ func genericStateDelete(ver version.OCFLVersion, t *testing.T) {
 func genericStateRename(ver version.OCFLVersion, t *testing.T) {
 	f := getFactory(ver)
 	var state = f.NewState(context.Background())
-	state.AddFile("file1", "digest1")
+	if _, err := state.AddFile("file1", "digest1"); err != nil {
+		t.Fatalf("Error adding file1: %v", err)
+	}
 
 	if _, err := state.RenameFile("file1", "file2"); err != nil {
 		t.Fatalf("Error renaming file1 to file2: %v", err)
@@ -177,8 +185,12 @@ func genericStateRename(ver version.OCFLVersion, t *testing.T) {
 func genericStateUniqueness(ver version.OCFLVersion, t *testing.T) {
 	f := getFactory(ver)
 	var state = f.NewState(context.Background())
-	state.AddFile("file1", "digest1")
-	state.AddFile("file2", "digest2")
+	if _, err := state.AddFile("file1", "digest1"); err != nil {
+		t.Fatalf("Error adding file1: %v", err)
+	}
+	if _, err := state.AddFile("file2", "digest2"); err != nil {
+		t.Fatalf("Error adding file2: %v", err)
+	}
 
 	// adding same file with same digest -> no change
 	modified, err := state.AddFile("file1", "digest1")
@@ -298,12 +310,12 @@ func genericExampleVersion(ver version.OCFLVersion, stateFileCnt int, t *testing
 			t.Fatalf("File %d has not modified state", i)
 		}
 	}
-	var version = f.NewVersion(context.Background()).
+	var v = f.NewVersion(context.Background()).
 		WithState(state).
 		WithMessage("Test version message").
 		WithUser(user).
 		WithCreated(time.Now().UTC().Truncate(time.Second))
-	return version
+	return v
 }
 
 func genericVersionJSONMarshal(ver version.OCFLVersion, t *testing.T) {

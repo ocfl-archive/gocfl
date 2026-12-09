@@ -281,7 +281,7 @@ func (i *InventoryBase) check() error {
 		if state == nil {
 			return errors.Errorf("cannot get state for version '%s'", versionNumber)
 		}
-		for digest, _ := range state.Iterate() {
+		for digest := range state.Iterate() {
 			versionDigests = append(versionDigests, digest)
 		}
 	}
@@ -392,7 +392,7 @@ func (i *InventoryBase) CheckFiles(fileManifest map[checksum.DigestAlgorithm]map
 	}
 	var versionDigests []string
 	for _, ver := range i.GetVersions().Iterate() {
-		for digest, _ := range ver.GetState().Iterate() {
+		for digest := range ver.GetState().Iterate() {
 			versionDigests = append(versionDigests, digest)
 		}
 	}
@@ -630,7 +630,9 @@ func (i *InventoryBase) Clean() error {
 		return nil
 	}
 	i.logger.Debug().Msgf("deleting %v", i.GetHead())
-	i.Versions.Delete(i.GetHead())
+	if _, err := i.Versions.Delete(i.GetHead()); err != nil {
+		return errors.Wrapf(err, "cannot delete head version %v", i.GetHead())
+	}
 	lastVersion := i.Versions.LatestVersionNumber()
 	if !lastVersion.IsValid() {
 		return errors.New("cannot get last version")

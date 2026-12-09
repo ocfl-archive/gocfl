@@ -14,7 +14,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewStateBase(logger ocfllogger.OCFLLogger) *stateBase {
+func NewStateBase(logger ocfllogger.OCFLLogger) inventory.State {
 	return &stateBase{
 		State:           map[string][]string{},
 		err:             nil,

@@ -16,22 +16,6 @@ import (
 	"golang.org/x/exp/slices"
 )
 
-type versionValue map[*inventory.VersionNumber]uint
-
-func (v versionValue) GetInt(version *inventory.VersionNumber) (uint, bool) {
-	vInt, ok := v[version]
-	return vInt, ok
-}
-
-func (v versionValue) GetVersion(version uint) (*inventory.VersionNumber, bool) {
-	for ver, verInt := range v {
-		if verInt == version {
-			return ver, true
-		}
-	}
-	return nil, false
-}
-
 func NewVersionsBase(ctx context.Context, factory inventory.Factory, logger ocfllogger.OCFLLogger) inventory.Versions {
 	return &versionsBase{
 		ctx:         ctx,

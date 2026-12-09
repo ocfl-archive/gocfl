@@ -12,7 +12,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewUserBase(logger ocfllogger.OCFLLogger) *userBase {
+func NewUserBase(logger ocfllogger.OCFLLogger) inventory.User {
 	return &userBase{
 		Address: inventory.NewOCFLString(""),
 		Name:    inventory.NewOCFLString(""),

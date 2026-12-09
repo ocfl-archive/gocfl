@@ -61,9 +61,6 @@ var Spec = map[OCFLVersion]string{
 // OCFLStorageRootVersionNamasteRegexp is the regular expression for the Namaste file in the storage root.
 var OCFLStorageRootVersionNamasteRegexp = regexp.MustCompile("^0=ocfl_([0-9]+\\.[0-9]+)$")
 
-// ObjectVersionRegexp is the regular expression for the Namaste file in an OCFL object.
-var ObjectVersionRegexp = regexp.MustCompile("^0=ocfl_object_([0-9]+\\.[0-9]+)$")
-
 // ValidVersion checks if the given version is supported.
 func ValidVersion(ver OCFLVersion) bool {
 	return slices.Contains(ValidVersions, ver)

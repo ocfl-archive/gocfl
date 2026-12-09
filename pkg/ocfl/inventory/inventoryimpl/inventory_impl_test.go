@@ -128,8 +128,8 @@ func addFileTest(t *testing.T, test inventoryTest) {
 	// Initial state.
 	testState := &stateBase{
 		State: map[string][]string{
-			"1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": []string{"test.file1"},
-			"2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": []string{"test.file2"},
+			"1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": {"test.file1"},
+			"2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": {"test.file2"},
 		},
 	}
 
@@ -296,8 +296,8 @@ func addFileTestChecksumError(t *testing.T, test inventoryTest) {
 	// Initial state.
 	testState := &stateBase{
 		State: map[string][]string{
-			"1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": []string{"test.file1"},
-			"2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": []string{"test.file2"},
+			"1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": {"test.file1"},
+			"2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": {"test.file2"},
 		},
 	}
 
@@ -358,24 +358,6 @@ func TestAddFileChecksumErrors(t *testing.T) {
 	}
 }
 
-var inventoryEx4 = `
-{
-   "id": "ex:1",
-   "type": "https://ocfl.io/1.1/spec/#inventory",
-   "digestAlgorithm": "sha512",
-   "head": "v1",
-   "manifest": {
-      "1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": [
-         "v1/content/test.file1"
-      ],
-      "2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": [
-         "v1/content/test.file2"
-      ]
-   },
-   "fixity": {}
-}
-`
-
 var inventoryTestVersionErrors = []inventoryTest{
 	// Try adding a duplicate file but the version doesn't exist in
 	// the base inventory.
@@ -420,8 +402,8 @@ func addFileTestVersionErrors(t *testing.T, test inventoryTest) {
 	// Initial state.
 	testState := &stateBase{
 		State: map[string][]string{
-			"1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": []string{"test.file1"},
-			"2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": []string{"test.file2"},
+			"1a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": {"test.file1"},
+			"2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea": {"test.file2"},
 		},
 	}
 
@@ -464,7 +446,7 @@ func addFileTestVersionErrors(t *testing.T, test inventoryTest) {
 		test.fileData.checksumData,
 	)
 	if err == nil {
-		t.Errorf("error is nil but we expect an error")
+		t.Fatal("error is nil but we expect an error")
 	}
 
 	if err.Error() != test.expectedError.Error() {

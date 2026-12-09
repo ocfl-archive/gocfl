@@ -63,7 +63,7 @@ func (manifest *ManifestBase) GetDuplicates(digest string) []string {
 	return nil
 }
 
-func (manifest *ManifestBase) Finalize(creation bool) error {
+func (manifest *ManifestBase) Finalize(_ bool) error {
 	if manifest.manifest == nil {
 		manifest.manifest = map[string][]string{}
 	}
