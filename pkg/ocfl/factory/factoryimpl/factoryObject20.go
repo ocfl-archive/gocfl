@@ -12,9 +12,9 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewFactoryObject20(extensionFactory extension.Factory[object.ExtensionManager], logger ocfllogger.OCFLLogger) factory.FactoryObject {
+func NewFactoryObject20(extensionFactory extension.Factory[object.ExtensionManager], logger ocfllogger.OCFLLogger) factory.Object {
 	f := &factoryObject20{
-		FactoryBaseObject: NewFactoryBaseObject(version.Version2_0, inventory.InventorySpec2_0, extensionFactory, logger).(*FactoryBaseObject),
+		FactoryBaseObject: NewFactoryBaseObject(version.V20, inventory.Spec20, extensionFactory, logger).(*FactoryBaseObject),
 		logger:            logger,
 	}
 	f.FactoryBaseObject.factory = f
@@ -27,13 +27,13 @@ type factoryObject20 struct {
 	logger ocfllogger.OCFLLogger
 }
 
-func (f *factoryObject20) WithConfig(conf map[object.ConfigName]any) factory.FactoryObject {
+func (f *factoryObject20) WithConfig(conf map[object.ConfigName]any) factory.Object {
 	f.FactoryBaseObject.WithConfig(conf)
 	f.conf = conf
 	return f
 }
 
-func (f *factoryObject20) Copy() factory.FactoryObject {
+func (f *factoryObject20) Copy() factory.Object {
 	fNew := &factoryObject20{
 		FactoryBaseObject: f.FactoryBaseObject.Copy().(*FactoryBaseObject),
 		conf:              f.conf,
@@ -79,8 +79,8 @@ func (f *factoryObject20) NewValidator(ctx context.Context) object.Validator {
 	)
 }
 
-func (f *factoryObject20) NewVersionFSMap(ctx context.Context) object.VersionFSMap {
+func (f *factoryObject20) NewVersionFSMap(context.Context) object.VersionFSMap {
 	return objectimpl.NewVersionFSMap20(f.logger)
 }
 
-var _ factory.FactoryObject = (*factoryObject20)(nil)
+var _ factory.Object = (*factoryObject20)(nil)

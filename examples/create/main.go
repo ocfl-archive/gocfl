@@ -33,7 +33,7 @@ func main() {
 	out := zerolog.ConsoleWriter{Out: os.Stderr}
 	zlogger := zerolog.New(out)
 	var _zlogger zLogger.ZLogger = &zlogger
-	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.Version1_1, nil)
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.V11, nil)
 
 	// --- Schritt 3: Konfiguration des Virtuellen Dateisystems (VFS) ---
 	cfg := vfsrw.Config{}
@@ -61,7 +61,7 @@ func main() {
 	defer func() { _ = srCloser.Close() }()
 
 	// --- Schritt 4: Initialisierung des OCFL Storage Roots ---
-	ocflVer := version.Version1_1
+	ocflVer := version.V11
 	sr, err := ocfl.InitStorageRoot(ctx, storageRootFS, nil, ocflVer, checksum.DigestSHA512, nil, logger)
 	if err != nil {
 		log.Fatalf("Storage Root bei '%s' konnte nicht initialisiert werden: %v", srPath, err)

@@ -13,7 +13,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewInitializer(ctx context.Context, factory factory.FactoryObject, config any, logger ocfllogger.OCFLLogger) object.Initializer {
+func NewInitializer(ctx context.Context, factory factory.Object, _ any, logger ocfllogger.OCFLLogger) object.Initializer {
 	return &initializer{
 		ctx:     ctx,
 		factory: factory,
@@ -25,7 +25,7 @@ type initializer struct {
 	object.Object
 	logger  ocfllogger.OCFLLogger
 	ctx     context.Context
-	factory factory.FactoryObject
+	factory factory.Object
 }
 
 func (initializer *initializer) WithObject(o object.Object) object.Initializer {

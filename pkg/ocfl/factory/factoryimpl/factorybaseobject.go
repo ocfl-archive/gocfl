@@ -14,7 +14,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewFactoryBaseObject(version version.OCFLVersion, spec inventory.InventorySpec, extensionFactory extension.Factory[object.ExtensionManager], logger ocfllogger.OCFLLogger) factory.FactoryObject {
+func NewFactoryBaseObject(version version.OCFLVersion, spec inventory.Spec, extensionFactory extension.Factory[object.ExtensionManager], logger ocfllogger.OCFLLogger) factory.Object {
 	f := &FactoryBaseObject{
 		logger:           logger,
 		version:          version,
@@ -29,10 +29,10 @@ func NewFactoryBaseObject(version version.OCFLVersion, spec inventory.InventoryS
 type FactoryBaseObject struct {
 	logger           ocfllogger.OCFLLogger
 	version          version.OCFLVersion
-	spec             inventory.InventorySpec
+	spec             inventory.Spec
 	extensionFactory extension.Factory[object.ExtensionManager]
 	config           map[object.ConfigName]any
-	factory          factory.FactoryObject
+	factory          factory.Object
 }
 
 func (f *FactoryBaseObject) GetConfig() map[object.ConfigName]any {
@@ -40,12 +40,12 @@ func (f *FactoryBaseObject) GetConfig() map[object.ConfigName]any {
 }
 
 // WithConfig sets the configuration for the factory.
-func (f *FactoryBaseObject) WithConfig(conf map[object.ConfigName]any) factory.FactoryObject {
+func (f *FactoryBaseObject) WithConfig(conf map[object.ConfigName]any) factory.Object {
 	f.config = conf
 	return f
 }
 
-func (f *FactoryBaseObject) Copy() factory.FactoryObject {
+func (f *FactoryBaseObject) Copy() factory.Object {
 	return &FactoryBaseObject{
 		logger:           f.logger,
 		version:          f.version,
@@ -79,22 +79,22 @@ func (f *FactoryBaseObject) NewVersionWriter(ctx context.Context) object.Version
 	return objectimpl.NewVersionWriterBase(ctx, f.factory, f.config[object.VersionWriterName], f.logger)
 }
 
-func (f *FactoryBaseObject) NewVersionFSMap(ctx context.Context) object.VersionFSMap {
+func (f *FactoryBaseObject) NewVersionFSMap(context.Context) object.VersionFSMap {
 	return objectimpl.NewVersionFSMap(f.logger)
 }
 
 func (f *FactoryBaseObject) NewObject(ctx context.Context) object.Object {
-	if f.version == version.Version2_0 {
-		return objectimpl.NewObject20(ctx, f.factory, f.extensionFactory, f.config[object.ObjectName], f.logger)
+	if f.version == version.V20 {
+		return objectimpl.NewObject20(ctx, f.factory, f.extensionFactory, f.config[object.BaseName], f.logger)
 	}
-	return objectimpl.NewObjectBase(ctx, f.factory, f.version, f.extensionFactory, f.config[object.ObjectName], f.logger)
+	return objectimpl.NewObjectBase(ctx, f.factory, f.version, f.extensionFactory, f.config[object.BaseName], f.logger)
 }
 
 func (f *FactoryBaseObject) NewInventory(ctx context.Context) inventory.Inventory {
 	return inventoryimpl.NewInventoryBase(ctx, f.factory, f.version, f.spec, f.logger)
 }
 
-func (f *FactoryBaseObject) NewFixity(ctx context.Context) inventory.Fixity {
+func (f *FactoryBaseObject) NewFixity(context.Context) inventory.Fixity {
 	return inventoryimpl.NewFixityBase(
 		[]checksum.DigestAlgorithm{checksum.DigestSHA256, checksum.DigestSHA512},
 		f.logger,
@@ -120,4 +120,4 @@ func (f *FactoryBaseObject) NewState(context.Context) inventory.State {
 	return inventoryimpl.NewStateBase(f.logger)
 }
 
-var _ factory.FactoryObject = (*FactoryBaseObject)(nil)
+var _ factory.Object = (*FactoryBaseObject)(nil)

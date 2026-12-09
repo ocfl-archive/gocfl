@@ -8,8 +8,8 @@ import (
 type ConfigName string
 
 const (
-	// ObjectName is the configuration name for the object instance.
-	ObjectName ConfigName = "object"
+	// BaseName is the configuration name for the object instance.
+	BaseName ConfigName = "object"
 	// ValidatorName is the configuration name for the validator instance.
 	ValidatorName ConfigName = "validator"
 	// LoaderName is the configuration name for the loader instance.
@@ -20,8 +20,6 @@ const (
 	ExtractorName ConfigName = "extractor"
 	// VersionWriterName is the configuration name for the version writer instance.
 	VersionWriterName ConfigName = "versionwriter"
-	// VersionFSMapName is the configuration name for the version FS map instance.
-	VersionFSMapName ConfigName = "versionfsmap"
 )
 
 // Factory is the interface for creating object components.

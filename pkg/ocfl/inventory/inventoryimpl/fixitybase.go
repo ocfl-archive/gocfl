@@ -262,7 +262,7 @@ func (f *FixityBase) String() string {
 	return strings.TrimSuffix(result, "/")
 }
 
-func (f *FixityBase) Finalize(inCreation bool) error {
+func (f *FixityBase) Finalize(_ bool) error {
 	for alg := range f.GetDigestAlgorithms() {
 		if !slices.Contains(f.fixityDigestAlgorithms, alg) {
 			f.fixityDigestAlgorithms = append(f.fixityDigestAlgorithms, alg)

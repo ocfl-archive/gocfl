@@ -33,10 +33,6 @@ const (
 	ExtensionStreamName = "Stream"
 	// ExtensionNewVersionName is the name of the NewVersion extension.
 	ExtensionNewVersionName = "NewVersion"
-	// ExtensionVersionDoneName is the name of the VersionDone extension.
-	ExtensionVersionDoneName = "VersionDone"
-	// ExtensionInitialName is the name of the Initial extension.
-	ExtensionInitialName = "Initial"
 )
 
 // ExtensionObjectContentPath is an interface for extensions that can build object manifest paths.

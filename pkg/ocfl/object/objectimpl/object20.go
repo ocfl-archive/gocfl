@@ -13,9 +13,9 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewObject20(ctx context.Context, fact factory.FactoryObject, extensionFactory extension.Factory[object.ExtensionManager], config any, logger ocfllogger.OCFLLogger) object.Object {
+func NewObject20(ctx context.Context, fact factory.Object, extensionFactory extension.Factory[object.ExtensionManager], config any, logger ocfllogger.OCFLLogger) object.Object {
 	return &Object20{
-		ObjectBase: NewObjectBase(ctx, fact, version.Version2_0, extensionFactory, config, logger).(*ObjectBase),
+		ObjectBase: NewObjectBase(ctx, fact, version.V20, extensionFactory, config, logger).(*ObjectBase),
 	}
 }
 

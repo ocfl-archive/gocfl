@@ -10,9 +10,9 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-// ExtensionConfig represents the base configuration for any OCFL extension,
+// Config represents the base configuration for any OCFL extension,
 // containing at least the extension name.
-type ExtensionConfig struct {
+type Config struct {
 	ExtensionName string `json:"extensionName"`
 }
 

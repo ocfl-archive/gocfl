@@ -12,11 +12,11 @@ import (
 )
 
 func TestObjectValidation(t *testing.T) {
-	testObjectValidation(t, version.Version1_1)
+	testObjectValidation(t, version.V11)
 }
 
 func TestObjectValidation20(t *testing.T) {
-	testObjectValidation(t, version.Version2_0)
+	testObjectValidation(t, version.V20)
 }
 
 func testObjectValidation(t *testing.T, ocflVer version.OCFLVersion) {
@@ -54,8 +54,8 @@ func testObjectValidation(t *testing.T, ocflVer version.OCFLVersion) {
 
 		validator := loadedObj.GetValidator()
 		_ = validator.Validate()
-		validator.Close()
-		loadedObjCloser.Close()
+		_ = validator.Close()
+		_ = loadedObjCloser.Close()
 
 		validationErrors := env.OCFLLogger.ValidationErrors()
 		errCount := 0
@@ -78,7 +78,7 @@ func testObjectValidation(t *testing.T, ocflVer version.OCFLVersion) {
 		require.NoError(t, err)
 
 		contentPath := objFolder + "/v1/content/test1.txt"
-		if ocflVer == version.Version2_0 {
+		if ocflVer == version.V20 {
 			contentPath = objFolder + "/v1.zip"
 		}
 
@@ -92,8 +92,8 @@ func testObjectValidation(t *testing.T, ocflVer version.OCFLVersion) {
 
 		validator2 := loadedObj2.GetValidator()
 		_ = validator2.Validate()
-		validator2.Close()
-		loadedObjCloser2.Close()
+		_ = validator2.Close()
+		_ = loadedObjCloser2.Close()
 
 		// Wir erwarten nun Fehler
 		validationErrors2 := env.OCFLLogger.ValidationErrors()
@@ -113,9 +113,9 @@ func testObjectValidation(t *testing.T, ocflVer version.OCFLVersion) {
 }
 
 func TestStrictExtensionConfigValidation(t *testing.T) {
-	env := SetupTestEnv(t, version.Version1_1)
-	obj, objFS := CreateTestObject(t, env, "test-strict-extension-config", version.Version1_1)
-	defer obj.Close()
+	env := SetupTestEnv(t, version.V11)
+	obj, objFS := CreateTestObject(t, env, "test-strict-extension-config", version.V11)
+	defer func() { _ = obj.Close() }()
 	versionWriter, err := obj.StartUpdate("initial version", "GOCFL", "mailto:ocfl@ocflarchive", false)
 	require.NoError(t, err)
 	require.NoError(t, versionWriter.AddData([]byte("strict config test"), "test.txt", false, "", false, false))
@@ -150,11 +150,11 @@ func TestStrictExtensionConfigValidation(t *testing.T) {
 }
 
 func TestObjectValidationDigest(t *testing.T) {
-	testObjectValidationDigest(t, version.Version1_1)
+	testObjectValidationDigest(t, version.V11)
 }
 
 func TestObjectValidationDigest20(t *testing.T) {
-	testObjectValidationDigest(t, version.Version2_0)
+	testObjectValidationDigest(t, version.V20)
 }
 
 func testObjectValidationDigest(t *testing.T, ocflVer version.OCFLVersion) {
@@ -177,8 +177,8 @@ func testObjectValidationDigest(t *testing.T, ocflVer version.OCFLVersion) {
 		loadedObj, _, loadedObjCloser := ReloadObject(t, env, objID)
 		validator := loadedObj.GetValidator()
 		_ = validator.Validate()
-		validator.Close()
-		loadedObjCloser.Close()
+		_ = validator.Close()
+		_ = loadedObjCloser.Close()
 
 		validationErrors := env.OCFLLogger.ValidationErrors()
 		errCount := 0
@@ -209,8 +209,8 @@ func testObjectValidationDigest(t *testing.T, ocflVer version.OCFLVersion) {
 		loadedObj2, _, loadedObjCloser2 := ReloadObject(t, env, objID)
 		validator2 := loadedObj2.GetValidator()
 		_ = validator2.Validate()
-		validator2.Close()
-		loadedObjCloser2.Close()
+		_ = validator2.Close()
+		_ = loadedObjCloser2.Close()
 
 		// Wir erwarten Digest-Fehler (E092 oder ähnlich)
 		validationErrors2 := env.OCFLLogger.ValidationErrors()

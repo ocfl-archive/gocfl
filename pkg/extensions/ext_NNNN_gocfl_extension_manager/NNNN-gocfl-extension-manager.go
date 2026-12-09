@@ -49,7 +49,7 @@ func init() {
 // NewGOCFLExtensionManager creates a new instance of the GOCFLExtensionManager.
 func NewGOCFLExtensionManager[T extension.ManagerCore[T]]() (extension.Extension, error) {
 	var config = &extension.ManagerConfig{
-		ExtensionConfig: &extension.ExtensionConfig{
+		Config: &extension.Config{
 			ExtensionName: GOCFLExtensionManagerName,
 		},
 		Sort:      map[string][]string{},
@@ -93,7 +93,7 @@ func (manager *GOCFLExtensionManager[T]) As() (T, error) {
 	t, ok := any(manager).(T)
 	if !ok {
 		var zero T
-		return zero, errors.Wrapf(extension.ExtensionManagerTypeAssertionError, "cannot convert manager to type %T", (*T)(nil))
+		return zero, errors.Wrapf(extension.ManagerTypeAssertionError, "cannot convert manager to type %T", (*T)(nil))
 	}
 	return t, nil
 }

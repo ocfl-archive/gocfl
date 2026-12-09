@@ -26,7 +26,7 @@ import (
 type StorageRootBaseConfig struct{}
 
 // NewStorageRootBase creates an empty OCFL storage root base structure.
-func NewStorageRootBase(ctx context.Context, fact factory.FactoryStorageRoot, defaultVersion version.OCFLVersion, extensionFactory extension.Factory[storageroot.ExtensionManager], conf any, logger ocfllogger.OCFLLogger) *StorageRootBase {
+func NewStorageRootBase(ctx context.Context, fact factory.StorageRoot, defaultVersion version.OCFLVersion, extensionFactory extension.Factory[storageroot.ExtensionManager], conf any, logger ocfllogger.OCFLLogger) *StorageRootBase {
 	storageRootBaseConfig, ok := conf.(*StorageRootBaseConfig)
 	if conf != nil && !ok {
 		logger.Error().Msg("invalid config type for storagerootbase")
@@ -52,7 +52,7 @@ type StorageRootBase struct {
 	version          version.OCFLVersion
 	digest           checksum.DigestAlgorithm
 	modified         bool
-	factory          factory.FactoryStorageRoot
+	factory          factory.StorageRoot
 	sourceFS         fs.FS
 	appendFS         appendfs.FS
 	config           *StorageRootBaseConfig
@@ -292,7 +292,7 @@ func (osr *StorageRootBase) CheckDirectory() (err error) {
 	return nil
 }
 
-func (osr *StorageRootBase) Stat(w io.Writer, path string, id string, statInfo []object.StatInfo) error {
+func (osr *StorageRootBase) Stat(w io.Writer, _ string, _ string, statInfo []object.StatInfo) error {
 	if _, err := fmt.Fprintf(w, "Storage Root\n"); err != nil {
 		return errors.Wrap(err, "cannot write to writer")
 	}

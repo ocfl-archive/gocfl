@@ -9,9 +9,9 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 )
 
-// FactoryObject is the unified factory interface for OCFL objects.
+// Object is the unified factory interface for OCFL objects.
 // It combines object and inventory factories and provides methods for configuration and cloning.
-type FactoryObject interface {
+type Object interface {
 	// Factory provides methods for creating object-related components.
 	object.Factory
 	// Factory provides methods for creating inventory-related components.
@@ -19,22 +19,22 @@ type FactoryObject interface {
 	// GetVersion returns the OCFL version used by the factory.
 	GetVersion() version.OCFLVersion
 	// WithConfig sets the configuration for the factory.
-	WithConfig(config map[object.ConfigName]any) FactoryObject
+	WithConfig(config map[object.ConfigName]any) Object
 	// GetConfig returns the configuration for the factory.
 	GetConfig() map[object.ConfigName]any
 	// Copy returns a deep copy of the factory.
-	Copy() FactoryObject
+	Copy() Object
 }
 
-// FactoryStorageRoot is the unified factory interface for OCFL storage roots.
+// StorageRoot is the unified factory interface for OCFL storage roots.
 // It provides methods for configuration and cloning of storage root factories.
-type FactoryStorageRoot interface {
+type StorageRoot interface {
 	// Factory provides methods for creating storage root-related components.
 	storageroot.Factory
 	// GetVersion returns the OCFL version used by the factory.
 	GetVersion() version.OCFLVersion
 	// WithConfig sets the configuration for the factory.
-	WithConfig(config map[storageroot.ConfigName]any) FactoryStorageRoot
+	WithConfig(config map[storageroot.ConfigName]any) StorageRoot
 	// Copy returns a deep copy of the factory.
-	Copy() FactoryStorageRoot
+	Copy() StorageRoot
 }

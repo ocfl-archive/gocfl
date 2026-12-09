@@ -20,7 +20,7 @@ var logger = ocfl.NewOCFLLogger(
 	ctx,
 	new(zerolog.New(zerolog.NewConsoleWriter())),
 	nil,
-	version.Version1_1,
+	version.V11,
 	nil,
 )
 

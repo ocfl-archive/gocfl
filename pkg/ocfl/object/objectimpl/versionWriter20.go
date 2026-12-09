@@ -17,7 +17,7 @@ import (
 
 type VersionWriter20Config struct{}
 
-func NewVersionWriter20(ctx context.Context, fact factory.FactoryObject, conf any, logger ocfllogger.OCFLLogger) object.VersionWriter {
+func NewVersionWriter20(_ context.Context, _ factory.Object, conf any, logger ocfllogger.OCFLLogger) object.VersionWriter {
 	versionWriterConfig, ok := conf.(*VersionWriter20Config)
 	if conf != nil && !ok {
 		logger.Error().Msg("invalid config type for versionWriter")

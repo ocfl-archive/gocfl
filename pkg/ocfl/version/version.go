@@ -17,45 +17,45 @@ func (v OCFLVersion) String() string {
 }
 
 const (
-	// Version1_1 represents OCFL version 1.1.
-	Version1_1 OCFLVersion = "1.1"
-	// Version1_0 represents OCFL version 1.0.
-	Version1_0 OCFLVersion = "1.0"
-	// Version2_0 represents OCFL version 2.0 (future version).
-	Version2_0 OCFLVersion = "2.0"
+	// V11 represents OCFL version 1.1.
+	V11 OCFLVersion = "1.1"
+	// V10 represents OCFL version 1.0.
+	V10 OCFLVersion = "1.0"
+	// V20 represents OCFL version 2.0 (future version).
+	V20 OCFLVersion = "2.0"
 )
 
 // ValidVersions contains all supported OCFL versions.
 var ValidVersions = []OCFLVersion{
-	Version1_1,
-	Version1_0,
-	Version2_0,
+	V11,
+	V10,
+	V20,
 }
 
 // FloatVersions maps OCFL versions to their float64 representation for comparison.
 var FloatVersions = map[OCFLVersion]float64{
-	Version1_1: 1.1,
-	Version1_0: 1.0,
-	Version2_0: 2.0,
+	V11: 1.1,
+	V10: 1.0,
+	V20: 2.0,
 }
 
 // Default is the default OCFL version used when no version is specified.
-const Default = Version1_1
+const Default = V11
 
-// OCFLSpec1_0 contains the full text of the OCFL 1.0 specification.
+// OCFLSpec10 contains the full text of the OCFL 1.0 specification.
 //
 //go:embed ocfl_spec_1.0.md
-var OCFLSpec1_0 string
+var OCFLSpec10 string
 
-// OCFLSpec1_1 contains the full text of the OCFL 1.1 specification.
+// OCFLSpec11 contains the full text of the OCFL 1.1 specification.
 //
 //go:embed ocfl_spec_1.1.md
-var OCFLSpec1_1 string
+var OCFLSpec11 string
 
 // Spec maps OCFL versions to their respective specification documents.
 var Spec = map[OCFLVersion]string{
-	Version1_0: OCFLSpec1_0,
-	Version1_1: OCFLSpec1_1,
+	V10: OCFLSpec10,
+	V11: OCFLSpec11,
 }
 
 // OCFLStorageRootVersionNamasteRegexp is the regular expression for the Namaste file in the storage root.

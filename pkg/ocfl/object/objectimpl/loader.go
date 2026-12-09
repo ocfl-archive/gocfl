@@ -25,7 +25,7 @@ import (
 
 type LoaderConfig struct{}
 
-func NewLoader(ctx context.Context, factory factory.FactoryObject, config any, logger ocfllogger.OCFLLogger) *Loader {
+func NewLoader(ctx context.Context, factory factory.Object, config any, logger ocfllogger.OCFLLogger) *Loader {
 	loaderConfig, ok := config.(*LoaderConfig)
 	if config != nil && !ok {
 		logger.Error().Msg("invalid config type for loader")
@@ -43,7 +43,7 @@ type Loader struct {
 	ctx              context.Context
 	extensionFactory extension.Factory[object.ExtensionManager]
 	logger           ocfllogger.OCFLLogger
-	factory          factory.FactoryObject
+	factory          factory.Object
 	config           *LoaderConfig
 }
 
@@ -80,7 +80,7 @@ func (loader *Loader) Close() error {
 
 func (loader *Loader) findInventoryFile() (string, error) {
 	// for version 1.0 and 1.1 there MUST be an inventory.json in the object root
-	if slices.Contains([]version.OCFLVersion{version.Version1_0, version.Version1_1}, loader.obj.GetOCFLVersion()) {
+	if slices.Contains([]version.OCFLVersion{version.V10, version.V11}, loader.obj.GetOCFLVersion()) {
 		return "inventory.json", nil
 	}
 	dirs, err := fs.ReadDir(loader.obj.GetReadFS(), ".")
@@ -120,7 +120,7 @@ func (loader *Loader) findInventoryFile() (string, error) {
 	return p, nil
 }
 
-func unmarshalInventoryData(ctx context.Context, data []byte, ver version.OCFLVersion, fact factory.FactoryObject, logger ocfllogger.OCFLLogger) (inventory.Inventory, error) {
+func unmarshalInventoryData(ctx context.Context, data []byte, ver version.OCFLVersion, fact factory.Object, logger ocfllogger.OCFLLogger) (inventory.Inventory, error) {
 	anyMap := map[string]any{}
 	if err := json.Unmarshal(data, &anyMap); err != nil {
 		return nil, errors.Wrapf(err, "cannot unmarshal json '%s'", string(data))
@@ -136,11 +136,11 @@ func unmarshalInventoryData(ctx context.Context, data []byte, ver version.OCFLVe
 	}
 	switch sStr {
 	case "https://ocfl.io/1.1/spec/#inventory":
-		iVer = version.Version1_1
+		iVer = version.V11
 	case "https://ocfl.io/1.0/spec/#inventory":
-		iVer = version.Version1_0
+		iVer = version.V10
 	case "https://ocfl.io/2.0/spec/#inventory":
-		iVer = version.Version2_0
+		iVer = version.V20
 	default:
 		// if we don't know anything use the old stuff
 		return nil, errors.Errorf("unsupported inventory type '%s'", sStr)
@@ -204,7 +204,7 @@ func (loader *Loader) loadInventoryFile(filename string) (inventory.Inventory, e
 	}
 	return inv, nil
 }
-func loadInventoryFile(ctx context.Context, objectFS fs.FS, filename string, ver version.OCFLVersion, fact factory.FactoryObject, logger ocfllogger.OCFLLogger) (inventory.Inventory, string, error) {
+func loadInventoryFile(ctx context.Context, objectFS fs.FS, filename string, ver version.OCFLVersion, fact factory.Object, logger ocfllogger.OCFLLogger) (inventory.Inventory, string, error) {
 	// load inventory file
 	inventoryBytes, err := fs.ReadFile(objectFS, filename)
 	if err != nil {

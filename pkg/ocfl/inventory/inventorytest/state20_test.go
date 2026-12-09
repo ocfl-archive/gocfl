@@ -7,25 +7,25 @@ import (
 )
 
 func Test_StateJSONMarshal20(t *testing.T) {
-	genericStateJSONMarshal(version.Version2_0, t)
+	genericStateJSONMarshal(version.V20, t)
 }
 
 func Test_StateJSONUnmarshal20(t *testing.T) {
-	genericStateJSONUnmarshal(version.Version2_0, t)
+	genericStateJSONUnmarshal(version.V20, t)
 }
 
 func Test_StateJSONUnmarshalError20(t *testing.T) {
-	genericStateJSONUnmarshalError(version.Version2_0, t)
+	genericStateJSONUnmarshalError(version.V20, t)
 }
 
 func Test_StateDelete20(t *testing.T) {
-	genericStateDelete(version.Version2_0, t)
+	genericStateDelete(version.V20, t)
 }
 
 func Test_StateRename20(t *testing.T) {
-	genericStateRename(version.Version2_0, t)
+	genericStateRename(version.V20, t)
 }
 
 func Test_StateUniqueness20(t *testing.T) {
-	genericStateUniqueness(version.Version2_0, t)
+	genericStateUniqueness(version.V20, t)
 }

@@ -11,7 +11,7 @@ import (
 
 type Extractor20Config struct{}
 
-func NewExtractor20(ctx context.Context, fact factory.FactoryObject, conf any, logger ocfllogger.OCFLLogger) object.Extractor {
+func NewExtractor20(ctx context.Context, fact factory.Object, conf any, logger ocfllogger.OCFLLogger) object.Extractor {
 	extractorConfig, ok := conf.(*Extractor20Config)
 	if conf != nil && !ok {
 		logger.Error().Msg("invalid config type for extractor")

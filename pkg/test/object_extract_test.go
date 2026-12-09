@@ -11,11 +11,11 @@ import (
 )
 
 func TestObjectExtract(t *testing.T) {
-	testObjectExtract(t, version.Version1_1)
+	testObjectExtract(t, version.V11)
 }
 
 func TestObjectExtract20(t *testing.T) {
-	testObjectExtract(t, version.Version2_0)
+	testObjectExtract(t, version.V20)
 }
 
 func testObjectExtract(t *testing.T, ocflVer version.OCFLVersion) {
@@ -68,7 +68,7 @@ func testObjectExtract(t *testing.T, ocflVer version.OCFLVersion) {
 
 	// 4. Extraktion für alle Versionen durchführen und prüfen
 	loadedObj, _, loadedObjCloser := ReloadObject(t, env, objID)
-	defer loadedObjCloser.Close()
+	defer func() { _ = loadedObjCloser.Close() }()
 
 	inv := loadedObj.GetInventory()
 	require.NotNil(t, inv)

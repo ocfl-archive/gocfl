@@ -9,14 +9,14 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewFactoryObject11(extensionFactory extension.Factory[object.ExtensionManager], logger ocfllogger.OCFLLogger) factory.FactoryObject {
+func NewFactoryObject11(extensionFactory extension.Factory[object.ExtensionManager], logger ocfllogger.OCFLLogger) factory.Object {
 	return &factoryObject11{
-		FactoryObject: NewFactoryBaseObject(version.Version1_1, inventory.InventorySpec1_1, extensionFactory, logger),
+		Object: NewFactoryBaseObject(version.V11, inventory.Spec11, extensionFactory, logger),
 	}
 }
 
 type factoryObject11 struct {
-	factory.FactoryObject
+	factory.Object
 }
 
-var _ factory.FactoryObject = (*factoryObject11)(nil)
+var _ factory.Object = (*factoryObject11)(nil)

@@ -8,8 +8,8 @@ import (
 type ConfigName string
 
 const (
-	// StorageRootName is the configuration name for the storage root instance.
-	StorageRootName ConfigName = "storageroot"
+	// BaseName is the configuration name for the storage root instance.
+	BaseName ConfigName = "storageroot"
 	// InitializerName is the configuration name for the initializer instance.
 	InitializerName ConfigName = "initializer"
 	// LoaderName is the configuration name for the loader instance.

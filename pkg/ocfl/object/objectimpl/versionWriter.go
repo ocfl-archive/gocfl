@@ -40,7 +40,7 @@ func NewVersionWriter(obj object.Object, echo bool, msg string, name string, add
 }
 */
 
-func NewVersionWriterBase(ctx context.Context, fact factory.FactoryObject, conf any, logger ocfllogger.OCFLLogger) object.VersionWriter {
+func NewVersionWriterBase(_ context.Context, _ factory.Object, conf any, logger ocfllogger.OCFLLogger) object.VersionWriter {
 	versionWriterConfig, ok := conf.(*VersionWriterConfig)
 	if conf != nil && !ok {
 		logger.Error().Msg("invalid config type for versionWriter")
@@ -462,7 +462,7 @@ func (versionWriter *versionWriter) AddFile(sourceFS fs.FS, path string, checkDu
 
 		digest, err = versionWriter.addReader(file, names, strings.TrimPrefix(targetFilename, versionWriter.ver.String()+"/"), noExtensionHook)
 		if err != nil {
-			file.Close()
+			_ = file.Close()
 			return errors.Wrapf(err, "cannot add file '%s' to object", path)
 		}
 		if err := file.Close(); err != nil {
@@ -650,6 +650,9 @@ func (versionWriter *versionWriter) AddReader(r io.ReadCloser, files []string, a
 	}
 	path := files[0]
 	names, err := versionWriter.BuildNames(files, area)
+	if err != nil {
+		return "", errors.Wrapf(err, "cannot build names for '%v'", files)
+	}
 
 	versionWriter.logger.Info().Msgf("adding file %s:%v", area, files)
 
@@ -666,7 +669,7 @@ func (versionWriter *versionWriter) AddReader(r io.ReadCloser, files []string, a
 			return "", errors.Wrapf(err, "cannot add file '%s' to object", path)
 		}
 	} else {
-		io.Copy(io.Discard, r)
+		_, _ = io.Copy(io.Discard, r)
 	}
 
 	if !noExtensionHook {

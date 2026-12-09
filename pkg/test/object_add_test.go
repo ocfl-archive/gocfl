@@ -9,11 +9,11 @@ import (
 )
 
 func TestObjectAdd(t *testing.T) {
-	testObjectAdd(t, version.Version1_1)
+	testObjectAdd(t, version.V11)
 }
 
 func TestObjectAdd20(t *testing.T) {
-	testObjectAdd(t, version.Version2_0)
+	testObjectAdd(t, version.V20)
 }
 
 func testObjectAdd(t *testing.T, ocflVer version.OCFLVersion) {
@@ -37,7 +37,7 @@ func testObjectAdd(t *testing.T, ocflVer version.OCFLVersion) {
 	// Wir laden das Objekt neu über ein Lese-Dateisystem, da das Schreib-Dateisystem (appendfs)
 	// nach dem Schreiben nicht für Stat() o.ä. verwendet werden darf (z.B. bei ZIP).
 	loadedObj, _, loadedObjeCloser := ReloadObject(t, env, objID)
-	defer loadedObjeCloser.Close()
+	defer func() { _ = loadedObjeCloser.Close() }()
 
 	// Prüfung ob v1 oder v1.zip existiert, aber nicht beide gleichzeitig
 	_, errV1 := fs.Stat(loadedObj.GetReadFS(), "v1")
@@ -46,7 +46,7 @@ func testObjectAdd(t *testing.T, ocflVer version.OCFLVersion) {
 
 	// Objekt validieren
 	v := loadedObj.GetValidator()
-	defer v.Close()
+	defer func() { _ = v.Close() }()
 	validationErr := v.Validate()
 	assert.NoError(t, validationErr)
 

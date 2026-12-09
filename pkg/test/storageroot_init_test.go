@@ -9,11 +9,11 @@ import (
 )
 
 func TestStorageRootInit(t *testing.T) {
-	testStorageRootInit(t, version.Version1_1)
+	testStorageRootInit(t, version.V11)
 }
 
 func TestStorageRootInit20(t *testing.T) {
-	testStorageRootInit(t, version.Version2_0)
+	testStorageRootInit(t, version.V20)
 }
 
 func testStorageRootInit(t *testing.T, ocflVer version.OCFLVersion) {
@@ -28,7 +28,7 @@ func testStorageRootInit(t *testing.T, ocflVer version.OCFLVersion) {
 	// Überprüfe ob OCFL Spezifikation kopiert wurde (aus gocfl/docs)
 	specFile := "ocfl_spec_" + string(ocflVer) + ".md"
 	_, err = fs.Stat(env.ReadSRFS, specFile)
-	if ocflVer != version.Version2_0 {
+	if ocflVer != version.V20 {
 		assert.NoError(t, err, "OCFL specification doc should exist")
 	} else {
 		// Für 2.0 existiert vielleicht noch keine Spec-Datei im Dateisystem,

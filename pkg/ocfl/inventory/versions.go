@@ -2,11 +2,7 @@ package inventory
 
 import (
 	"iter"
-
-	"emperror.dev/errors"
 )
-
-var VersionNotFound = errors.New("Version not found")
 
 // Versions represents the history of versions in an OCFL object.
 type Versions interface {

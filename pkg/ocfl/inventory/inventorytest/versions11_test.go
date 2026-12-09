@@ -7,17 +7,17 @@ import (
 )
 
 func Test_VersionsJSONMarshal11(t *testing.T) {
-	genericVersionsJSONMarshal(version.Version1_1, t)
+	genericVersionsJSONMarshal(version.V11, t)
 }
 
 func Test_VersionsJSONUnmarshal11(t *testing.T) {
-	genericVersionsJSONUnmarshal(version.Version1_1, t)
+	genericVersionsJSONUnmarshal(version.V11, t)
 }
 
 func Test_VersionsInvalidJSON11(t *testing.T) {
-	genericVersionsInvalidJSON(version.Version1_1, t)
+	genericVersionsInvalidJSON(version.V11, t)
 }
 
 func Test_VersionsCheck11(t *testing.T) {
-	genericVersionsCheck(version.Version1_1, t)
+	genericVersionsCheck(version.V11, t)
 }

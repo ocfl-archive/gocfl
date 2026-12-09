@@ -19,9 +19,6 @@ import (
 // InitialName is the unique name of the extension.
 const InitialName = "initial"
 
-// InitialDescription is a short description of the extension's purpose.
-const InitialDescription = "initial extension defines the name of the extension manager"
-
 // InitialDoc contains the documentation for the extension.
 //
 //go:embed initial.md
@@ -40,7 +37,7 @@ func init() {
 // NewInitial creates a new instance of the Initial extension with default configuration.
 func NewInitial() (extension.Extension, error) {
 	var config = &InitialConfig{
-		ExtensionConfig: &extension.ExtensionConfig{
+		Config: &extension.Config{
 			ExtensionName: InitialName,
 		},
 		Extension: extension.DefaultExtensionManagerName,
@@ -53,7 +50,7 @@ func NewInitial() (extension.Extension, error) {
 
 // InitialConfig holds the configuration for the initial extension.
 type InitialConfig struct {
-	*extension.ExtensionConfig
+	*extension.Config
 	Extension string `json:"extension"`
 }
 

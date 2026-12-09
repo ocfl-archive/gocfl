@@ -8,14 +8,14 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewFactoryStorageRoot20(extensionFactory extension.Factory[storageroot.ExtensionManager], logger ocfllogger.OCFLLogger) factory.FactoryStorageRoot {
+func NewFactoryStorageRoot20(extensionFactory extension.Factory[storageroot.ExtensionManager], logger ocfllogger.OCFLLogger) factory.StorageRoot {
 	return &factoryStorageRoot20{
-		FactoryStorageRoot: NewFactoryBaseStorageRoot(version.Version2_0, extensionFactory, logger),
+		StorageRoot: NewFactoryBaseStorageRoot(version.V20, extensionFactory, logger),
 	}
 }
 
 type factoryStorageRoot20 struct {
-	factory.FactoryStorageRoot
+	factory.StorageRoot
 }
 
-var _ factory.FactoryStorageRoot = (*factoryStorageRoot20)(nil)
+var _ factory.StorageRoot = (*factoryStorageRoot20)(nil)

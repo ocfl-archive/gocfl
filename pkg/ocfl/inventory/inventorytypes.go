@@ -7,21 +7,21 @@ import (
 	"emperror.dev/errors"
 )
 
-// InventorySpec represents the OCFL inventory specification version URL.
-type InventorySpec string
+// Spec represents the OCFL inventory specification version URL.
+type Spec string
 
 const (
-	// InventorySpec1_0 is the URL for the OCFL 1.0 inventory specification.
-	InventorySpec1_0 InventorySpec = "https://ocfl.io/1.0/spec/#inventory"
-	// InventorySpec1_1 is the URL for the OCFL 1.1 inventory specification.
-	InventorySpec1_1 InventorySpec = "https://ocfl.io/1.1/spec/#inventory"
-	// InventorySpec2_0 is the URL for the OCFL 2.0 inventory specification.
-	InventorySpec2_0 InventorySpec = "https://ocfl.io/2.0/spec/#inventory"
+	// Spec10 is the URL for the OCFL 1.0 inventory specification.
+	Spec10 Spec = "https://ocfl.io/1.0/spec/#inventory"
+	// Spec11 is the URL for the OCFL 1.1 inventory specification.
+	Spec11 Spec = "https://ocfl.io/1.1/spec/#inventory"
+	// Spec20 is the URL for the OCFL 2.0 inventory specification.
+	Spec20 Spec = "https://ocfl.io/2.0/spec/#inventory"
 )
 
 // SpecIsLessOrEqual returns true if Specification s1 <= s2.
-func SpecIsLessOrEqual(s1, s2 InventorySpec) bool {
-	//return s1 == InventorySpec1_0 && s2 == InventorySpec1_1
+func SpecIsLessOrEqual(s1, s2 Spec) bool {
+	//return s1 == Spec10 && s2 == Spec11
 	return s1 <= s2
 }
 

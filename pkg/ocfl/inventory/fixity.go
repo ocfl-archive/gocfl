@@ -8,7 +8,6 @@ import (
 )
 
 var DigestAlgNotFound = errors.New("digest algorithm not found")
-var FixityTypeDifferent = errors.New("fixity type different")
 
 // Fixity represents optional additional fixity information for physical files.
 type Fixity interface {

@@ -14,8 +14,8 @@ const DefaultExtensionManagerName = "NNNN-gocfl-extension-manager"
 // DefaultExtensionInitialName is the name of the default initial extension.
 const DefaultExtensionInitialName = "initial"
 
-// ExtensionManagerTypeAssertionError is returned when a manager cannot be converted to the expected type.
-var ExtensionManagerTypeAssertionError = errors.New("cannot convert manager to type")
+// ManagerTypeAssertionError is returned when a manager cannot be converted to the expected type.
+var ManagerTypeAssertionError = errors.New("cannot convert manager to type")
 
 // CreatorFunc is a function type that creates an Extension from raw data.
 type CreatorFunc func(data jsontext.Value, extFS fs.FS) (Extension, error)
@@ -51,7 +51,7 @@ type ManagerCore[T any] interface {
 
 // ManagerConfig represents the configuration for an extension manager.
 type ManagerConfig struct {
-	*ExtensionConfig
+	*Config
 	Sort      map[string][]string   `json:"sort"`      // Sorting rules for extensions.
 	Exclusion map[string][][]string `json:"exclusion"` // Exclusion rules for extensions.
 }

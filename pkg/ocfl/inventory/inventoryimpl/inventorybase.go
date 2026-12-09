@@ -21,7 +21,7 @@ import (
 	"golang.org/x/exp/slices"
 )
 
-func NewInventoryBase(ctx context.Context, f factorytypes.FactoryObject, version version.OCFLVersion, spec inventory.InventorySpec, logger ocfllogger.OCFLLogger) *InventoryBase {
+func NewInventoryBase(ctx context.Context, f factorytypes.Object, version version.OCFLVersion, spec inventory.Spec, logger ocfllogger.OCFLLogger) *InventoryBase {
 	i := &InventoryBase{
 		ctx:     ctx,
 		factory: f,
@@ -43,7 +43,7 @@ func NewInventoryBase(ctx context.Context, f factorytypes.FactoryObject, version
 }
 
 type InventoryBase struct {
-	factory factorytypes.FactoryObject
+	factory factorytypes.Object
 	ctx     context.Context
 	//folder  string
 	//object                 ocfl.Object
@@ -54,7 +54,7 @@ type InventoryBase struct {
 	//versionValue           map[string]uint
 	//fixityDigestAlgorithms []checksum.DigestAlgorithm
 	Id               string                   `json:"id"`
-	Type             inventory.InventorySpec  `json:"type"`
+	Type             inventory.Spec           `json:"type"`
 	DigestAlgorithm  checksum.DigestAlgorithm `json:"digestAlgorithm"`
 	Head             *inventory.VersionNumber `json:"head"` // caveat: only for json marshalling
 	ContentDirectory string                   `json:"contentDirectory,omitempty"`
@@ -228,7 +228,7 @@ func (i *InventoryBase) Finalize(inCreation bool) (err error) {
 func (i *InventoryBase) GetHead() *inventory.VersionNumber {
 	return i.GetVersions().LatestVersionNumber()
 }
-func (i *InventoryBase) GetSpec() inventory.InventorySpec { return i.Type }
+func (i *InventoryBase) GetSpec() inventory.Spec { return i.Type }
 
 func (i *InventoryBase) WithWriteable() inventory.Inventory {
 	i.writeable = true

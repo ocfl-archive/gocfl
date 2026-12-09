@@ -8,7 +8,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewLoader20(ctx context.Context, factory factory.FactoryObject, config any, logger ocfllogger.OCFLLogger) *Loader20 {
+func NewLoader20(ctx context.Context, factory factory.Object, config any, logger ocfllogger.OCFLLogger) *Loader20 {
 	return &Loader20{
 		Loader: NewLoader(ctx, factory, config, logger),
 	}

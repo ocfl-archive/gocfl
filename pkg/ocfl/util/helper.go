@@ -1,7 +1,6 @@
 package util
 
 import (
-	"context"
 	"fmt"
 	"io/fs"
 	"os"
@@ -213,11 +212,6 @@ func GetVersion(fsys fs.FS, folder, prefix string) (ver version.OCFLVersion, err
 	return ver, nil
 }
 
-func validVersion(ctx context.Context, fsys fs.FS, ver version.OCFLVersion, folder, prefix string) bool {
-	v, _ := GetVersion(fsys, folder, prefix)
-	return v == ver
-}
-
 // SliceContains Contains reports whether vs is present in s
 func SliceContains[E comparable](s []E, vs []E) bool {
 	for _, v := range vs {
@@ -234,25 +228,6 @@ func SliceInsertSorted[E constraints.Ordered](data []E, v E) []E {
 	data = append(data, dummy)           // extend the slice
 	copy(data[i+1:], data[i:])           // make room
 	data[i] = v
-	return data
-}
-
-func sliceInsertAt[E comparable](data []E, i int, v E) []E {
-	if i == len(data) {
-		// Insert at end is the easy case.
-		return append(data, v)
-	}
-
-	// Make space for the inserted element by shifting
-	// values at the insertion index up one index. The call
-	// to append does not allocate memory when cap(data) is
-	// greater ​than len(data).
-	data = append(data[:i+1], data[i:]...)
-
-	// Insert the new element.
-	data[i] = v
-
-	// Return the updated slice.
 	return data
 }
 

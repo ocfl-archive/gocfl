@@ -24,7 +24,7 @@ import (
 
 type ExtractorConfig struct{}
 
-func NewExtractor(ctx context.Context, factory factory.FactoryObject, config any, logger ocfllogger.OCFLLogger) object.Extractor {
+func NewExtractor(ctx context.Context, factory factory.Object, config any, logger ocfllogger.OCFLLogger) object.Extractor {
 	extractorConfig, ok := config.(*ExtractorConfig)
 	if config != nil && !ok {
 		logger.Error().Msg("invalid config type for extractor")
@@ -43,7 +43,7 @@ type extractor struct {
 	object.Object
 	destFS       appendfs.FS
 	ctx          context.Context
-	factory      factory.FactoryObject
+	factory      factory.Object
 	logger       ocfllogger.OCFLLogger
 	config       *ExtractorConfig
 	objectReadFS fs.FS
@@ -136,15 +136,18 @@ func (ext *extractor) GetFileReader(pathStr string) (io.ReadCloser, int64, strin
 	}
 	fi, err := fp.Stat()
 	if err != nil {
+		_ = fp.Close()
 		return nil, 0, "", errors.Wrapf(err, "cannot stat file %s", pathStr)
 	}
 
 	mimeReader, err := iou.NewMimeReader(fp)
 	if err != nil {
+		_ = fp.Close()
 		return nil, 0, "", errors.Wrapf(err, "cannot create mime reader for object %s - %s", ext.GetID(), pathStr)
 	}
 	contentType, err := mimeReader.DetectContentType()
 	if err != nil {
+		_ = mimeReader.Close()
 		return nil, 0, "", errors.Wrapf(err, "cannot detect content type for object %s - %s", ext.GetID(), pathStr)
 	}
 	return mimeReader, fi.Size(), contentType, nil

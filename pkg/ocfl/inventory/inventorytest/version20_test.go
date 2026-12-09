@@ -7,25 +7,25 @@ import (
 )
 
 func Test_VersionJSONMarshal20(t *testing.T) {
-	genericVersionJSONMarshal(version.Version2_0, t)
+	genericVersionJSONMarshal(version.V20, t)
 }
 
 func Test_VersionJSONUnmarshal20(t *testing.T) {
-	genericVersionJSONUnmarshal(version.Version2_0, t)
+	genericVersionJSONUnmarshal(version.V20, t)
 }
 
 func Test_VersionJSONUnmarshalError20(t *testing.T) {
-	genericVersionJSONUnmarshalError(version.Version2_0, t)
+	genericVersionJSONUnmarshalError(version.V20, t)
 }
 
 func Test_VersionState20(t *testing.T) {
-	genericVersionState(version.Version2_0, t)
+	genericVersionState(version.V20, t)
 }
 
 func Test_VersionMessage20(t *testing.T) {
-	genericVersionMessage(version.Version2_0, t)
+	genericVersionMessage(version.V20, t)
 }
 
 func Test_VersionCreated20(t *testing.T) {
-	genericVersionCreated(version.Version2_0, t)
+	genericVersionCreated(version.V20, t)
 }

@@ -24,7 +24,7 @@ import (
 type ValidatorConfig struct{}
 
 // NewObjectBaseValidator creates a new instance of an object validator.
-func NewObjectBaseValidator(ctx context.Context, factory factory.FactoryObject, config any, logger ocfllogger.OCFLLogger) object.Validator {
+func NewObjectBaseValidator(ctx context.Context, factory factory.Object, config any, logger ocfllogger.OCFLLogger) object.Validator {
 	validatorConfig, ok := config.(*ValidatorConfig)
 	if config != nil && !ok {
 		logger.Error().Msg("invalid config type for validator")
@@ -46,7 +46,7 @@ func NewObjectBaseValidator(ctx context.Context, factory factory.FactoryObject, 
 type validator struct {
 	object.Object
 	ctx                context.Context
-	factory            factory.FactoryObject
+	factory            factory.Object
 	logger             ocfllogger.OCFLLogger
 	config             *ValidatorConfig
 	versionFSMap       object.VersionFSMap

@@ -34,7 +34,7 @@ func main() {
 	out := zerolog.ConsoleWriter{Out: os.Stderr}
 	zlogger := zerolog.New(out)
 	var _zlogger zLogger.ZLogger = &zlogger
-	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.Version1_1, nil)
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, version.V11, nil)
 
 	// --- Step 3: Virtual Filesystem (VFS) Configuration ---
 	// OCFL operations are performed via a filesystem abstraction layer.
@@ -62,7 +62,7 @@ func main() {
 
 	// --- Step 4: OCFL Storage Root Initialization ---
 	// Define the target OCFL version.
-	ocflVer := version.Version1_1
+	ocflVer := version.V11
 
 	// Execute the initialization process using the helper function.
 	// This creates the necessary OCFL structure (e.g., ocfl_layout.json, namaste file) on disk.

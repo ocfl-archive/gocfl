@@ -24,7 +24,7 @@ import (
 type ObjectBaseConfig struct{}
 
 // NewObjectBase creates an empty ObjectBase structure
-func NewObjectBase(ctx context.Context, fact factory.FactoryObject, defaultVersion version.OCFLVersion, extensionFactory extension.Factory[object.ExtensionManager], config any, logger ocfllogger.OCFLLogger) object.Object {
+func NewObjectBase(ctx context.Context, fact factory.Object, _ version.OCFLVersion, extensionFactory extension.Factory[object.ExtensionManager], config any, logger ocfllogger.OCFLLogger) object.Object {
 	objectbaseConfig, ok := config.(*ObjectBaseConfig)
 	if config != nil && !ok {
 		logger.Error().Msg("invalid config type for objectbase")
@@ -66,7 +66,7 @@ type ObjectBase struct {
 	echo        bool
 	updateFiles []string
 	area        string
-	factory     factory.FactoryObject
+	factory     factory.Object
 	config      *ObjectBaseConfig
 }
 
@@ -81,7 +81,7 @@ func (objectBase *ObjectBase) GetWriteFS() appendfs.FS {
 	return objectBase.writeFS
 }
 
-func (objectBase *ObjectBase) GetFactory() factory.FactoryObject {
+func (objectBase *ObjectBase) GetFactory() factory.Object {
 	return objectBase.factory
 }
 
@@ -112,9 +112,9 @@ func (objectBase *ObjectBase) GetExtensionManager() object.ExtensionManager {
 func (objectBase *ObjectBase) IsModified() bool { return objectBase.i.IsModified() }
 
 func (objectBase *ObjectBase) Stat(w io.Writer, statInfo []object.StatInfo) error {
-	fmt.Fprintf(w, "[%s] Path: %s\n", objectBase.i.GetID(), objectBase.i.GetDigestAlgorithm())
+	_, _ = fmt.Fprintf(w, "[%s] Path: %s\n", objectBase.i.GetID(), objectBase.i.GetDigestAlgorithm())
 	i := objectBase.i
-	fmt.Fprintf(w, "[%s] Head: %s\n", objectBase.i.GetID(), i.GetHead())
+	_, _ = fmt.Fprintf(w, "[%s] Head: %s\n", objectBase.i.GetID(), i.GetHead())
 	fixity := i.GetFixity()
 	var algs []string
 	for alg := range fixity.GetDigestAlgorithms() {
@@ -128,16 +128,16 @@ func (objectBase *ObjectBase) Stat(w io.Writer, statInfo []object.StatInfo) erro
 	}
 
 	var uniqueFileCount int
-	for _, _ = range manifest.Iterate() {
+	for range manifest.Iterate() {
 		uniqueFileCount++
 	}
 	_, _ = fmt.Fprintf(w, "[%s] Manifest: %v files (%v unique files)\n", objectBase.i.GetID(), cnt, uniqueFileCount)
 	if slices.Contains(statInfo, object.StatObjectVersions) || len(statInfo) == 0 {
 		for vString, ver := range i.GetVersions().Iterate() {
-			fmt.Fprintf(w, "[%s] Version %s\n", objectBase.i.GetID(), vString)
-			fmt.Fprintf(w, "[%s]     User: %s (%s)\n", objectBase.i.GetID(), ver.GetUser().GetName(), ver.GetUser().GetAddress())
-			fmt.Fprintf(w, "[%s]     Created: %s\n", objectBase.i.GetID(), ver.GetCreated().String())
-			fmt.Fprintf(w, "[%s]     Message: %s\n", objectBase.i.GetID(), ver.GetMessage())
+			_, _ = fmt.Fprintf(w, "[%s] Version %s\n", objectBase.i.GetID(), vString)
+			_, _ = fmt.Fprintf(w, "[%s]     User: %s (%s)\n", objectBase.i.GetID(), ver.GetUser().GetName(), ver.GetUser().GetAddress())
+			_, _ = fmt.Fprintf(w, "[%s]     Created: %s\n", objectBase.i.GetID(), ver.GetCreated().String())
+			_, _ = fmt.Fprintf(w, "[%s]     Message: %s\n", objectBase.i.GetID(), ver.GetMessage())
 			if slices.Contains(statInfo, object.StatObjectVersionState) || len(statInfo) == 0 {
 				for cs, sList := range ver.GetState().Iterate() {
 					for _, s := range sList {
@@ -151,7 +151,7 @@ func (objectBase *ObjectBase) Stat(w io.Writer, statInfo []object.StatInfo) erro
 								return errors.Wrapf(err, "cannot get files for manifest '%s'", objectBase.i.GetID())
 							}
 							for _, m := range ms {
-								fmt.Fprintf(w, "[%s]           %s\n", objectBase.i.GetID(), m)
+								_, _ = fmt.Fprintf(w, "[%s]           %s\n", objectBase.i.GetID(), m)
 							}
 						}
 					}
@@ -164,13 +164,13 @@ func (objectBase *ObjectBase) Stat(w io.Writer, statInfo []object.StatInfo) erro
 		if err != nil {
 			return errors.Wrap(err, "cannot marshal ExtensionManagerConfig")
 		}
-		fmt.Fprintf(w, "[%s] Initial Extension:\n---\n%s\n---\n", objectBase.i.GetID(), string(data))
-		fmt.Fprintf(w, "[%s] Extension Configurations:\n", objectBase.i.GetID())
+		_, _ = fmt.Fprintf(w, "[%s] Initial Extension:\n---\n%s\n---\n", objectBase.i.GetID(), string(data))
+		_, _ = fmt.Fprintf(w, "[%s] Extension Configurations:\n", objectBase.i.GetID())
 		for _, ext := range objectBase.extensionManager.GetExtensions() {
 			cfg := ext.GetConfig()
 			str, _ := json.Marshal(cfg, jsontext.WithIndent("  "))
 
-			fmt.Fprintf(w, "---\n%s\n", str)
+			_, _ = fmt.Fprintf(w, "---\n%s\n", str)
 		}
 	}
 	return nil

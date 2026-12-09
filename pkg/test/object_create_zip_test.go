@@ -24,7 +24,7 @@ import (
 
 func TestObjectCreateZipContainer(t *testing.T) {
 	ctx := t.Context()
-	ocflVer := version.Version1_1
+	ocflVer := version.V11
 	objID := "test-zip-object"
 
 	out := zerolog.ConsoleWriter{Out: os.Stderr}
@@ -45,7 +45,7 @@ func TestObjectCreateZipContainer(t *testing.T) {
 
 	vfs, err := vfsrw.NewFS(cfg, _zlogger)
 	require.NoError(t, err)
-	defer vfs.Close()
+	defer func() { _ = vfs.Close() }()
 
 	// Wir erstellen die ZIP-Datei über zipfsw.NewFS
 	// Wir nutzen Sub um an den testzip mount zu kommen
@@ -87,7 +87,7 @@ func TestObjectCreateZipContainer(t *testing.T) {
 	err = vw.Close()
 	assert.NoError(t, err)
 
-	zFS.(io.Closer).Close()
+	_ = zFS.(io.Closer).Close()
 
 	// 5. Verifizierung
 	// Wir prüfen, ob im Basis-Filesystem (mem://) die container.zip existiert
@@ -104,7 +104,7 @@ func TestObjectCreateZipContainer(t *testing.T) {
 
 	zipFileRead, err := baseSRFS.Open("container.zip")
 	require.NoError(t, err)
-	defer zipFileRead.Close()
+	defer func() { _ = zipFileRead.Close() }()
 
 	readerAt, ok := zipFileRead.(io.ReaderAt)
 	if !ok {
@@ -119,7 +119,7 @@ func TestObjectCreateZipContainer(t *testing.T) {
 	// Signatur: NewFS(r io.ReaderAt, size int64, name string, logger zLogger.ZLogger)
 	zFSRead, err := zipfs.NewFS(readerAt, fi.Size(), "container.zip", _zlogger)
 	require.NoError(t, err)
-	defer zFSRead.Close()
+	defer func() { _ = zFSRead.Close() }()
 
 	srRead, err := ocfl.LoadStorageRoot(ctx, zFSRead, nil, nil, logger)
 	require.NoError(t, err)
@@ -133,7 +133,7 @@ func TestObjectCreateZipContainer(t *testing.T) {
 
 	objRead, err := ocfl.LoadObject(ctx, objFSRead, nil, logger)
 	require.NoError(t, err)
-	defer objRead.Close()
+	defer func() { _ = objRead.Close() }()
 
 	err = objRead.GetValidator().Validate()
 	assert.NoError(t, err)
@@ -161,7 +161,7 @@ func TestObjectCreateZipContainer(t *testing.T) {
 	ext := objRead.GetExtractor()
 	fp, _, _, err := ext.GetFileReader("v1/content/" + testFileNameRead)
 	require.NoError(t, err)
-	defer fp.Close()
+	defer func() { _ = fp.Close() }()
 	contentRead, err := io.ReadAll(fp)
 	require.NoError(t, err)
 	assert.Equal(t, testContent, contentRead)

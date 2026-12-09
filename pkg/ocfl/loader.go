@@ -19,10 +19,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-type closeFunc func() error
-
-func (f closeFunc) Close() error { return f() } // Muss groß sein!
-
 // LoadStorageRoot detects the OCFL version of the storage root at fsys,
 // initializes the extension manager, and loads the storage root structure.
 // The conf parameter allows passing configurations to the storage root factory

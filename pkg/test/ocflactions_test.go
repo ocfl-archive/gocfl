@@ -13,11 +13,11 @@ import (
 )
 
 func TestOCFLActions(t *testing.T) {
-	testOCFLActions(t, version.Version1_1)
+	testOCFLActions(t, version.V11)
 }
 
 func TestOCFLActions20(t *testing.T) {
-	testOCFLActions(t, version.Version2_0)
+	testOCFLActions(t, version.V20)
 }
 
 func testOCFLActions(t *testing.T, ocflVer version.OCFLVersion) {

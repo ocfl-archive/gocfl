@@ -16,7 +16,7 @@ type Validator20Config struct{}
 
 // NewObjectBaseValidator20 creates a new instance of an OCFL 2.0 object validator.
 // It supports zipped version folders by overriding the getVersionFS mechanism.
-func NewObjectBaseValidator20(ctx context.Context, fact factory.FactoryObject, conf any, logger ocfllogger.OCFLLogger) object.Validator {
+func NewObjectBaseValidator20(ctx context.Context, fact factory.Object, conf any, logger ocfllogger.OCFLLogger) object.Validator {
 	validatorConfig, ok := conf.(*Validator20Config)
 	if conf != nil && !ok {
 		logger.Error().Msg("invalid config type for validator")

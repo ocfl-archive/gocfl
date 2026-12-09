@@ -8,11 +8,11 @@ import (
 )
 
 func TestObjectUpdate(t *testing.T) {
-	testObjectUpdate(t, version.Version1_1)
+	testObjectUpdate(t, version.V11)
 }
 
 func TestObjectUpdate20(t *testing.T) {
-	testObjectUpdate(t, version.Version2_0)
+	testObjectUpdate(t, version.V20)
 }
 
 func testObjectUpdate(t *testing.T, ocflVer version.OCFLVersion) {
@@ -74,13 +74,13 @@ func testObjectUpdate(t *testing.T, ocflVer version.OCFLVersion) {
 	// 8. Verifizierung
 	// Wir laden das Objekt neu über ein Lese-Dateisystem
 	loadedObj, _, loadedObjCloser := ReloadObject(t, env, objID)
-	defer loadedObjCloser.Close()
+	defer func() { _ = loadedObjCloser.Close() }()
 
 	// Validierung des Objekts
 	validator := loadedObj.GetValidator()
-	defer validator.Close()
+	defer func() { _ = validator.Close() }()
 	validationErr := validator.Validate()
-	if ocflVer != version.Version2_0 {
+	if ocflVer != version.V20 {
 		require.NoError(t, validationErr, "Object validation should pass")
 	}
 

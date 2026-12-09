@@ -17,9 +17,6 @@ func (f FixityT) Checksums(filename string) map[checksum.DigestAlgorithm]string 
 					found = true
 					break
 				}
-				if found {
-					break
-				}
 			}
 			if found {
 				break

@@ -43,7 +43,7 @@ func TestLoadExtensionDataValidation(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			var zerologLogger zerolog.Logger
-			logger := ocfl.NewOCFLLogger(t.Context(), &zerologLogger, nil, version.Version1_1, nil)
+			logger := ocfl.NewOCFLLogger(t.Context(), &zerologLogger, nil, version.V11, nil)
 			factory, err := extensionimpl.NewFactory[object.ExtensionManager](test.params, logger)
 			require.NoError(t, err)
 			if test.strict != nil {
@@ -69,7 +69,7 @@ func TestLoadExtensionDataValidation(t *testing.T) {
 
 func TestLoadExtensionFileValidationContext(t *testing.T) {
 	var zerologLogger zerolog.Logger
-	logger := ocfl.NewOCFLLogger(t.Context(), &zerologLogger, nil, version.Version1_1, nil)
+	logger := ocfl.NewOCFLLogger(t.Context(), &zerologLogger, nil, version.V11, nil)
 	factory, err := extensionimpl.NewFactory[object.ExtensionManager](map[string]string{extension.ParamStrictExtensionConfig: "true"}, logger)
 	require.NoError(t, err)
 
@@ -95,7 +95,7 @@ func TestLoadExtensionManagerValidationContextUsesFolderName(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			var zerologLogger zerolog.Logger
-			logger := ocfl.NewOCFLLogger(t.Context(), &zerologLogger, nil, version.Version1_1, nil)
+			logger := ocfl.NewOCFLLogger(t.Context(), &zerologLogger, nil, version.V11, nil)
 			factory, err := extensionimpl.NewFactory[object.ExtensionManager](map[string]string{extension.ParamStrictExtensionConfig: "true"}, logger)
 			require.NoError(t, err)
 

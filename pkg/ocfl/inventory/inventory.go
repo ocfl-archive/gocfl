@@ -31,7 +31,7 @@ type Inventory interface {
 	// GetHead returns the current head version number.
 	GetHead() *VersionNumber
 	// GetSpec returns the OCFL inventory specification version.
-	GetSpec() InventorySpec
+	GetSpec() Spec
 	// CheckFiles verifies the integrity of files against the manifest.
 	CheckFiles(fileManifest map[checksum.DigestAlgorithm]map[string][]string) error
 	// Bytes returns the serialized inventory JSON and its checksum.

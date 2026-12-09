@@ -11,7 +11,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 )
 
-func NewFactoryBaseStorageRoot(version version.OCFLVersion, extensionFactory extension.Factory[storageroot.ExtensionManager], logger ocfllogger.OCFLLogger) factory.FactoryStorageRoot {
+func NewFactoryBaseStorageRoot(version version.OCFLVersion, extensionFactory extension.Factory[storageroot.ExtensionManager], logger ocfllogger.OCFLLogger) factory.StorageRoot {
 	return &FactoryBaseStorageRoot{
 		logger:           logger,
 		version:          version,
@@ -28,12 +28,12 @@ type FactoryBaseStorageRoot struct {
 }
 
 // WithConfig sets the configuration for the factory.
-func (f *FactoryBaseStorageRoot) WithConfig(config map[storageroot.ConfigName]any) factory.FactoryStorageRoot {
+func (f *FactoryBaseStorageRoot) WithConfig(config map[storageroot.ConfigName]any) factory.StorageRoot {
 	f.config = config
 	return f
 }
 
-func (f *FactoryBaseStorageRoot) Copy() factory.FactoryStorageRoot {
+func (f *FactoryBaseStorageRoot) Copy() factory.StorageRoot {
 	return &FactoryBaseStorageRoot{
 		logger:           f.logger,
 		version:          f.version,
@@ -47,7 +47,7 @@ func (f *FactoryBaseStorageRoot) GetVersion() version.OCFLVersion {
 }
 
 func (f *FactoryBaseStorageRoot) NewStorageRoot(ctx context.Context) storageroot.StorageRoot {
-	return storagerootimpl.NewStorageRootBase(ctx, f, f.version, f.extensionFactory, f.config[storageroot.StorageRootName], f.logger)
+	return storagerootimpl.NewStorageRootBase(ctx, f, f.version, f.extensionFactory, f.config[storageroot.BaseName], f.logger)
 }
 
 func (f *FactoryBaseStorageRoot) NewStorageRootInitializer(ctx context.Context) storageroot.Initializer {
@@ -58,4 +58,4 @@ func (f *FactoryBaseStorageRoot) NewStorageRootLoader(ctx context.Context) stora
 	return storagerootimpl.NewLoader(ctx, f.config[storageroot.LoaderName], f.logger)
 }
 
-var _ factory.FactoryStorageRoot = (*FactoryBaseStorageRoot)(nil)
+var _ factory.StorageRoot = (*FactoryBaseStorageRoot)(nil)
