@@ -43,15 +43,13 @@ func SetupTestEnv(t *testing.T, ocflVer version.OCFLVersion) *TestEnv {
 			Afero: &vfsrw.Afero{
 				BaseDir: "mem://",
 			},
-			/*
-				ZipAsFolder: &vfsrw.ZipAsFolder{
-					Enabled:   true,
-					Digests:   []checksum.DigestAlgorithm{checksum.DigestSHA512},
-					CacheSize: 10,
-					Compress:  false,
-					ReadOnly:  false,
-				},
-			*/
+			ZipAsFolder: &vfsrw.ZipAsFolder{
+				Enabled:   true,
+				Digests:   []checksum.DigestAlgorithm{checksum.DigestSHA512},
+				CacheSize: 10,
+				Compress:  false,
+				ReadOnly:  false,
+			},
 		},
 	}
 
@@ -63,13 +61,13 @@ func SetupTestEnv(t *testing.T, ocflVer version.OCFLVersion) *TestEnv {
 
 	destFS := appendfs.FS(vfs)
 
-	srFS, closer0, err := appendfs.Sub(destFS, "vfs://testmem/")
+	srFS, closer0, err := appendfs.Sub(destFS, "vfs:/testmem")
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		_ = closer0.Close()
 	})
 
-	_, err = ocfl.InitStorageRoot(ctx, srFS, srFS, ocflVer, checksum.DigestSHA512, nil, logger)
+	_, err = ocfl.InitStorageRoot(ctx, srFS, nil, ocflVer, checksum.DigestSHA512, nil, logger)
 	require.NoError(t, err)
 
 	// Lese-Dateisystem für Storage Root (als fs.FS) neu laden

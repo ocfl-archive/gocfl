@@ -71,19 +71,18 @@ func testObjectValidation(t *testing.T, ocflVer version.OCFLVersion) {
 	})
 
 	t.Run("Manipulated", func(t *testing.T) {
-		// 4. Manipulation: Eine Datei im Content-Verzeichnis löschen
-		// Wir müssen den Pfad zur Datei im Dateisystem finden.
-		// OCFL Pfad für v1/content/test1.txt
+		// 4. Manipulation: Eine Datei im Content-Verzeichnis mit ungültigem Inhalt überschreiben
 		objFolder, err := env.StorageRoot.IdToFolder(objID)
 		require.NoError(t, err)
 
-		contentPath := objFolder + "/v1/content/test1.txt"
-		if ocflVer == version.V20 {
-			contentPath = objFolder + "/v1.zip"
-		}
+		contentPath := "vfs://testmem/" + objFolder + "/v1/content/test1.txt"
 
-		err = writefs.Remove(env.SourceFS, contentPath)
-		require.NoError(t, err, "Should be able to delete a file for manipulation")
+		f, err := env.DestFS.Create(contentPath)
+		require.NoError(t, err, "Should be able to modify file for manipulation")
+		_, err = f.Write([]byte("Manipulated Content"))
+		require.NoError(t, err)
+		err = f.Close()
+		require.NoError(t, err)
 
 		// 5. Erneute Validierung - sollte nun Fehler finden
 		env.OCFLLogger.ClearValidationErrors() // Vorherige Nachrichten löschen

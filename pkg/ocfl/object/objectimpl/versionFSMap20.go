@@ -33,7 +33,15 @@ func (v *versionFSMap20) _loadVersionFS(version *inventory.VersionNumber) error 
 		return v.versionFSMap._loadVersionFS(version)
 	}
 	fi, err = fs.Stat(v.baseFS, version.String()+".zip")
-	if err == nil && !fi.IsDir() {
+	if err == nil {
+		if fi.IsDir() {
+			subFS, err := fs.Sub(v.baseFS, version.String()+".zip")
+			if err != nil {
+				return errors.Wrapf(err, "cannot open zip folder %s.zip", version)
+			}
+			v.ma[version.Int()] = subFS
+			return nil
+		}
 		subFS, err := zipfs.NewFSFile(v.baseFS, version.String()+".zip", v.logger.Logger())
 		if err != nil {
 			return errors.Wrapf(err, "cannot open zip file %s.zip", version)

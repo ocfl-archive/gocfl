@@ -57,6 +57,6 @@ func (val *validator20) WithObject(o object.Object) object.Validator {
 }
 
 // allowedFilesRegexp20 matches the filenames allowed in an OCFL object's root or version directory.
-var allowedFilesRegexp20 = regexp.MustCompile(`^(inventory.json(\.sha512|\.sha384|\.sha256|\.sha1|\.md5)?|v[0-9]+\.zip(\.sha512|\.sha384|\.sha256|\.sha1|\.md5)|0=ocfl_object_[0-9]+\.[0-9]+)$`)
+var allowedFilesRegexp20 = regexp.MustCompile(`^(inventory.json(\.sha512|\.sha384|\.sha256|\.sha1|\.md5)?|v[0-9]+\.zip(\.sha512|\.sha384|\.sha256|\.sha1|\.md5)?|0=ocfl_object_[0-9]+\.[0-9]+)$`)
 
 var _ object.Validator = (*validator20)(nil)
