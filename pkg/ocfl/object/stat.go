@@ -15,3 +15,16 @@ const (
 	StatObjectExtension                        // Object extension information.
 	StatObjectExtensionConfigs                 // Object extension configuration information.
 )
+
+// StatInfoString maps string representations to StatInfo values.
+var StatInfoString = map[string]StatInfo{
+	"ObjectFolders":          StatObjectFolders,
+	"Extension":              StatExtension,
+	"ExtensionConfigs":       StatExtensionConfigs,
+	"Objects":                StatObjects,
+	"ObjectVersions":         StatObjectVersions,
+	"ObjectVersionState":     StatObjectVersionState,
+	"ObjectManifest":         StatObjectManifest,
+	"ObjectExtension":        StatObjectExtension,
+	"ObjectExtensionConfigs": StatObjectExtensionConfigs,
+}

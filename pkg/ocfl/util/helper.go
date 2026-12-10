@@ -4,7 +4,9 @@ import (
 	"cmp"
 	"fmt"
 	"io/fs"
+	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -13,6 +15,36 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/ocflerrors"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 )
+
+// Fullpath converts path to an absolute slash-separated path, expanding ~ to the user's home directory.
+func Fullpath(path string) (string, error) {
+	path = filepath.ToSlash(filepath.Clean(path))
+	// if empty use current folder
+	if path == "" {
+		currdir, err := os.Getwd()
+		if err != nil {
+			return "", errors.Wrap(err, "cannot get current directory")
+		}
+		return filepath.ToSlash(currdir), nil
+	}
+	// replace starting ~ with user home
+	if path[0] == '~' {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", errors.Wrap(err, "cannot get home directory")
+		}
+		path = filepath.ToSlash(filepath.Join(home, path[1:]))
+	}
+	// if it is an absolute path, all fine
+	if filepath.IsAbs(path) || path[0] == '/' {
+		return path, nil
+	}
+	currdir, err := os.Getwd()
+	if err != nil {
+		return "", errors.Wrap(err, "cannot get current directory")
+	}
+	return filepath.ToSlash(filepath.Join(currdir, path)), nil
+}
 
 func CheckPrefix(list []string, suffix string, f func(str1, str2 string) bool) {
 	slices.Sort(list)

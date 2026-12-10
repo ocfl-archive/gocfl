@@ -36,3 +36,17 @@ type Extension interface {
 	// Terminate performs any necessary cleanup when the extension is no longer needed.
 	Terminate() error
 }
+
+// Autoconfigurable represents an extension or component that supports automated configuration
+// based on available system tools and environment probing.
+// Similar to Obfuscatable, extensions can optionally implement this interface to adapt their
+// configuration dynamically to the host system.
+type Autoconfigurable interface {
+	Autoconfig(logger ocfllogger.OCFLLogger) (map[string]string, error)
+}
+
+// InitializableConfig represents an extension that supports generating default configurations,
+// scripts, or templates during environment initialization (e.g. initconfig).
+type InitializableConfig interface {
+	InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (map[string]string, error)
+}
