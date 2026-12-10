@@ -5,6 +5,7 @@ package ocflloggerimpl
 
 import (
 	"context"
+	"maps"
 	"strings"
 
 	"github.com/je4/utils/v2/pkg/zLogger"
@@ -12,7 +13,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/rs/zerolog"
-	"golang.org/x/exp/maps"
 )
 
 // NewOCFLLogger creates a new OCFLLogger instance.

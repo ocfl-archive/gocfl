@@ -5,7 +5,9 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
+	"maps"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"emperror.dev/errors"
@@ -16,9 +18,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/validation"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/v3/pkg/util"
-	"golang.org/x/exp/maps"
-	"golang.org/x/exp/slices"
 )
 
 func NewInventoryBase(ctx context.Context, f factorytypes.Object, version version.OCFLVersion, spec inventory.Spec, logger ocfllogger.OCFLLogger) *InventoryBase {
@@ -212,7 +211,7 @@ func (i *InventoryBase) Finalize(inCreation bool) (err error) {
 		return errors.Wrap(err, "error finalizing fixity")
 	}
 	if i.Versions.GetVersion(i.Head) == nil {
-		i.logger.ValidationError(validation.E040, "head version '%s' is not in versions %v", i.Head, util.SeqToSlice(i.Versions.GetVersionNumbers()))
+		i.logger.ValidationError(validation.E040, "head version '%s' is not in versions %v", i.Head, slices.Collect(i.Versions.GetVersionNumbers()))
 	}
 
 	/*
@@ -404,7 +403,7 @@ func (i *InventoryBase) CheckFiles(fileManifest map[checksum.DigestAlgorithm]map
 	if err := i.Fixity.Check(fileManifest); err != nil {
 		return errors.Wrap(err, "fixity check failed")
 	}
-	if err := i.Versions.Check(maps.Keys(csFiles)); err != nil {
+	if err := i.Versions.Check(slices.Collect(maps.Keys(csFiles))); err != nil {
 		return errors.Wrap(err, "versions check failed")
 	}
 	return nil

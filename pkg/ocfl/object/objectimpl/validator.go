@@ -17,7 +17,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/validation"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/v3/pkg/util"
 )
 
 // ValidatorConfig holds the configuration for the validator.
@@ -87,11 +86,6 @@ func (val *validator) Validate() error {
 		return errors.WithStack(err)
 	}
 
-	//todo: is there something missing?
-	/*
-		dAlgs := []checksum.DigestAlgorithm{inv.GetDigestAlgorithm()}
-		dAlgs = append(dAlgs, util.SeqToSlice(inv.GetFixity().GetDigestAlgorithms())...)
-	*/
 	return nil
 }
 
@@ -139,7 +133,7 @@ func (val *validator) checkRootEntries() error {
 	if inv.GetVersions().LatestVersionNumber().Less(lastVersion) {
 		val.logger.ValidationError(validation.E046, "root manifest not most recent because of '%s'", lastVersion)
 	}
-	invVersionCounter := len(util.SeqToSlice(inv.GetVersions().GetVersionNumbers()))
+	invVersionCounter := len(slices.Collect(inv.GetVersions().GetVersionNumbers()))
 	if versionCounter != invVersionCounter {
 		val.logger.ValidationError(validation.E010, "number of version in inventory (%v) does not fit version in filesystem (%v)", invVersionCounter, versionCounter)
 	}
@@ -153,7 +147,7 @@ func (val *validator) getVersionInventories() (map[string]inventory.Inventory, s
 		return map[string]inventory.Inventory{}, "", nil
 	}
 
-	versionStrings := util.SeqToSlice(inv.GetVersions().GetVersionNumbers())
+	versionStrings := slices.Collect(inv.GetVersions().GetVersionNumbers())
 
 	// sort in ascending order
 	slices.SortFunc(versionStrings, func(a, b *inventory.VersionNumber) int {
@@ -219,7 +213,7 @@ func (val *validator) checkVersionFolder(version *inventory.VersionNumber) error
 // checkFilesAndVersions orchestrates the validation of files and their versions across the object.
 func (val *validator) checkFilesAndVersions() error {
 	inv := val.GetInventory()
-	versionStrings := util.SeqToSlice(inv.GetVersions().GetVersionNumbers())
+	versionStrings := slices.Collect(inv.GetVersions().GetVersionNumbers())
 	if len(versionStrings) > 1 {
 		slices.SortFunc(versionStrings, func(a, b *inventory.VersionNumber) int {
 			if a.Less(b) {
@@ -446,7 +440,7 @@ func (val *validator) checkManifestFiles(versionInventories map[string]inventory
 func (val *validator) checkContentFiles(objectContentFiles map[string][]string, versionInventories map[string]inventory.Inventory) {
 	inv := val.GetInventory()
 	rootVersion := inv.GetHead()
-	rootManifestFiles := util.SeqToSlice(inv.GetManifest().GetFilesFlat())
+	rootManifestFiles := slices.Collect(inv.GetManifest().GetFilesFlat())
 
 	for objectContentVersion, files := range objectContentFiles {
 		ocvNumber := inventory.NewVersionNumber().WithString(objectContentVersion)
@@ -454,7 +448,7 @@ func (val *validator) checkContentFiles(objectContentFiles map[string][]string, 
 		for inventoryVersion, vi := range versionInventories {
 			ivNumber := inventory.NewVersionNumber().WithString(inventoryVersion)
 			if ocvNumber.Less(ivNumber) {
-				versionManifestFiles := util.SeqToSlice(vi.GetManifest().GetFilesFlat())
+				versionManifestFiles := slices.Collect(vi.GetManifest().GetFilesFlat())
 				for _, file := range files {
 					if !slices.Contains(versionManifestFiles, file) {
 						val.logger.ValidationError(validation.E023, "file '%s' not in manifest version '%s'", file, inventoryVersion)
@@ -500,7 +494,7 @@ func (val *validator) checkContentFiles(objectContentFiles map[string][]string, 
 // using the object's primary digest algorithm and any additional fixity algorithms.
 func (val *validator) createContentManifest() (map[checksum.DigestAlgorithm]map[string][]string, error) {
 	inv := val.GetInventory()
-	digestAlgorithms := append(util.SeqToSlice(inv.GetFixity().GetDigestAlgorithms()), inv.GetDigestAlgorithm())
+	digestAlgorithms := append(slices.Collect(inv.GetFixity().GetDigestAlgorithms()), inv.GetDigestAlgorithm())
 	result := map[checksum.DigestAlgorithm]map[string][]string{}
 
 	for ver := range inv.GetVersions().GetVersionNumbers() {

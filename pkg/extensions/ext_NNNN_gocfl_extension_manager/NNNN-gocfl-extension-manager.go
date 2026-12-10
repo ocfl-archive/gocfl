@@ -10,6 +10,7 @@ import (
 	"encoding/json/v2"
 	"io"
 	"io/fs"
+	"slices"
 	"sync"
 
 	"emperror.dev/errors"
@@ -21,7 +22,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"golang.org/x/exp/slices"
 )
 
 // GOCFLExtensionManagerName is the unique name of the extension.

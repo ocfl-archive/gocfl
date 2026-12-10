@@ -6,6 +6,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"iter"
+	"slices"
 	"strings"
 	"time"
 
@@ -13,7 +14,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/validation"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	"golang.org/x/exp/slices"
 )
 
 func NewVersionsBase(ctx context.Context, factory inventory.Factory, logger ocfllogger.OCFLLogger) inventory.Versions {

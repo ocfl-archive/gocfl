@@ -100,14 +100,11 @@ func (manifest *ManifestBase) Check(csFiles map[string][]string, versionDigests 
 			manifest.logger.ValidationError(validation.E096, "manifest digest '%s' is duplicate", digest)
 		} else {
 			digests = util.SliceInsertSorted(digests, digest)
-			//digests = append(digests, digest)
 			if _, found := slices.BinarySearch(versionDigests, digest); !found {
-				//if !slices.Contains(versionDigests, digest) {
 				manifest.logger.ValidationError(validation.E107, "digest '%s' does not appear in any version", digest)
 			}
 		}
 		for _, path := range paths {
-			//allPaths = sliceInsertSorted(allPaths, path)
 			allPaths = append(allPaths, path)
 			if path[0] == '/' || path[len(path)-1] == '/' {
 				manifest.logger.ValidationError(validation.E100, "invalid path '%s' in manifest", path)

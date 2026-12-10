@@ -9,9 +9,12 @@ import (
 	"emperror.dev/errors"
 	"github.com/google/uuid"
 	"github.com/je4/utils/v2/pkg/checksum"
-	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
-	"golang.org/x/exp/maps"
 )
+
+// Obfuscatable is an interface for metadata elements or extension data that support obfuscating sensitive information.
+type Obfuscatable interface {
+	Obfuscate() error
+}
 
 // FileMetadata contains metadata for a specific file across its versions.
 type FileMetadata struct {
@@ -46,7 +49,7 @@ func (fms FilesMetadata) Obfuscate() error {
 	}
 	//clear(stringMap)
 	for _, fm := range fms {
-		for _, key := range maps.Keys(fm.VersionName) {
+		for key := range fm.VersionName {
 			strs := fm.VersionName[key]
 			var names []string
 			for _, str := range strs {
@@ -61,16 +64,16 @@ func (fms FilesMetadata) Obfuscate() error {
 		}
 	}
 	for _, fm := range fms {
-		idx, hasIndexer := fm.Extension["NNNN-indexer"]
-		clear(fm.Extension)
-		if hasIndexer {
-			idx2, ok := idx.(*indexer.ResultV2)
-			if ok {
-				idx2.Metadata = map[string]any{}
-				idx2.Errors = map[string]string{}
-				fm.Extension["NNNN-indexer"] = idx2
+		newExt := map[string]any{}
+		for extName, extData := range fm.Extension {
+			if obfuscatable, ok := extData.(Obfuscatable); ok {
+				if err := obfuscatable.Obfuscate(); err != nil {
+					errs = append(errs, errors.Wrapf(err, "cannot obfuscate extension '%s' for file", extName))
+				}
+				newExt[extName] = obfuscatable
 			}
 		}
+		fm.Extension = newExt
 	}
 	for _, fm := range fms {
 		fm.Checksums = map[checksum.DigestAlgorithm]string{}
@@ -106,16 +109,29 @@ type Metadata struct {
 
 // Obfuscate sensitive information in the object metadata.
 func (om *Metadata) Obfuscate() error {
-	var metafile any
-	var hasMetafile = false
-	extension := map[string]any{}
-	if extMap, ok := om.Extension.(map[string]any); ok {
-		if metafile, hasMetafile = extMap["NNNN-metafile"]; hasMetafile {
-			extension["NNNN-metafile"] = metafile
+	var errs []error
+	if obfuscatable, ok := om.Extension.(Obfuscatable); ok {
+		if err := obfuscatable.Obfuscate(); err != nil {
+			errs = append(errs, errors.Wrap(err, "cannot obfuscate object extension"))
 		}
+	} else if extMap, ok := om.Extension.(map[string]any); ok {
+		newExt := map[string]any{}
+		for extName, extData := range extMap {
+			if obfuscatable, ok := extData.(Obfuscatable); ok {
+				if err := obfuscatable.Obfuscate(); err != nil {
+					errs = append(errs, errors.Wrapf(err, "cannot obfuscate extension '%s' for object", extName))
+				}
+				newExt[extName] = obfuscatable
+			}
+		}
+		om.Extension = newExt
+	} else {
+		om.Extension = nil
 	}
-	om.Extension = extension
-	return errors.WithStack(om.Files.Obfuscate())
+	if err := om.Files.Obfuscate(); err != nil {
+		errs = append(errs, err)
+	}
+	return errors.Combine(errs...)
 }
 
 func (om *Metadata) String() string {

@@ -227,7 +227,6 @@ func (f *FixityBase) Check(fileManifest map[checksum.DigestAlgorithm]map[string]
 				f.logger.ValidationError(validation.E097, "fixity '%s' digest '%s' is duplicate", digestAlg, digest)
 			} else {
 				digests = util.SliceInsertSorted(digests, lowerDigest)
-				//digests = append(digests, lowerDigest)
 			}
 
 			for _, path := range files {
