@@ -1,11 +1,16 @@
 // Package cache provides high-performance, thread-safe, and distributed caching
 // of parsed Oxford Common File Layout (OCFL) inventories.
 //
+// In production digital preservation and repository architectures, relying on an in-library
+// inventory cache is generally NOT recommended. Instead, tasks such as indexing, discovery,
+// metadata searching, and fast access should be integrated with and handled by the surrounding
+// archive management system (e.g. repository catalog, metadata database, or search engine).
+//
 // In OCFL repositories—especially those backed by cloud object stores like S3 or high-latency
 // network filesystems—loading and parsing inventory.json files on every read operation (such as
 // GetDetails, OpenFileReader, GetInventory, or validation checks) incurs significant I/O and CPU
 // overhead. This package provides a modular [InventoryCache] Service Provider Interface (SPI)
-// with built-in implementations:
+// for standalone tools, scripts, or lightweight applications where no overarching archive catalog exists:
 //   - [NoOpInventoryCache]: Zero-allocation no-op implementation when caching is disabled.
 //   - [InMemoryInventoryCache]: Thread-safe in-memory LRU/TTL cache with singleflight stampede protection.
 //   - [RedisInventoryCache]: Distributed JSON-backed Redis cache for multi-node and Kubernetes deployments.

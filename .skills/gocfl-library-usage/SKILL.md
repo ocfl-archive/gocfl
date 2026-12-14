@@ -20,6 +20,7 @@ Common package imports:
 import (
     "context"
     "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
     "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
     "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
     "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
@@ -46,7 +47,8 @@ repo, err := ocfl.NewRepositoryFromFS(
     storageFS,
     nil,    // optional extension params map[string]string
     logger,
-    ocfl.WithObjectLock(lock.NewInMemoryObjectLock()), // optional concurrency control
+    ocfl.WithObjectLock(lock.NewInMemoryObjectLock()),       // optional concurrency control
+    ocfl.WithInventoryCache(cache.NewInMemoryCache()),       // optional inventory caching
 )
 if err != nil {
     log.Fatalf("failed to open repository: %v", err)

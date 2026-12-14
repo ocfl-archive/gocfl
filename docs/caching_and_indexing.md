@@ -4,14 +4,24 @@ The `pkg/ocfl/cache` and `pkg/ocfl/metadata` packages provide modular caching an
 
 ---
 
-## 1. Motivation & Cloud Challenges in OCFL
+## 1. Motivation, Cloud Challenges & Architectural Guidance
 
 In standard OCFL archival repositories—especially those backed by cloud object storage (Amazon S3, Google Cloud Storage, Ceph, MinIO) or high-latency network filesystems (NFS, SMB, GlusterFS):
 
 1. **Redundant S3 Roundtrips & JSON Deserialization**: Every read operation (`DescribeObject`, `OpenFileReader`, `GetInventory`) typically requires loading and parsing `inventory.json`. In cloud storage, these HTTP GET requests introduce latency (50–150ms per call) and egress/API costs.
 2. **Expensive Storage Root Scans**: Answering basic questions like *"Does object `ark:/12345/item-42` exist?"* or *"Stream all 2,000,000 object IDs in the repository"* requires walking directory prefixes over S3 ($O(N)$ HTTP LIST operations).
 
-To solve these scalability challenges, `gocfl` introduces two pillars:
+### ⚠️ Architectural Recommendation: Archive System Integration vs. Library Cache
+
+> **IMPORTANT:** In production digital preservation and repository architectures, relying on an in-library inventory cache is **NOT recommended**.
+>
+> Instead, indexing, discovery, and fast-access caching should be **integrated with and handled by the surrounding archive management system** (e.g. digital preservation backend, metadata catalog, or database such as PostgreSQL / Elasticsearch):
+>
+> - **Authoritative Catalog**: The archive system maintains the authoritative catalog of objects, version histories, access rights, and search indices.
+> - **Multi-Service Consistency**: Multi-node or external workflows (ingest pipelines, fixity checkers, migration tools) may modify objects out-of-band; library-level caches risk desynchronization unless tied to archive events.
+> - **Appropriate Use Cases**: `pkg/ocfl/cache` is primarily intended as an optional low-level performance utility for standalone tools, scripts, or lightweight read-heavy applications where no external archive catalog exists.
+
+To solve scalability challenges, `gocfl` introduces two modular pillars:
 - **`InventoryCache` (`pkg/ocfl/cache`)**: In-memory and distributed caching of parsed `inventory.Inventory` instances.
 - **`ObjectMetadataStore` (`pkg/ocfl/metadata`)**: $O(1)$ fast relational index (PostgreSQL, MariaDB, MySQL, SQLite, or In-Memory) for object metadata and constant-memory ID streaming.
 
