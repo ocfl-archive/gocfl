@@ -135,3 +135,49 @@ if err != nil {
     // handle error
 }
 ```
+
+---
+
+## High-Level Repository Facade (Optional, ocfl-java style)
+
+For a simplified, developer-friendly experience inspired by `ocfl-java` (`OcflRepository`), you can use the optional `Repository` facade. It encapsulates storage layout mapping, versioning, multi-file updates, and reading:
+
+```go
+import "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+
+// Load repository facade directly from a storage root filesystem
+repo, err := ocfl.NewRepositoryFromFS(ctx, fsys, nil, logger)
+if err != nil {
+    // handle error
+}
+defer repo.Close()
+
+// Ingest or update an object with transactional callback
+err = repo.UpdateObject(ctx, "my-object-id", ocfl.VersionInfo{
+    Message:     "Initial commit",
+    UserName:    "Alice",
+    UserAddress: "mailto:alice@example.org",
+}, func(u ocfl.ObjectUpdater) error {
+    if err := u.AddData([]byte("Hello OCFL"), "folder/hello.txt"); err != nil {
+        return err
+    }
+    return u.AddFolder(sourceFS)
+})
+
+// Stream a file directly from HEAD state
+reader, err := repo.OpenFileReader(ctx, "my-object-id", "folder/hello.txt")
+if err != nil {
+    // handle error
+}
+defer reader.Close()
+
+// Stream object IDs lazily (Go 1.23+ iterator)
+for id, err := range repo.ObjectIDs(ctx) {
+    if err != nil {
+        break
+    }
+    fmt.Println("Found object:", id)
+}
+```
+
+See the [Repository Facade Guide](repository_facade.md) for full architectural documentation and detailed examples.

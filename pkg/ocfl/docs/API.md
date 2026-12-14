@@ -1,6 +1,41 @@
-# OCFL High-Level API
+# OCFL High-Level API & Repository Facade
 
-The `ocfl` package provides a high-level entry point for working with OCFL (Oxford Common File Layout) structures. It abstracts the complexity of version-specific instantiation, extension management, and orchestrates common actions.
+The `ocfl` package provides high-level abstractions for working with OCFL (Oxford Common File Layout) structures. It abstracts the complexity of version-specific instantiation, extension management, and orchestrates common actions.
+
+In addition to modular components and standalone functions, `ocfl` provides an optional **[Repository Facade](../../docs/repository_facade.md)** inspired by `ocfl-java` (`OcflRepository`).
+
+---
+
+## Repository Facade (Optional)
+
+The `Repository` interface provides a developer-friendly, unified client that handles storage roots and objects collaboratively.
+
+```go
+// Open or initialize repository facade
+repo, err := ocfl.NewRepositoryFromFS(ctx, fsys, nil, logger)
+if err != nil {
+    log.Fatal(err)
+}
+defer repo.Close()
+
+// Ingest or update an object transactionally
+err = repo.UpdateObject(ctx, "urn:item:1", ocfl.VersionInfo{
+    Message: "First deposit",
+}, func(u ocfl.ObjectUpdater) error {
+    return u.AddData([]byte("File content"), "data.txt")
+})
+
+// Read a file directly from HEAD state
+reader, err := repo.OpenFileReader(ctx, "urn:item:1", "data.txt")
+if err != nil {
+    log.Fatal(err)
+}
+defer reader.Close()
+```
+
+For complete architecture details, Mermaid diagrams, and API reference, see **[Repository Facade Guide](../../docs/repository_facade.md)**.
+
+---
 
 ## Initialization & Loading
 

@@ -99,6 +99,30 @@ err := ocfl.ValidateObject(ctx, objFsys, logger)
 err := ocfl.Extract(ctx, objectFS, destFS, "object_path", inventory.NewVersionNumber(), true, "", logger)
 ```
 
+### High-Level Repository Facade (Optional)
+
+Inspired by the `ocfl-java` client (`OcflRepository`), `gocfl` provides an optional, unified `Repository` facade for transactional ingest, updates, and streaming:
+
+```go
+repo, err := ocfl.NewRepositoryFromFS(ctx, fsys, nil, logger)
+if err != nil {
+    // handle error
+}
+defer repo.Close()
+
+// Transactional object update / creation
+err = repo.UpdateObject(ctx, "object-id", ocfl.VersionInfo{
+    Message: "Initial deposit",
+}, func(u ocfl.ObjectUpdater) error {
+    return u.AddData([]byte("Hello OCFL"), "readme.txt")
+})
+
+// Stream file content directly
+reader, err := repo.OpenFileReader(ctx, "object-id", "readme.txt")
+```
+
+For more details, see the **[Repository Facade Guide](./docs/repository_facade.md)**.
+
 ## Examples
 
 The [examples](./examples/README.md) directory contains runnable Go programs for common tasks:

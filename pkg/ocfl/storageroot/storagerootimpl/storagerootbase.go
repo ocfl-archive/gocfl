@@ -75,9 +75,6 @@ func (osr *StorageRootBase) WithDigestAlgorithm(digest checksum.DigestAlgorithm)
 }
 
 func (osr *StorageRootBase) GetReadFS() fs.FS {
-	if osr.sourceFS == nil {
-		osr.logger.Panic().Msg("source fs is not set. set it with WithReadFS() before calling GetReadFS() or use GetWriteFS() instead of GetReadFS() to get the write fs")
-	}
 	return osr.sourceFS
 }
 
@@ -142,6 +139,9 @@ func (osr *StorageRootBase) GetVersion() version.OCFLVersion { return osr.versio
 func (osr *StorageRootBase) Context() context.Context { return osr.ctx }
 
 func (osr *StorageRootBase) GetFolders() ([]string, error) {
+	if osr.sourceFS == nil {
+		return nil, errors.New("cannot read folders: read filesystem is not set")
+	}
 	dirs, err := fs.ReadDir(osr.sourceFS, ".")
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot read folders of storage root")
@@ -188,6 +188,9 @@ func (osr *StorageRootBase) ObjectExists(id string) (bool, error) {
 
 // GetObjectFolders returns all folder trees which end in a folder containing a file.
 func (osr *StorageRootBase) GetObjectFolders() ([]string, error) {
+	if osr.sourceFS == nil {
+		return nil, errors.New("cannot get object folders: read filesystem is not set")
+	}
 	var recurse func(base string) ([]string, error)
 	recurse = func(base string) ([]string, error) {
 		des, err := fs.ReadDir(osr.sourceFS, base)
@@ -259,6 +262,9 @@ func (osr *StorageRootBase) Check() error {
 }
 
 func (osr *StorageRootBase) CheckDirectory() (err error) {
+	if osr.sourceFS == nil {
+		return errors.New("cannot check directory: read filesystem is not set")
+	}
 	// An OCFL Storage Root must contain a Root Conformance Declaration identifying it as such.
 	files, err := fs.ReadDir(osr.sourceFS, ".")
 	if err != nil {

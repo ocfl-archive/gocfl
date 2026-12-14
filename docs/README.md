@@ -5,6 +5,7 @@ This directory contains the documentation for the `gocfl` project.
 ## Guides
 
 - [Quickstart Guide](quickstart.md) - A step-by-step guide to common operations.
+- [Repository Facade Guide](repository_facade.md) - High-level OCFL repository client facade (inspired by ocfl-java).
 - [Custom Extensions Guide](custom_extensions.md) - Learn how to create your own OCFL extensions.
 
 ## OCFL Specification
