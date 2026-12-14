@@ -11,6 +11,7 @@ import (
 
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/je4/utils/v2/pkg/zLogger"
+	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/osfsrw"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
@@ -258,4 +259,148 @@ func TestRepository_ConcurrentUpdatesWithLock(t *testing.T) {
 	// Validate the entire object structure and checksums
 	err = repo.ValidateObject(ctx, objID)
 	require.NoError(t, err)
+}
+
+func TestRepository_UpgradeOnWrite(t *testing.T) {
+	ctx := context.Background()
+	srVer := version.V11
+	objID := "item-upgrade-on-write"
+
+	out := zerolog.ConsoleWriter{Out: os.Stderr}
+	zlogger := zerolog.New(out)
+	var _zlogger zLogger.ZLogger = &zlogger
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, srVer, nil)
+
+	tempDir := t.TempDir()
+	osFS, err := osfsrw.NewFS(tempDir, false, _zlogger)
+	require.NoError(t, err)
+
+	// 1. Initialize StorageRoot with OCFL v1.1
+	sr, err := ocfl.InitStorageRoot(ctx, osFS, nil, srVer, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	sr = sr.WithReadFS(osFS)
+
+	// 2. Initialize an OCFL 1.0 object inside the storage root
+	folder, err := sr.IdToFolder(objID)
+	require.NoError(t, err)
+	objFS, closer, err := appendfs.Sub(osFS, folder)
+	require.NoError(t, err)
+	if closer != nil {
+		defer func() { _ = closer.Close() }()
+	}
+
+	objV10, err := ocfl.InitObject(ctx, objFS, nil, version.V10, objID, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	vw, err := objV10.StartUpdate("Initial v1.0 commit", "Alice", "alice@example.org", false)
+	require.NoError(t, err)
+	err = vw.AddData([]byte("v1 data under ocfl 1.0"), "file1.txt", false, "", false, false)
+	require.NoError(t, err)
+	err = vw.Close()
+	require.NoError(t, err)
+	_ = objV10.Close()
+
+	// 3. Open Repository without upgrade option - should read as OCFL 1.0
+	repoBase := ocfl.NewRepository(sr, logger)
+	detailsV1, err := repoBase.DescribeObject(ctx, objID)
+	require.NoError(t, err)
+	assert.Equal(t, version.V10, detailsV1.OCFLVersion)
+	assert.Equal(t, "v1", detailsV1.Head.String())
+	_ = repoBase.Close()
+
+	// 4. Open Repository WITH WithUpgradeOnWrite (defaults to storage root's v1.1)
+	repoUpgrading := ocfl.NewRepository(sr, logger, ocfl.WithUpgradeOnWrite())
+	defer func() { _ = repoUpgrading.Close() }()
+
+	// 5. Update object to v2 - should transparently upgrade object to OCFL 1.1
+	err = repoUpgrading.UpdateObject(ctx, objID, ocfl.VersionInfo{
+		Message:  "Upgrade to v2 under OCFL 1.1",
+		UserName: "Bob",
+	}, func(u ocfl.ObjectUpdater) error {
+		return u.AddData([]byte("v2 new content"), "file2.txt")
+	})
+	require.NoError(t, err)
+
+	// 6. Verify object is now OCFL 1.1 with HEAD = v2
+	detailsV2, err := repoUpgrading.DescribeObject(ctx, objID)
+	require.NoError(t, err)
+	assert.Equal(t, version.V11, detailsV2.OCFLVersion)
+	assert.Equal(t, "v2", detailsV2.Head.String())
+
+	// 7. Validate object & whole repository
+	err = repoUpgrading.ValidateObject(ctx, objID)
+	require.NoError(t, err)
+
+	err = repoUpgrading.ValidateRepository(ctx)
+	require.NoError(t, err)
+}
+
+func TestRepository_ExplicitUpgradeObject(t *testing.T) {
+	ctx := context.Background()
+	srVer := version.V11
+	objID := "item-explicit-upgrade"
+
+	out := zerolog.ConsoleWriter{Out: os.Stderr}
+	zlogger := zerolog.New(out)
+	var _zlogger zLogger.ZLogger = &zlogger
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, srVer, nil)
+
+	tempDir := t.TempDir()
+	osFS, err := osfsrw.NewFS(tempDir, false, _zlogger)
+	require.NoError(t, err)
+
+	sr, err := ocfl.InitStorageRoot(ctx, osFS, nil, srVer, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	sr = sr.WithReadFS(osFS)
+
+	// Initialize an OCFL 1.0 object
+	folder, err := sr.IdToFolder(objID)
+	require.NoError(t, err)
+	objFS, closer, err := appendfs.Sub(osFS, folder)
+	require.NoError(t, err)
+	if closer != nil {
+		defer func() { _ = closer.Close() }()
+	}
+
+	objV10, err := ocfl.InitObject(ctx, objFS, nil, version.V10, objID, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	vw, err := objV10.StartUpdate("v1 under 1.0", "Alice", "alice@example.org", false)
+	require.NoError(t, err)
+	err = vw.AddData([]byte("explicit test data"), "doc.txt", false, "", false, false)
+	require.NoError(t, err)
+	err = vw.Close()
+	require.NoError(t, err)
+	_ = objV10.Close()
+
+	repo := ocfl.NewRepository(sr, logger)
+	defer func() { _ = repo.Close() }()
+
+	// Verify initially 1.0
+	detailsBefore, err := repo.DescribeObject(ctx, objID)
+	require.NoError(t, err)
+	assert.Equal(t, version.V10, detailsBefore.OCFLVersion)
+
+	// Explicitly upgrade object to 1.1
+	err = repo.UpgradeObject(ctx, objID, version.V11)
+	require.NoError(t, err)
+
+	// Verify now 1.1
+	detailsAfter, err := repo.DescribeObject(ctx, objID)
+	require.NoError(t, err)
+	assert.Equal(t, version.V11, detailsAfter.OCFLVersion)
+
+	// Validate object
+	err = repo.ValidateObject(ctx, objID)
+	require.NoError(t, err)
+
+	// Idempotency: upgrading already upgraded object succeeds without error
+	err = repo.UpgradeObject(ctx, objID, version.V11)
+	require.NoError(t, err)
+
+	// Downgrade attempt: should return error
+	err = repo.UpgradeObject(ctx, objID, version.V10)
+	assert.ErrorContains(t, err, "cannot downgrade")
+
+	// Non-existent object: should return error
+	err = repo.UpgradeObject(ctx, "non-existent-item", version.V11)
+	assert.ErrorContains(t, err, "does not exist")
 }

@@ -76,3 +76,17 @@ func Less(ver OCFLVersion, ver2 OCFLVersion) bool {
 	}
 	return FloatVersions[ver] < FloatVersions[ver2]
 }
+
+// GetInventoryType returns the standard inventory specification URI for the OCFL version.
+func (v OCFLVersion) GetInventoryType() string {
+	switch v {
+	case V10:
+		return "https://ocfl.io/1.0/spec/#inventory"
+	case V11:
+		return "https://ocfl.io/1.1/spec/#inventory"
+	case V20:
+		return "https://ocfl.io/2.0/spec/#inventory"
+	default:
+		return "https://ocfl.io/1.1/spec/#inventory"
+	}
+}

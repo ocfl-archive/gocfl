@@ -11,6 +11,9 @@ package ocfl
 
 import (
 	"context"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"fmt"
 	"io"
 	"io/fs"
 	"iter"
@@ -25,6 +28,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/util"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"golang.org/x/sync/errgroup"
@@ -155,6 +159,12 @@ type Repository interface {
 	// Requires a readable filesystem in the storage root.
 	ValidateRepository(ctx context.Context) error
 
+	// UpgradeObject explicitly migrates an existing object to a newer OCFL specification version (e.g. 1.0 -> 1.1).
+	// It updates the Namaste declaration file in the object root, updates the root inventory specification type URI,
+	// and regenerates the inventory sidecar digest. Historical version directories remain unchanged.
+	// Requires a writable storage root.
+	UpgradeObject(ctx context.Context, id string, targetVersion version.OCFLVersion) error
+
 	// PurgeObject permanently deletes the object directory and all its versions from the writable storage root.
 	// Requires a writable storage root.
 	PurgeObject(ctx context.Context, id string) error
@@ -197,9 +207,11 @@ func (u *defaultObjectUpdater) RenameFile(sourceLogicalPath, destLogicalPath str
 
 // defaultRepository is the standard implementation of the [Repository] facade.
 type defaultRepository struct {
-	sr     storageroot.StorageRoot
-	logger ocfllogger.OCFLLogger
-	lock   lock.ObjectLock
+	sr             storageroot.StorageRoot
+	logger         ocfllogger.OCFLLogger
+	lock           lock.ObjectLock
+	upgradeOnWrite bool
+	targetVersion  version.OCFLVersion
 }
 
 // RepositoryOption configures optional behavior and extensions for a [Repository] facade.
@@ -211,6 +223,21 @@ type RepositoryOption func(*defaultRepository)
 func WithObjectLock(l lock.ObjectLock) RepositoryOption {
 	return func(r *defaultRepository) {
 		r.lock = l
+	}
+}
+
+// WithUpgradeOnWrite enables automatic transparent upgrades of OCFL objects to a newer specification version
+// (defaulting to the storage root's version, or an explicitly specified target version) during write operations
+// ([Repository.UpdateObject] and [Repository.PutObject]).
+//
+// When enabled, if an existing object is written to and its specification version is lower than the target version,
+// the object's Namaste declaration and inventory type URI will be transparently upgraded as part of committing the new version.
+func WithUpgradeOnWrite(target ...version.OCFLVersion) RepositoryOption {
+	return func(r *defaultRepository) {
+		r.upgradeOnWrite = true
+		if len(target) > 0 && target[0] != "" {
+			r.targetVersion = target[0]
+		}
 	}
 }
 
@@ -350,7 +377,11 @@ func (r *defaultRepository) updateObjectInternal(ctx context.Context, id string,
 
 	var obj object.Object
 	if !exists {
-		obj, err = InitObject(ctx, objFS, nil, r.sr.GetVersion(), id, r.sr.GetDigest(), nil, r.logger)
+		initVer := r.targetVersion
+		if initVer == "" {
+			initVer = r.sr.GetVersion()
+		}
+		obj, err = InitObject(ctx, objFS, nil, initVer, id, r.sr.GetDigest(), nil, r.logger)
 		if err != nil {
 			return errors.Wrapf(err, "cannot init object '%s'", id)
 		}
@@ -358,6 +389,31 @@ func (r *defaultRepository) updateObjectInternal(ctx context.Context, id string,
 		obj, err = LoadObject(ctx, objFS, nil, r.logger)
 		if err != nil {
 			return errors.Wrapf(err, "cannot load object '%s'", id)
+		}
+
+		if r.upgradeOnWrite {
+			targetVer := r.targetVersion
+			if targetVer == "" {
+				targetVer = r.sr.GetVersion()
+			}
+			curVer := obj.GetOCFLVersion()
+			if version.Less(curVer, targetVer) {
+				r.logger.Info().Msgf("upgrade-on-write: upgrading object '%s' from %s to %s", id, curVer, targetVer)
+				oldNamaste := "0=ocfl_object_" + string(curVer)
+				newNamaste := "0=ocfl_object_" + string(targetVer)
+				_ = writefs.Remove(objFS, oldNamaste)
+				if _, err := writefs.WriteFile(objFS, newNamaste, []byte("ocfl_object_"+string(targetVer)+"\n")); err != nil {
+					return errors.Wrapf(err, "cannot write new namaste declaration '%s'", newNamaste)
+				}
+				_ = obj.Close()
+				obj, err = LoadObject(ctx, objFS, nil, r.logger)
+				if err != nil {
+					return errors.Wrapf(err, "cannot reload object '%s' after upgrade", id)
+				}
+				if inv := obj.GetInventory(); inv != nil {
+					inv.WithSpec(inventory.Spec(targetVer.GetInventoryType()))
+				}
+			}
 		}
 	}
 	defer func() { _ = obj.Close() }()
@@ -666,6 +722,128 @@ func findObjectFolders(ctx context.Context, fsys fs.FS, currentPath string) ([]s
 		results = append(results, folders...)
 	}
 	return results, nil
+}
+
+// UpgradeObject explicitly migrates an existing object to a newer OCFL specification version (e.g. 1.0 -> 1.1).
+func (r *defaultRepository) UpgradeObject(ctx context.Context, id string, targetVersion version.OCFLVersion) error {
+	if !version.ValidVersion(targetVersion) {
+		return errors.Errorf("invalid or unsupported OCFL version '%s'", targetVersion)
+	}
+	if r.lock != nil {
+		return r.lock.DoInWriteLock(ctx, id, func(ctx context.Context) error {
+			return r.upgradeObjectInternal(ctx, id, targetVersion)
+		})
+	}
+	return r.upgradeObjectInternal(ctx, id, targetVersion)
+}
+
+func (r *defaultRepository) upgradeObjectInternal(ctx context.Context, id string, targetVersion version.OCFLVersion) error {
+	if !r.sr.IsWriteable() {
+		return errors.New("cannot upgrade object: repository storage root is read-only")
+	}
+
+	exists, err := r.sr.ObjectExists(id)
+	if err != nil {
+		return errors.Wrapf(err, "cannot check if object '%s' exists", id)
+	}
+	if !exists {
+		return errors.Errorf("cannot upgrade object '%s': object does not exist", id)
+	}
+
+	folder, err := r.sr.IdToFolder(id)
+	if err != nil {
+		return errors.Wrapf(err, "cannot map id '%s' to folder", id)
+	}
+
+	writeFS := r.sr.GetWriteFS()
+	objFS, closer, err := appendfs.Sub(writeFS, folder)
+	if err != nil {
+		return errors.Wrapf(err, "cannot sub fsys for object '%s' at '%s'", id, folder)
+	}
+	if closer != nil {
+		defer func() { _ = closer.Close() }()
+	}
+
+	curVer, err := util.GetObjectVersion(objFS)
+	if err != nil {
+		return errors.Wrapf(err, "cannot detect current version for object '%s'", id)
+	}
+
+	if curVer == targetVersion {
+		return nil
+	}
+
+	if version.Less(targetVersion, curVer) {
+		return errors.Errorf("cannot downgrade object '%s' from %s to %s", id, curVer, targetVersion)
+	}
+
+	// 1. Remove old namaste declaration & write new one
+	oldNamaste := "0=ocfl_object_" + string(curVer)
+	newNamaste := "0=ocfl_object_" + string(targetVersion)
+	_ = writefs.Remove(objFS, oldNamaste)
+	if _, err := writefs.WriteFile(objFS, newNamaste, []byte("ocfl_object_"+string(targetVersion)+"\n")); err != nil {
+		return errors.Wrapf(err, "cannot write new namaste declaration '%s'", newNamaste)
+	}
+
+	// 2. Load the object to update the root inventory.json
+	obj, err := LoadObject(ctx, objFS, nil, r.logger)
+	if err != nil {
+		return errors.Wrapf(err, "cannot load object '%s' for upgrade", id)
+	}
+	defer func() { _ = obj.Close() }()
+
+	inv := obj.GetInventory()
+	if inv == nil {
+		return errors.Errorf("object '%s' has no inventory", id)
+	}
+
+	specURI := inventory.Spec(targetVersion.GetInventoryType())
+	inv.WithSpec(specURI)
+
+	// Write root inventory.json and its checksum sidecar
+	iFileName := "inventory.json"
+	jsonBytes, err := json.Marshal(inv, jsontext.WithIndent("   "))
+	if err != nil {
+		return errors.Wrap(err, "cannot marshal upgraded inventory")
+	}
+	h, err := checksum.GetHash(inv.GetDigestAlgorithm())
+	if err != nil {
+		return errors.Wrapf(err, "invalid digest algorithm '%s'", string(inv.GetDigestAlgorithm()))
+	}
+	if _, err := h.Write(jsonBytes); err != nil {
+		return errors.Wrap(err, "cannot create checksum of upgraded inventory")
+	}
+	checksumBytes := h.Sum(nil)
+	checksumString := fmt.Sprintf("%x %s", checksumBytes, iFileName)
+
+	iWriter, err := writefs.Create(objFS, iFileName)
+	if err != nil {
+		return errors.Wrap(err, "cannot write upgraded inventory.json")
+	}
+	if _, err := iWriter.Write(jsonBytes); err != nil {
+		_ = iWriter.Close()
+		return errors.Wrap(err, "cannot write to upgraded inventory.json")
+	}
+	if err := iWriter.Close(); err != nil {
+		return errors.Wrap(err, "cannot close upgraded inventory.json")
+	}
+
+	csFileName := fmt.Sprintf("inventory.json.%s", string(inv.GetDigestAlgorithm()))
+	iCSWriter, err := writefs.Create(objFS, csFileName)
+	if err != nil {
+		return errors.Wrapf(err, "cannot create '%s'", csFileName)
+	}
+	if _, err := iCSWriter.Write([]byte(checksumString)); err != nil {
+		_ = iCSWriter.Close()
+		return errors.Wrapf(err, "cannot write to '%s'", csFileName)
+	}
+	if err := iCSWriter.Close(); err != nil {
+		return errors.Wrapf(err, "cannot close '%s'", csFileName)
+	}
+
+	r.logger.Info().Msgf("successfully upgraded object '%s' from %s to %s", id, curVer, targetVersion)
+	r.sr.SetModified()
+	return nil
 }
 
 // PurgeObject permanently deletes the object directory and all its files from the storage root.

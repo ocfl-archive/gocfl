@@ -32,6 +32,8 @@ type Inventory interface {
 	GetHead() *VersionNumber
 	// GetSpec returns the OCFL inventory specification version.
 	GetSpec() Spec
+	// WithSpec sets the OCFL inventory specification version.
+	WithSpec(spec Spec) Inventory
 	// CheckFiles verifies the integrity of files against the manifest.
 	CheckFiles(fileManifest map[checksum.DigestAlgorithm]map[string][]string) error
 	// Bytes returns the serialized inventory JSON and its checksum.

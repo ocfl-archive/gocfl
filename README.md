@@ -9,6 +9,8 @@
 ## Features
 
 - **OCFL Support**: Full support for OCFL v1.0 and v1.1, with experimental support for v2.0.
+- **Specification Upgrades**: Transparent "Upgrade on Write" (`WithUpgradeOnWrite`) and explicit migrations (`UpgradeObject`) from OCFL 1.0 to 1.1+.
+- **Concurrency & Distributed Locking**: In-process RW semaphores, distributed SQL database leases (`DbObjectLock`), and Redis cluster locks (`RedisObjectLock`).
 - **Storage Backends**:
   - Local Filesystem
   - S3 Cloud Storage (via MinIO Client SDK)
@@ -136,6 +138,8 @@ The [examples](./examples/README.md) directory contains runnable Go programs for
 ## Documentation
 
 - [Quickstart Guide](./docs/quickstart.md) - Start here for a quick overview and code examples.
+- [Repository Facade Guide](./docs/repository_facade.md) - High-level OCFL repository client facade (inspired by ocfl-java).
+- [Concurrency & Locking Guide](./docs/locking.md) - Concurrency control, distributed SQL & Redis locking, and clustering support.
 - [Documentation Overview](./docs/README.md) - Links to detailed component documentation.
 - [Package Overview](./pkg/README.md)
 - [OCFL Factory Documentation](./pkg/ocfl/factory/README.md)

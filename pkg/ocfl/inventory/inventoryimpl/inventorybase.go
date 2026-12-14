@@ -229,6 +229,11 @@ func (i *InventoryBase) GetHead() *inventory.VersionNumber {
 }
 func (i *InventoryBase) GetSpec() inventory.Spec { return i.Type }
 
+func (i *InventoryBase) WithSpec(spec inventory.Spec) inventory.Inventory {
+	i.Type = spec
+	return i
+}
+
 func (i *InventoryBase) WithWriteable() inventory.Inventory {
 	i.writeable = true
 	return i

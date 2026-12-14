@@ -39,6 +39,7 @@ classDiagram
         +ObjectIDs(ctx) iter.Seq2~string, error~
         +ValidateObject(ctx, id) error
         +ValidateRepository(ctx) error
+        +UpgradeObject(ctx, id, targetVersion) error
         +PurgeObject(ctx, id) error
         +StorageRoot() StorageRoot
     }
@@ -69,6 +70,9 @@ classDiagram
     class defaultRepository {
         -sr StorageRoot
         -logger OCFLLogger
+        -lock ObjectLock
+        -upgradeOnWrite bool
+        -targetVersion OCFLVersion
     }
 
     class StorageRoot {
@@ -372,6 +376,58 @@ if err := repo.PurgeObject(ctx, "urn:item:001"); err != nil {
 }
 ```
 
+### 8. Concurrency Control & Distributed Locking (`WithObjectLock`)
+
+In multi-threaded or distributed environments, pass an `ObjectLock` implementation to prevent concurrent write conflicts and race conditions:
+
+```go
+import (
+    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
+)
+
+// In-process memory lock
+memLock := lock.NewInMemoryObjectLock()
+repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(memLock))
+
+// Or distributed SQL database lock (Postgres, MariaDB, SQLite)
+// dbLock, _ := lock.NewDbObjectLock(db)
+// repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(dbLock))
+
+// Or distributed Redis lock
+// redisLock := lock.NewRedisObjectLock(rdb)
+// repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(redisLock))
+```
+
+When configured, `repo.UpdateObject`, `repo.PutObject`, `repo.UpgradeObject`, and `repo.PurgeObject` automatically acquire exclusive write locks, while `repo.DescribeObject` and `repo.OpenFileReader` acquire shared read locks.
+
+For full architectural details and database schemas, see **[Concurrency & Distributed Locking Guide](./locking.md)**.
+
+### 9. OCFL Specification Version Upgrades
+
+#### Transparent Upgrade on Write (`WithUpgradeOnWrite`)
+When working with storage roots that support newer specification versions (e.g. OCFL 1.1), older objects (e.g. OCFL 1.0) can be upgraded automatically as soon as a new version is committed:
+
+```go
+repo := ocfl.NewRepository(sr, logger,
+    ocfl.WithUpgradeOnWrite(), // Defaults to storage root's target version (e.g. v1.1)
+)
+
+// When UpdateObject commits a new version, the object's Namaste declaration (0=ocfl_object_1.1)
+// and root inventory type URI ("https://ocfl.io/1.1/spec/#inventory") are upgraded seamlessly.
+// Historical versions remain unchanged.
+```
+
+#### Explicit Object Upgrade (`UpgradeObject`)
+For batch migrations and maintenance tasks without creating a new content version:
+
+```go
+// Explicitly upgrade an object from OCFL 1.0 to OCFL 1.1
+if err := repo.UpgradeObject(ctx, "urn:item:001", version.V11); err != nil {
+    log.Fatalf("upgrade failed: %v", err)
+}
+```
+
 ---
 
 ## Read vs. Write Separation Semantics
@@ -380,7 +436,7 @@ The `Repository` facade strictly respects the readable and writable capabilities
 
 - **Read Operations** (`DescribeObject`, `GetObject`, `OpenFileReader`, `ObjectIDs`, `ListObjectIDs`, `ValidateObject`, `ValidateRepository`):
   Require `sr.GetReadFS() != nil`. If invoked on a write-only storage root (e.g., an append-only archive or ZIP output stream), they return a clear error (`"repository storage root has no readable filesystem"`) without panicking.
-- **Write Operations** (`PutObject`, `UpdateObject`, `PurgeObject`):
+- **Write Operations** (`PutObject`, `UpdateObject`, `UpgradeObject`, `PurgeObject`):
   Require `sr.IsWriteable() == true`. If invoked on a read-only repository, they return `"repository storage root is read-only"`.
 - **Hybrid Storage Roots**:
   When initialized with `sr.WithReadFS(...)` and `sr.WithWriteFS(...)` (such as standard filesystem backends like `osfsrw`), all read and write operations are seamlessly supported.
@@ -401,6 +457,7 @@ The `Repository` facade strictly respects the readable and writable capabilities
 | `ObjectIDs(ctx)` | Streams object IDs via `iter.Seq2[string, error]`. | Read |
 | `ValidateObject(ctx, id)` | Validates single object conformance and fixity. | Read |
 | `ValidateRepository(ctx)` | Concurrently validates storage root and all objects. | Read |
+| `UpgradeObject(ctx, id, targetVer)` | Explicitly migrates an object to a newer OCFL specification version. | Write |
 | `PurgeObject(ctx, id)` | Permanently removes an object folder hierarchy. | Write |
 | `StorageRoot()` | Returns the underlying `storageroot.StorageRoot`. | N/A |
 | `Close()` | Closes storage root and extension managers. | N/A |

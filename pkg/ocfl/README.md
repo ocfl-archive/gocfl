@@ -36,6 +36,10 @@ Manages the high-level operations of OCFL objects. While the `inventory` package
 - [Object Interface](./object/docs/OBJECT.md)
 - [Functional Modules](./object/docs/MODULES.md) (Loader, Initializer, etc.)
 
+### [Lock](./lock/README.md)
+Provides concurrency control, in-process and distributed locking (`ObjectLock`), with adapters for relational databases (`database/sql`) and Redis.
+- [Locking & Concurrency Guide](../../docs/locking.md)
+
 ### [StorageRoot](./storageroot/README.md)
 Manages the OCFL Storage Root, the top-level structure containing OCFL objects. It handles the Storage Layout and root-level extensions.
 - [StorageRoot Interface](./storageroot/docs/STORAGEROOT.md)
