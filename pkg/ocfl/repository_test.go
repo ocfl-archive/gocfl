@@ -2,14 +2,18 @@ package ocfl_test
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"os"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/ocfl-archive/filesystem/pkg/osfsrw"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
@@ -198,4 +202,60 @@ func TestRepositoryWriteOnlyStorageRoot(t *testing.T) {
 
 	err = repo.ValidateRepository(ctx)
 	assert.ErrorContains(t, err, "no readable filesystem")
+}
+
+func TestRepository_ConcurrentUpdatesWithLock(t *testing.T) {
+	ctx := context.Background()
+	ocflVer := version.V11
+	objID := "item-concurrent-lock"
+
+	out := zerolog.ConsoleWriter{Out: os.Stderr}
+	zlogger := zerolog.New(out)
+	var _zlogger zLogger.ZLogger = &zlogger
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, ocflVer, nil)
+
+	tempDir := t.TempDir()
+	osFS, err := osfsrw.NewFS(tempDir, false, _zlogger)
+	require.NoError(t, err)
+
+	sr, err := ocfl.InitStorageRoot(ctx, osFS, nil, ocflVer, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	sr = sr.WithReadFS(osFS)
+
+	// Create repository configured with InMemoryObjectLock
+	objLock := lock.NewInMemoryObjectLock()
+	repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(objLock))
+	defer func() { _ = repo.Close() }()
+
+	const numUpdates = 5
+	var wg sync.WaitGroup
+
+	for i := 0; i < numUpdates; i++ {
+		versionIdx := i + 1
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			updateErr := repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+				Message:  fmt.Sprintf("Version update %d", versionIdx),
+				UserName: fmt.Sprintf("Worker-%d", versionIdx),
+			}, func(u ocfl.ObjectUpdater) error {
+				time.Sleep(10 * time.Millisecond) // simulate I/O workload
+				return u.AddData([]byte(fmt.Sprintf("Content for version %d", versionIdx)), fmt.Sprintf("file_%d.txt", versionIdx))
+			})
+			if updateErr != nil {
+				t.Errorf("concurrent update %d failed: %v", versionIdx, updateErr)
+			}
+		}()
+	}
+
+	wg.Wait()
+
+	// Verify that the object was created and reached HEAD = v5 cleanly
+	details, err := repo.DescribeObject(ctx, objID)
+	require.NoError(t, err)
+	assert.Equal(t, fmt.Sprintf("v%d", numUpdates), details.Head.String())
+
+	// Validate the entire object structure and checksums
+	err = repo.ValidateObject(ctx, objID)
+	require.NoError(t, err)
 }

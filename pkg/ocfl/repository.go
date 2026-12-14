@@ -22,6 +22,7 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
@@ -198,19 +199,36 @@ func (u *defaultObjectUpdater) RenameFile(sourceLogicalPath, destLogicalPath str
 type defaultRepository struct {
 	sr     storageroot.StorageRoot
 	logger ocfllogger.OCFLLogger
+	lock   lock.ObjectLock
+}
+
+// RepositoryOption configures optional behavior and extensions for a [Repository] facade.
+type RepositoryOption func(*defaultRepository)
+
+// WithObjectLock configures an [lock.ObjectLock] (such as [lock.InMemoryObjectLock],
+// [lock.DbObjectLock], or [lock.RedisObjectLock]) to serialize concurrent write operations
+// on the same object ID.
+func WithObjectLock(l lock.ObjectLock) RepositoryOption {
+	return func(r *defaultRepository) {
+		r.lock = l
+	}
 }
 
 // NewRepository creates a new [Repository] facade wrapping an already initialized or loaded [storageroot.StorageRoot].
 //
 // Example:
 //
-//	repo := ocfl.NewRepository(sr, logger)
+//	repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(lock))
 //	defer repo.Close()
-func NewRepository(sr storageroot.StorageRoot, logger ocfllogger.OCFLLogger) Repository {
-	return &defaultRepository{
+func NewRepository(sr storageroot.StorageRoot, logger ocfllogger.OCFLLogger, opts ...RepositoryOption) Repository {
+	r := &defaultRepository{
 		sr:     sr,
 		logger: logger,
 	}
+	for _, opt := range opts {
+		opt(r)
+	}
+	return r
 }
 
 // NewRepositoryFromFS loads a StorageRoot from the provided filesystem fsys and returns a ready-to-use [Repository] facade.
@@ -218,17 +236,17 @@ func NewRepository(sr storageroot.StorageRoot, logger ocfllogger.OCFLLogger) Rep
 //
 // Example:
 //
-//	repo, err := ocfl.NewRepositoryFromFS(ctx, fsys, nil, logger)
+//	repo, err := ocfl.NewRepositoryFromFS(ctx, fsys, nil, logger, ocfl.WithObjectLock(lock))
 //	if err != nil {
 //	    log.Fatalf("failed to open OCFL repository: %v", err)
 //	}
 //	defer repo.Close()
-func NewRepositoryFromFS(ctx context.Context, fsys fs.FS, extensionParams map[string]string, logger ocfllogger.OCFLLogger) (Repository, error) {
+func NewRepositoryFromFS(ctx context.Context, fsys fs.FS, extensionParams map[string]string, logger ocfllogger.OCFLLogger, opts ...RepositoryOption) (Repository, error) {
 	sr, err := LoadStorageRoot(ctx, fsys, extensionParams, nil, logger)
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot load storage root")
 	}
-	return NewRepository(sr, logger), nil
+	return NewRepository(sr, logger, opts...), nil
 }
 
 // ContainsObject checks if an object with the given ID exists within the repository.
@@ -239,6 +257,19 @@ func (r *defaultRepository) ContainsObject(ctx context.Context, id string) (bool
 // DescribeObject loads the object and extracts summary details, HEAD version number,
 // digest algorithm, and inventory metadata.
 func (r *defaultRepository) DescribeObject(ctx context.Context, id string) (*ObjectDetails, error) {
+	if r.lock != nil {
+		var details *ObjectDetails
+		err := r.lock.DoInReadLock(ctx, id, func(ctx context.Context) error {
+			var err error
+			details, err = r.describeObjectInternal(ctx, id)
+			return err
+		})
+		return details, err
+	}
+	return r.describeObjectInternal(ctx, id)
+}
+
+func (r *defaultRepository) describeObjectInternal(ctx context.Context, id string) (*ObjectDetails, error) {
 	readFS := r.sr.GetReadFS()
 	if readFS == nil {
 		return nil, errors.New("cannot describe object: repository storage root has no readable filesystem")
@@ -285,6 +316,15 @@ func (r *defaultRepository) PutObject(ctx context.Context, id string, sourceFS f
 // UpdateObject executes a transactional modification callback on the object.
 // If the object does not exist, it is initialized; otherwise its latest state is updated.
 func (r *defaultRepository) UpdateObject(ctx context.Context, id string, info VersionInfo, updateFn func(u ObjectUpdater) error) error {
+	if r.lock != nil {
+		return r.lock.DoInWriteLock(ctx, id, func(ctx context.Context) error {
+			return r.updateObjectInternal(ctx, id, info, updateFn)
+		})
+	}
+	return r.updateObjectInternal(ctx, id, info, updateFn)
+}
+
+func (r *defaultRepository) updateObjectInternal(ctx context.Context, id string, info VersionInfo, updateFn func(u ObjectUpdater) error) error {
 	if !r.sr.IsWriteable() {
 		return errors.New("cannot update object: repository storage root is read-only")
 	}
@@ -356,6 +396,15 @@ func (r *defaultRepository) UpdateObject(ctx context.Context, id string, info Ve
 
 // GetObject extracts the logical file tree of a version into destFS.
 func (r *defaultRepository) GetObject(ctx context.Context, id string, destFS appendfs.FS, ver *inventory.VersionNumber) error {
+	if r.lock != nil {
+		return r.lock.DoInReadLock(ctx, id, func(ctx context.Context) error {
+			return r.getObjectInternal(ctx, id, destFS, ver)
+		})
+	}
+	return r.getObjectInternal(ctx, id, destFS, ver)
+}
+
+func (r *defaultRepository) getObjectInternal(ctx context.Context, id string, destFS appendfs.FS, ver *inventory.VersionNumber) error {
 	readFS := r.sr.GetReadFS()
 	if readFS == nil {
 		return errors.New("cannot get object: repository storage root has no readable filesystem")
@@ -369,6 +418,25 @@ func (r *defaultRepository) GetObject(ctx context.Context, id string, destFS app
 
 // OpenFileReader opens a streaming read handle for a specific logical file in the object's HEAD state.
 func (r *defaultRepository) OpenFileReader(ctx context.Context, id string, logicalPath string) (io.ReadCloser, error) {
+	if r.lock != nil {
+		unlock, err := r.lock.RLock(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		rc, err := r.openFileReaderInternal(ctx, id, logicalPath)
+		if err != nil {
+			_ = unlock()
+			return nil, err
+		}
+		return &closableReader{
+			ReadCloser: rc,
+			onClose:    unlock,
+		}, nil
+	}
+	return r.openFileReaderInternal(ctx, id, logicalPath)
+}
+
+func (r *defaultRepository) openFileReaderInternal(ctx context.Context, id string, logicalPath string) (io.ReadCloser, error) {
 	readFS := r.sr.GetReadFS()
 	if readFS == nil {
 		return nil, errors.New("cannot open file reader: repository storage root has no readable filesystem")
@@ -496,6 +564,15 @@ func (r *defaultRepository) ListObjectIDs(ctx context.Context) ([]string, error)
 
 // ValidateObject validates the given object against the OCFL specification.
 func (r *defaultRepository) ValidateObject(ctx context.Context, id string) error {
+	if r.lock != nil {
+		return r.lock.DoInReadLock(ctx, id, func(ctx context.Context) error {
+			return r.validateObjectInternal(ctx, id)
+		})
+	}
+	return r.validateObjectInternal(ctx, id)
+}
+
+func (r *defaultRepository) validateObjectInternal(ctx context.Context, id string) error {
 	readFS := r.sr.GetReadFS()
 	if readFS == nil {
 		return errors.New("cannot validate object: repository storage root has no readable filesystem")
@@ -593,6 +670,15 @@ func findObjectFolders(ctx context.Context, fsys fs.FS, currentPath string) ([]s
 
 // PurgeObject permanently deletes the object directory and all its files from the storage root.
 func (r *defaultRepository) PurgeObject(ctx context.Context, id string) error {
+	if r.lock != nil {
+		return r.lock.DoInWriteLock(ctx, id, func(ctx context.Context) error {
+			return r.purgeObjectInternal(ctx, id)
+		})
+	}
+	return r.purgeObjectInternal(ctx, id)
+}
+
+func (r *defaultRepository) purgeObjectInternal(ctx context.Context, id string) error {
 	if !r.sr.IsWriteable() {
 		return errors.New("cannot purge object: repository storage root is read-only")
 	}
@@ -641,7 +727,12 @@ func (r *defaultRepository) StorageRoot() storageroot.StorageRoot {
 	return r.sr
 }
 
-// Close closes the underlying storage root and terminates any extension managers.
+// Close closes the underlying storage root and terminates any extension or lock managers.
 func (r *defaultRepository) Close() error {
-	return r.sr.Close()
+	var lockErr error
+	if r.lock != nil {
+		lockErr = r.lock.Close()
+	}
+	srErr := r.sr.Close()
+	return errors.Combine(lockErr, srErr)
 }
