@@ -6,6 +6,7 @@ This directory contains the documentation for the `gocfl` project.
 
 - [Quickstart Guide](quickstart.md) - A step-by-step guide to common operations.
 - [Repository Facade Guide](repository_facade.md) - High-level OCFL repository client facade (inspired by ocfl-java).
+- [Caching & Indexing Guide](caching_and_indexing.md) - High-performance Otter (S3-FIFO) in-memory & Redis inventory caching and SQL metadata indexing.
 - [Concurrency & Locking Guide](locking.md) - Concurrency control, distributed SQL & Redis locking, and clustering support.
 - [Custom Extensions Guide](custom_extensions.md) - Learn how to create your own OCFL extensions.
 

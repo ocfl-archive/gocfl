@@ -14,6 +14,7 @@ import (
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/factory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
@@ -56,6 +57,7 @@ type StorageRootBase struct {
 	sourceFS         fs.FS
 	appendFS         appendfs.FS
 	config           *StorageRootBaseConfig
+	inventoryCache   cache.InventoryCache
 }
 
 func (osr *StorageRootBase) Close() error {
@@ -93,6 +95,15 @@ func (osr *StorageRootBase) WithReadFS(sourceFS fs.FS) storageroot.StorageRoot {
 func (osr *StorageRootBase) WithWriteFS(appendFS appendfs.FS) storageroot.StorageRoot {
 	osr.appendFS = appendFS
 	return osr
+}
+
+func (osr *StorageRootBase) WithInventoryCache(c cache.InventoryCache) storageroot.StorageRoot {
+	osr.inventoryCache = c
+	return osr
+}
+
+func (osr *StorageRootBase) GetInventoryCache() cache.InventoryCache {
+	return osr.inventoryCache
 }
 
 func (osr *StorageRootBase) GetExtensionManager() storageroot.ExtensionManager {

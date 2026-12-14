@@ -14,7 +14,9 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/osfsrw"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/metadata"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
@@ -403,4 +405,215 @@ func TestRepository_ExplicitUpgradeObject(t *testing.T) {
 	// Non-existent object: should return error
 	err = repo.UpgradeObject(ctx, "non-existent-item", version.V11)
 	assert.ErrorContains(t, err, "does not exist")
+}
+
+func TestRepository_WithInventoryCache(t *testing.T) {
+	ctx := context.Background()
+	srVer := version.V11
+	objID := "cached-item-01"
+
+	out := zerolog.ConsoleWriter{Out: os.Stderr}
+	zlogger := zerolog.New(out)
+	var _zlogger zLogger.ZLogger = &zlogger
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, srVer, nil)
+
+	tempDir := t.TempDir()
+	osFS, err := osfsrw.NewFS(tempDir, false, _zlogger)
+	require.NoError(t, err)
+
+	sr, err := ocfl.InitStorageRoot(ctx, osFS, nil, srVer, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	sr = sr.WithReadFS(osFS)
+
+	invCache := cache.NewInMemoryCache(
+		cache.WithMemoryCapacity(100),
+		cache.WithMemoryTTL(10*time.Minute),
+	)
+	defer invCache.Close()
+
+	repo := ocfl.NewRepository(sr, logger, ocfl.WithInventoryCache(invCache))
+	defer func() { _ = repo.Close() }()
+
+	// 1. Initial UpdateObject: writes to storage and automatically puts into cache
+	err = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+		Message:  "Cached version 1",
+		UserName: "Alice",
+	}, func(u ocfl.ObjectUpdater) error {
+		return u.AddData([]byte("cached payload content"), "hello.txt")
+	})
+	require.NoError(t, err)
+
+	// Verify inventory is in cache
+	cachedInv, found, err := invCache.Get(ctx, objID)
+	require.NoError(t, err)
+	assert.True(t, found)
+	assert.Equal(t, objID, cachedInv.GetID())
+	assert.Equal(t, "v1", cachedInv.GetHead().String())
+
+	// 2. GetInventory returns cached inventory directly
+	repoInv, err := repo.GetInventory(ctx, objID)
+	require.NoError(t, err)
+	assert.Equal(t, objID, repoInv.GetID())
+	assert.Equal(t, "v1", repoInv.GetHead().String())
+
+	// 3. Update to v2: updates both storage and cache
+	err = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+		Message:  "Cached version 2",
+		UserName: "Bob",
+	}, func(u ocfl.ObjectUpdater) error {
+		return u.AddData([]byte("cached payload v2"), "hello.txt")
+	})
+	require.NoError(t, err)
+
+	cachedInvV2, found, err := invCache.Get(ctx, objID)
+	require.NoError(t, err)
+	assert.True(t, found)
+	assert.Equal(t, "v2", cachedInvV2.GetHead().String())
+
+	// 4. PurgeObject: removes from storage and invalidates cache
+	err = repo.PurgeObject(ctx, objID)
+	require.NoError(t, err)
+
+	_, foundAfterPurge, err := invCache.Get(ctx, objID)
+	require.NoError(t, err)
+	assert.False(t, foundAfterPurge)
+}
+
+func TestRepository_WithMetadataStore(t *testing.T) {
+	ctx := context.Background()
+	srVer := version.V11
+	objID1 := "meta-item-01"
+	objID2 := "meta-item-02"
+
+	out := zerolog.ConsoleWriter{Out: os.Stderr}
+	zlogger := zerolog.New(out)
+	var _zlogger zLogger.ZLogger = &zlogger
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, srVer, nil)
+
+	tempDir := t.TempDir()
+	osFS, err := osfsrw.NewFS(tempDir, false, _zlogger)
+	require.NoError(t, err)
+
+	sr, err := ocfl.InitStorageRoot(ctx, osFS, nil, srVer, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	sr = sr.WithReadFS(osFS)
+
+	metaStore := metadata.NewInMemoryStore()
+	defer metaStore.Close()
+
+	repo := ocfl.NewRepository(sr, logger, ocfl.WithMetadataStore(metaStore))
+	defer func() { _ = repo.Close() }()
+
+	// 1. Ingest item 1
+	err = repo.UpdateObject(ctx, objID1, ocfl.VersionInfo{Message: "v1 item 1"}, func(u ocfl.ObjectUpdater) error {
+		return u.AddData([]byte("item 1 content"), "data.txt")
+	})
+	require.NoError(t, err)
+
+	// 2. Ingest item 2
+	err = repo.UpdateObject(ctx, objID2, ocfl.VersionInfo{Message: "v1 item 2"}, func(u ocfl.ObjectUpdater) error {
+		return u.AddData([]byte("item 2 content"), "data.txt")
+	})
+	require.NoError(t, err)
+
+	// 3. Verify MetadataStore contains both items
+	count, err := metaStore.Count(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, int64(2), count)
+
+	meta1, found1, err := metaStore.Get(ctx, objID1)
+	require.NoError(t, err)
+	assert.True(t, found1)
+	assert.Equal(t, objID1, meta1.ObjectID)
+	assert.Equal(t, "v1", meta1.HeadVersion.String())
+
+	// 4. ContainsObject uses MetadataStore O(1) index
+	exists, err := repo.ContainsObject(ctx, objID1)
+	require.NoError(t, err)
+	assert.True(t, exists)
+
+	// 5. ListObjectIDs and ObjectIDs stream from MetadataStore
+	ids, err := repo.ListObjectIDs(ctx)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []string{objID1, objID2}, ids)
+
+	// 6. Purge item 1: removes from metadata store
+	err = repo.PurgeObject(ctx, objID1)
+	require.NoError(t, err)
+
+	count, err = metaStore.Count(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, int64(1), count)
+
+	contains, err := repo.ContainsObject(ctx, objID1)
+	require.NoError(t, err)
+	assert.False(t, contains)
+}
+
+func TestRepository_FullStack_Lock_Cache_Metadata(t *testing.T) {
+	ctx := context.Background()
+	srVer := version.V11
+	objID := "fullstack-item"
+
+	out := zerolog.ConsoleWriter{Out: os.Stderr}
+	zlogger := zerolog.New(out)
+	var _zlogger zLogger.ZLogger = &zlogger
+	logger := ocfl.NewOCFLLogger(ctx, &zlogger, nil, srVer, nil)
+
+	tempDir := t.TempDir()
+	osFS, err := osfsrw.NewFS(tempDir, false, _zlogger)
+	require.NoError(t, err)
+
+	sr, err := ocfl.InitStorageRoot(ctx, osFS, nil, srVer, checksum.DigestSHA512, nil, logger)
+	require.NoError(t, err)
+	sr = sr.WithReadFS(osFS)
+
+	objLock := lock.NewInMemoryObjectLock()
+	defer objLock.Close()
+
+	invCache := cache.NewInMemoryCache()
+	defer invCache.Close()
+
+	metaStore := metadata.NewInMemoryStore()
+	defer metaStore.Close()
+
+	repo := ocfl.NewRepository(sr, logger,
+		ocfl.WithObjectLock(objLock),
+		ocfl.WithInventoryCache(invCache),
+		ocfl.WithMetadataStore(metaStore),
+	)
+	defer func() { _ = repo.Close() }()
+
+	// Concurrent writes on same object ID should be safely serialized
+	const numWriters = 5
+	var wg sync.WaitGroup
+	wg.Add(numWriters)
+
+	for i := 0; i < numWriters; i++ {
+		go func(workerID int) {
+			defer wg.Done()
+			_ = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+				Message: fmt.Sprintf("Commit from worker %d", workerID),
+			}, func(u ocfl.ObjectUpdater) error {
+				return u.AddData([]byte(fmt.Sprintf("Worker %d payload", workerID)), fmt.Sprintf("worker_%d.txt", workerID))
+			})
+		}(i)
+	}
+
+	wg.Wait()
+
+	// Verify object exists and metadata store is in sync
+	exists, err := repo.ContainsObject(ctx, objID)
+	require.NoError(t, err)
+	assert.True(t, exists)
+
+	details, err := repo.DescribeObject(ctx, objID)
+	require.NoError(t, err)
+	assert.Equal(t, fmt.Sprintf("v%d", numWriters), details.Head.String())
+
+	// Cache has the latest version
+	cachedInv, found, err := invCache.Get(ctx, objID)
+	require.NoError(t, err)
+	assert.True(t, found)
+	assert.Equal(t, fmt.Sprintf("v%d", numWriters), cachedInv.GetHead().String())
 }

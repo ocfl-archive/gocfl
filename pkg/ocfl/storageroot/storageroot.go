@@ -12,6 +12,7 @@ import (
 
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
@@ -85,6 +86,10 @@ type StorageRoot interface {
 	Stat(w io.Writer, path string, id string, statInfo []object.StatInfo) error
 	// WithDigestAlgorithm sets the default digest algorithm and returns the storage root.
 	WithDigestAlgorithm(digest checksum.DigestAlgorithm) StorageRoot
+	// WithInventoryCache sets the inventory cache to be shared with objects loaded by this storage root.
+	WithInventoryCache(c cache.InventoryCache) StorageRoot
+	// GetInventoryCache returns the associated inventory cache, or nil if caching is not configured.
+	GetInventoryCache() cache.InventoryCache
 	// Close finalizes the storage root.
 	Close() error
 }

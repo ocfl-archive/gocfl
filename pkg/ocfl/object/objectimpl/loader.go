@@ -245,13 +245,32 @@ func loadInventoryFile(ctx context.Context, objectFS fs.FS, filename string, ver
 }
 
 func (loader *Loader) loadInventory() error {
+	invCache := loader.obj.GetInventoryCache()
+	objID := loader.obj.GetID()
+
+	// 1. Cache Check (if cache is configured and object ID is known)
+	if invCache != nil && objID != "" {
+		if cachedInv, found, err := invCache.Get(loader.ctx, objID); err == nil && found && cachedInv != nil {
+			loader.obj.WithInventory(cachedInv)
+			return nil
+		}
+	}
+
 	filename, err := loader.findInventoryFile()
+	if err != nil {
+		return errors.Wrap(err, "cannot find inventory file")
+	}
 
 	inv, err := loader.loadInventoryFile(filename)
 	if err != nil {
 		return errors.Wrapf(err, "failed to load inventory file '%s'", filename)
 	}
 	loader.obj.WithInventory(inv)
+
+	// 2. Populate cache on load if present
+	if invCache != nil && inv.GetID() != "" {
+		_ = invCache.Put(loader.ctx, inv)
+	}
 	return nil
 }
 

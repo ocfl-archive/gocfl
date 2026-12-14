@@ -13,6 +13,7 @@ import (
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/factory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
@@ -62,12 +63,13 @@ type ObjectBase struct {
 	changed            bool
 	logger             ocfllogger.OCFLLogger
 	//version            version.OCFLVersion
-	digest      checksum.DigestAlgorithm
-	echo        bool
-	updateFiles []string
-	area        string
-	factory     factory.Object
-	config      *ObjectBaseConfig
+	digest         checksum.DigestAlgorithm
+	echo           bool
+	updateFiles    []string
+	area           string
+	factory        factory.Object
+	config         *ObjectBaseConfig
+	inventoryCache cache.InventoryCache
 }
 
 func (objectBase *ObjectBase) Close() error {
@@ -103,6 +105,15 @@ func (objectBase *ObjectBase) WithReadFS(fsys fs.FS) object.Object {
 func (objectBase *ObjectBase) WithWriteFS(fsys appendfs.FS) object.Object {
 	objectBase.writeFS = fsys
 	return objectBase
+}
+
+func (objectBase *ObjectBase) WithInventoryCache(c cache.InventoryCache) object.Object {
+	objectBase.inventoryCache = c
+	return objectBase
+}
+
+func (objectBase *ObjectBase) GetInventoryCache() cache.InventoryCache {
+	return objectBase.inventoryCache
 }
 
 func (objectBase *ObjectBase) GetExtensionManager() object.ExtensionManager {

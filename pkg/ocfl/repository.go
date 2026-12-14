@@ -19,13 +19,16 @@ import (
 	"iter"
 	"path"
 	"runtime"
+	"time"
 
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/metadata"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/util"
@@ -140,6 +143,11 @@ type Repository interface {
 	// Requires a readable filesystem in the storage root.
 	OpenFileReader(ctx context.Context, id string, logicalPath string) (io.ReadCloser, error)
 
+	// GetInventory retrieves the parsed root [inventory.Inventory] for the specified object ID,
+	// utilizing the configured [cache.InventoryCache] if available.
+	// Requires a readable filesystem in the storage root.
+	GetInventory(ctx context.Context, id string) (inventory.Inventory, error)
+
 	// ListObjectIDs discovers and returns a slice of all object IDs stored within the storage root.
 	// For large repositories with many objects, prefer [Repository.ObjectIDs] for lazy streaming.
 	// Requires a readable filesystem in the storage root.
@@ -210,6 +218,8 @@ type defaultRepository struct {
 	sr             storageroot.StorageRoot
 	logger         ocfllogger.OCFLLogger
 	lock           lock.ObjectLock
+	cache          cache.InventoryCache
+	metadataStore  metadata.ObjectMetadataStore
 	upgradeOnWrite bool
 	targetVersion  version.OCFLVersion
 }
@@ -223,6 +233,22 @@ type RepositoryOption func(*defaultRepository)
 func WithObjectLock(l lock.ObjectLock) RepositoryOption {
 	return func(r *defaultRepository) {
 		r.lock = l
+	}
+}
+
+// WithInventoryCache configures an [cache.InventoryCache] (such as [cache.InMemoryInventoryCache]
+// or [cache.RedisInventoryCache]) to cache parsed OCFL inventories and eliminate redundant storage I/O.
+func WithInventoryCache(c cache.InventoryCache) RepositoryOption {
+	return func(r *defaultRepository) {
+		r.cache = c
+	}
+}
+
+// WithMetadataStore configures an [metadata.ObjectMetadataStore] (such as [metadata.InMemoryMetadataStore]
+// or [metadata.DbMetadataStore]) to maintain an O(1) relational metadata index and accelerate ID streaming.
+func WithMetadataStore(s metadata.ObjectMetadataStore) RepositoryOption {
+	return func(r *defaultRepository) {
+		r.metadataStore = s
 	}
 }
 
@@ -245,7 +271,7 @@ func WithUpgradeOnWrite(target ...version.OCFLVersion) RepositoryOption {
 //
 // Example:
 //
-//	repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(lock))
+//	repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(lock), ocfl.WithInventoryCache(cache))
 //	defer repo.Close()
 func NewRepository(sr storageroot.StorageRoot, logger ocfllogger.OCFLLogger, opts ...RepositoryOption) Repository {
 	r := &defaultRepository{
@@ -254,6 +280,9 @@ func NewRepository(sr storageroot.StorageRoot, logger ocfllogger.OCFLLogger, opt
 	}
 	for _, opt := range opts {
 		opt(r)
+	}
+	if r.cache != nil && r.sr != nil {
+		r.sr.WithInventoryCache(r.cache)
 	}
 	return r
 }
@@ -278,7 +307,69 @@ func NewRepositoryFromFS(ctx context.Context, fsys fs.FS, extensionParams map[st
 
 // ContainsObject checks if an object with the given ID exists within the repository.
 func (r *defaultRepository) ContainsObject(ctx context.Context, id string) (bool, error) {
+	if r.metadataStore != nil {
+		found, err := r.metadataStore.Contains(ctx, id)
+		if err == nil && found {
+			return true, nil
+		}
+	}
+	if r.cache != nil {
+		_, found, err := r.cache.Get(ctx, id)
+		if err == nil && found {
+			return true, nil
+		}
+	}
 	return r.sr.ObjectExists(id)
+}
+
+// GetInventory retrieves the parsed root inventory for the specified object ID,
+// utilizing the configured cache if available.
+func (r *defaultRepository) GetInventory(ctx context.Context, id string) (inventory.Inventory, error) {
+	if r.lock != nil {
+		var inv inventory.Inventory
+		err := r.lock.DoInReadLock(ctx, id, func(ctx context.Context) error {
+			var err error
+			inv, err = r.getInventoryInternal(ctx, id)
+			return err
+		})
+		return inv, err
+	}
+	return r.getInventoryInternal(ctx, id)
+}
+
+func (r *defaultRepository) getInventoryInternal(ctx context.Context, id string) (inventory.Inventory, error) {
+	if r.cache != nil {
+		if inv, found, err := r.cache.Get(ctx, id); err == nil && found && inv != nil {
+			return inv, nil
+		}
+	}
+
+	readFS := r.sr.GetReadFS()
+	if readFS == nil {
+		return nil, errors.New("cannot get inventory: repository storage root has no readable filesystem")
+	}
+	folder, err := r.sr.IdToFolder(id)
+	if err != nil {
+		return nil, errors.Wrapf(err, "cannot map id '%s' to folder", id)
+	}
+	objFS, err := fs.Sub(readFS, folder)
+	if err != nil {
+		return nil, errors.Wrapf(err, "cannot sub fsys for object '%s'", id)
+	}
+	obj, err := LoadObject(ctx, objFS, nil, r.logger)
+	if err != nil {
+		return nil, errors.Wrapf(err, "cannot load object '%s'", id)
+	}
+	if r.cache != nil {
+		obj = obj.WithInventoryCache(r.cache)
+	}
+	defer func() { _ = obj.Close() }()
+
+	inv := obj.GetInventory()
+	if inv == nil {
+		return nil, errors.Errorf("object '%s' has no inventory", id)
+	}
+	return inv, nil
 }
 
 // DescribeObject loads the object and extracts summary details, HEAD version number,
@@ -312,6 +403,9 @@ func (r *defaultRepository) describeObjectInternal(ctx context.Context, id strin
 	obj, err := LoadObject(ctx, objFS, nil, r.logger)
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot load object '%s'", id)
+	}
+	if r.cache != nil {
+		obj = obj.WithInventoryCache(r.cache)
 	}
 	defer func() { _ = obj.Close() }()
 
@@ -446,6 +540,23 @@ func (r *defaultRepository) updateObjectInternal(ctx context.Context, id string,
 		return errors.Wrapf(err, "cannot close and commit version writer for object '%s'", id)
 	}
 
+	inv := obj.GetInventory()
+	if r.cache != nil && inv != nil {
+		_ = r.cache.Put(ctx, inv)
+	}
+	if r.metadataStore != nil && inv != nil {
+		_, digestString, _ := inv.Bytes()
+		_ = r.metadataStore.Put(ctx, &metadata.ObjectMetadata{
+			ObjectID:        id,
+			HeadVersion:     inv.GetHead(),
+			OCFLVersion:     obj.GetOCFLVersion(),
+			InventoryDigest: digestString,
+			DigestAlgorithm: inv.GetDigestAlgorithm(),
+			StoragePath:     folder,
+			LastModified:    time.Now(),
+		})
+	}
+
 	r.sr.SetModified()
 	return nil
 }
@@ -509,6 +620,9 @@ func (r *defaultRepository) openFileReaderInternal(ctx context.Context, id strin
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot load object '%s'", id)
 	}
+	if r.cache != nil {
+		obj = obj.WithInventoryCache(r.cache)
+	}
 
 	inv := obj.GetInventory()
 	if inv == nil {
@@ -563,8 +677,11 @@ func (cr *closableReader) Close() error {
 	return errors.Combine(cr.ReadCloser.Close(), cr.onClose())
 }
 
-// ObjectIDs returns an iterator sequence ([iter.Seq2]) that scans the storage root and yields object IDs lazily.
+// ObjectIDs returns an iterator sequence ([iter.Seq2]) that scans the storage root or queries the metadata store and yields object IDs lazily.
 func (r *defaultRepository) ObjectIDs(ctx context.Context) iter.Seq2[string, error] {
+	if r.metadataStore != nil {
+		return r.metadataStore.IterObjectIDs(ctx)
+	}
 	return func(yield func(string, error) bool) {
 		readFS := r.sr.GetReadFS()
 		if readFS == nil {
@@ -841,6 +958,21 @@ func (r *defaultRepository) upgradeObjectInternal(ctx context.Context, id string
 		return errors.Wrapf(err, "cannot close '%s'", csFileName)
 	}
 
+	if r.cache != nil && inv != nil {
+		_ = r.cache.Put(ctx, inv)
+	}
+	if r.metadataStore != nil && inv != nil {
+		_ = r.metadataStore.Put(ctx, &metadata.ObjectMetadata{
+			ObjectID:        id,
+			HeadVersion:     inv.GetHead(),
+			OCFLVersion:     targetVersion,
+			InventoryDigest: fmt.Sprintf("%x", checksumBytes),
+			DigestAlgorithm: inv.GetDigestAlgorithm(),
+			StoragePath:     folder,
+			LastModified:    time.Now(),
+		})
+	}
+
 	r.logger.Info().Msgf("successfully upgraded object '%s' from %s to %s", id, curVer, targetVersion)
 	r.sr.SetModified()
 	return nil
@@ -868,6 +1000,14 @@ func (r *defaultRepository) purgeObjectInternal(ctx context.Context, id string) 
 	if err := removeRecursive(ctx, writeFS, folder); err != nil {
 		return errors.Wrapf(err, "failed to delete object folder '%s'", folder)
 	}
+
+	if r.cache != nil {
+		_ = r.cache.Invalidate(ctx, id)
+	}
+	if r.metadataStore != nil {
+		_ = r.metadataStore.Delete(ctx, id)
+	}
+
 	r.sr.SetModified()
 	return nil
 }
@@ -905,12 +1045,26 @@ func (r *defaultRepository) StorageRoot() storageroot.StorageRoot {
 	return r.sr
 }
 
-// Close closes the underlying storage root and terminates any extension or lock managers.
+// Close closes the underlying storage root and terminates any extension, cache, metadata, or lock managers.
 func (r *defaultRepository) Close() error {
-	var lockErr error
+	var errs []error
 	if r.lock != nil {
-		lockErr = r.lock.Close()
+		if err := r.lock.Close(); err != nil {
+			errs = append(errs, err)
+		}
 	}
-	srErr := r.sr.Close()
-	return errors.Combine(lockErr, srErr)
+	if r.cache != nil {
+		if err := r.cache.Close(); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	if r.metadataStore != nil {
+		if err := r.metadataStore.Close(); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	if err := r.sr.Close(); err != nil {
+		errs = append(errs, err)
+	}
+	return errors.Combine(errs...)
 }

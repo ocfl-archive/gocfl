@@ -283,6 +283,9 @@ func (versionWriter *versionWriter) Close() error {
 	if err := versionWriter.storeInventory(true, true); err != nil {
 		return errors.Wrap(err, "cannot store inventory")
 	}
+	if invCache := versionWriter.obj.GetInventoryCache(); invCache != nil && inv.GetID() != "" {
+		_ = invCache.Put(context.Background(), inv)
+	}
 	if versionWriter.versionFSCloser != nil {
 		if err := versionWriter.versionFSCloser.Close(); err != nil {
 			return errors.Wrap(err, "cannot close version write FS")

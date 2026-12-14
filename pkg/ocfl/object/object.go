@@ -11,6 +11,7 @@ import (
 
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
@@ -141,4 +142,8 @@ type Object interface {
 	GetOCFLVersion() version.OCFLVersion
 	// GetValidator returns a Validator for this object.
 	GetValidator() Validator
+	// WithInventoryCache sets the optional inventory cache for fast retrieval and persistence.
+	WithInventoryCache(c cache.InventoryCache) Object
+	// GetInventoryCache returns the associated inventory cache, or nil if caching is not configured.
+	GetInventoryCache() cache.InventoryCache
 }
