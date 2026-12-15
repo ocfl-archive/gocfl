@@ -275,12 +275,15 @@ func (loader *Loader) loadInventory() error {
 }
 
 func (loader *Loader) loadExtensionManager() error {
-	extensionFS, err := writefs.Sub(loader.obj.GetReadFS(), "extensions")
-	if err != nil {
-		if !errors.Is(err, fs.ErrNotExist) {
+	var extensionFS fs.FS
+	if f, err := loader.obj.GetReadFS().Open("extensions"); err == nil {
+		_ = f.Close()
+		extensionFS, err = fs.Sub(loader.obj.GetReadFS(), "extensions")
+		if err != nil {
 			return errors.Wrapf(err, "cannot create subfs of %v for folder '%s'", loader.obj.GetReadFS(), "extensions")
 		}
-		extensionFS = nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return errors.Wrapf(err, "cannot open folder '%s' in %v", "extensions", loader.obj.GetReadFS())
 	}
 	manager, err := loader.extensionFactory.LoadExtensionManager(extensionFS)
 	if err != nil {

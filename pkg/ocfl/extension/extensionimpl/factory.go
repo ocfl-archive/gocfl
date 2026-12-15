@@ -118,12 +118,12 @@ func (f *Factory[T]) LoadExtensionFile(fsys fs.FS) (extension.Extension, error) 
 	return ext, nil
 }
 
-func (f *Factory[T]) loadExtensionFile(fsys fs.FS) (extension.Extension, error) {
+func (f *Factory[T]) loadExtensionFile(fsys fs.FS, defaultName ...string) (extension.Extension, error) {
 	data, err := fs.ReadFile(fsys, "config.json")
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot read config.json")
 	}
-	return f.loadExtensionData(data, fsys)
+	return f.loadExtensionData(data, fsys, defaultName...)
 }
 
 func (f *Factory[T]) LoadExtensionData(data jsontext.Value, extFS fs.FS) (extension.Extension, error) {
@@ -134,14 +134,18 @@ func (f *Factory[T]) LoadExtensionData(data jsontext.Value, extFS fs.FS) (extens
 	return ext, nil
 }
 
-func (f *Factory[T]) loadExtensionData(data jsontext.Value, extFS fs.FS) (extension.Extension, error) {
+func (f *Factory[T]) loadExtensionData(data jsontext.Value, extFS fs.FS, defaultName ...string) (extension.Extension, error) {
 	var temp = map[string]any{}
 	if err := extension.UnmarshalConfig(data, &temp, false); err != nil {
 		return nil, errors.Wrap(err, "cannot unmarshal config JSON")
 	}
 	nameVar, ok := temp["extensionName"]
 	if !ok {
-		return nil, errors.New("missing required field 'extensionName'")
+		if len(defaultName) > 0 && defaultName[0] != "" {
+			nameVar = defaultName[0]
+		} else {
+			return nil, errors.New("missing required field 'extensionName'")
+		}
 	}
 	name, ok := nameVar.(string)
 	if !ok {
@@ -239,7 +243,7 @@ func (f *Factory[T]) loadExtensions(fsys fs.FS) ([]extension.Extension, error) {
 		}
 
 		configPath := fmt.Sprintf("extensions/%s/config.json", fName)
-		ext, err := f.loadExtensionFile(sub)
+		ext, err := f.loadExtensionFile(sub, fName)
 		if err != nil {
 			return nil, f.configError(configPath, errors.Wrapf(err, "cannot load extension '%s'", fName))
 		}

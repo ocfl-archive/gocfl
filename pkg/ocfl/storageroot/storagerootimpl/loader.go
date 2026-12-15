@@ -53,9 +53,15 @@ func (loader *Loader) SetStorageRoot(sr storageroot.StorageRoot) storageroot.Loa
 }
 
 func (loader *Loader) loadExtensionManager() error {
-	extensionFS, err := fs.Sub(loader.sourceFS, "extensions")
-	if err != nil {
-		return errors.Wrapf(err, "cannot create subfs of %v for folder '%s'", loader.sourceFS, "extensions")
+	var extensionFS fs.FS
+	if f, err := loader.sourceFS.Open("extensions"); err == nil {
+		_ = f.Close()
+		extensionFS, err = fs.Sub(loader.sourceFS, "extensions")
+		if err != nil {
+			return errors.Wrapf(err, "cannot create subfs of %v for folder '%s'", loader.sourceFS, "extensions")
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return errors.Wrapf(err, "cannot open folder '%s' in %v", "extensions", loader.sourceFS)
 	}
 	manager, err := loader.extensionFactory.LoadExtensionManager(extensionFS)
 	if err != nil {
