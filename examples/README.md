@@ -4,6 +4,8 @@ This directory contains runnable Go examples for common OCFL operations using th
 
 ## Examples
 
+### Low-Level Component APIs
+
 1. **[Storage Root Initialization](./storageroot_init/main.go)**
    - Demonstrates how to initialize a new OCFL Storage Root.
 2. **[Object Creation](./object_add/main.go)**
@@ -14,6 +16,17 @@ This directory contains runnable Go examples for common OCFL operations using th
    - Demonstrates how to validate an existing OCFL Object.
 5. **[Extracting Objects](./object_extract/main.go)**
    - Demonstrates how to extract the content of an OCFL Object to a destination filesystem.
+
+### High-Level Repository Facade (`pkg/ocfl/repository`)
+
+See **[Repository Examples README](./repository/README.md)** for detailed walkthroughs:
+1. **[Repository Initialization & Loading](./repository/init/main.go)**: Storage root creation/loading with locks, caching, and conformance validation.
+2. **[Ingesting Directories (`PutObject`)](./repository/put/main.go)**: Whole folder ingestion into new or existing OCFL objects.
+3. **[Granular Updates (`UpdateObject`)](./repository/update/main.go)**: Transactional updates (byte additions, reader streaming, file renames, deletions).
+4. **[Direct Reading & Streaming (`OpenFileReader`, `GetObject`)](./repository/read/main.go)**: Streaming files and version payload extraction.
+5. **[Inspection & Validation (`DescribeObject`, `ValidateRepository`)](./repository/inspect/main.go)**: Lazy ID discovery, version history inspection, and validation.
+6. **[Object Purging (`PurgeObject`)](./repository/purge/main.go)**: Permanent deletion of OCFL objects and their versions.
+7. **[Full Lifecycle Walkthrough](./repository/lifecycle/main.go)**: Complete end-to-end archival lifecycle from bootstrap to purge.
 
 ## How to Run
 
