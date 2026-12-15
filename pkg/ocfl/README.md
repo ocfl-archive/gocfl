@@ -15,10 +15,13 @@ The `extension` package provides core interfaces and management logic for OCFL e
 ### [Factory](./factory/README.md)
 The `factory` module provides a unified factory mechanism to correctly instantiate components according to the various OCFL specification versions (e.g., 1.0, 1.1, 2.0).
 
-### [OCFL High-Level API & Repository Facade](./docs/API.md)
-The `ocfl` package itself (this directory) provides high-level functions and an optional, developer-friendly [Repository Facade](../../docs/repository_facade.md) (inspired by `ocfl-java`) for interacting with OCFL structures. It abstracts the complexity of version-specific instantiation and provides orchestrated actions for common tasks.
+### [Repository](./repository/README.md)
+The `repository` package provides an optional, developer-friendly [Repository Facade](../../docs/repository_facade.md) (inspired by `ocfl-java`) for interacting with OCFL structures. It abstracts the complexity of version-specific instantiation and provides orchestrated actions for common tasks.
+- **Repository Facade (Optional)**: `New(...)`, `NewFromFS(...)`, `UpdateObject(...)`, `PutObject(...)`, `GetObject(...)`, `OpenFileReader(...)`, `ObjectIDs(...)`
 
-- **Repository Facade (Optional)**: `NewRepository(...)`, `NewRepositoryFromFS(...)`, `UpdateObject(...)`, `PutObject(...)`, `GetObject(...)`, `OpenFileReader(...)`, `ObjectIDs(...)`
+### [OCFL High-Level Actions & Orchestration](./docs/API.md)
+The `ocfl` package itself (this directory) provides high-level functions for loading, initializing, extracting, and validating OCFL structures.
+
 - **Initialization & Loading**: `LoadStorageRoot(...)`, `InitStorageRoot(...)`, `LoadObject(...)`, `InitObject(...)`
 - **Actions**: `ValidateObject(...)`, `Extract(...)`, `ExtractMeta(...)`
 - **Factories**: `NewFactoryObject(...)`, `NewFactoryStorageRoot(...)`

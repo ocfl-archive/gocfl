@@ -1,4 +1,4 @@
-package ocfl_test
+package repository_test
 
 import (
 	"context"
@@ -17,6 +17,7 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/cache"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/metadata"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/repository"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
@@ -44,7 +45,7 @@ func TestRepositoryLifecycle(t *testing.T) {
 	sr = sr.WithReadFS(osFS)
 
 	// 3. Create Repository Facade
-	repo := ocfl.NewRepository(sr, logger)
+	repo := repository.New(sr, logger)
 	defer func() { _ = repo.Close() }()
 
 	exists, err := repo.ContainsObject(ctx, objID)
@@ -52,11 +53,11 @@ func TestRepositoryLifecycle(t *testing.T) {
 	assert.False(t, exists)
 
 	// 4. Initial Ingest via UpdateObject (v1)
-	err = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+	err = repo.UpdateObject(ctx, objID, repository.VersionInfo{
 		Message:     "Initial commit",
 		UserName:    "Alice",
 		UserAddress: "mailto:alice@example.org",
-	}, func(u ocfl.ObjectUpdater) error {
+	}, func(u repository.ObjectUpdater) error {
 		if err := u.AddData([]byte("Welcome to Go OCFL v1"), "readme.txt"); err != nil {
 			return err
 		}
@@ -87,11 +88,11 @@ func TestRepositoryLifecycle(t *testing.T) {
 	assert.Equal(t, "Welcome to Go OCFL v1", string(content1))
 
 	// 7. UpdateObject (v2): modify readme.txt, remove sub/doc.txt, add log.txt
-	err = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+	err = repo.UpdateObject(ctx, objID, repository.VersionInfo{
 		Message:     "Second commit",
 		UserName:    "Bob",
 		UserAddress: "mailto:bob@example.org",
-	}, func(u ocfl.ObjectUpdater) error {
+	}, func(u repository.ObjectUpdater) error {
 		if err := u.AddData([]byte("Welcome to Go OCFL v2 updated"), "readme.txt"); err != nil {
 			return err
 		}
@@ -179,13 +180,13 @@ func TestRepositoryWriteOnlyStorageRoot(t *testing.T) {
 	sr, err := ocfl.InitStorageRoot(ctx, osFS, nil, ocflVer, checksum.DigestSHA512, nil, logger)
 	require.NoError(t, err)
 
-	repo := ocfl.NewRepository(sr, logger)
+	repo := repository.New(sr, logger)
 	defer func() { _ = repo.Close() }()
 
 	// Writing should succeed
-	err = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+	err = repo.UpdateObject(ctx, objID, repository.VersionInfo{
 		Message: "Writeonly commit",
-	}, func(u ocfl.ObjectUpdater) error {
+	}, func(u repository.ObjectUpdater) error {
 		return u.AddData([]byte("data"), "file.txt")
 	})
 	require.NoError(t, err)
@@ -227,7 +228,7 @@ func TestRepository_ConcurrentUpdatesWithLock(t *testing.T) {
 
 	// Create repository configured with InMemoryObjectLock
 	objLock := lock.NewInMemoryObjectLock()
-	repo := ocfl.NewRepository(sr, logger, ocfl.WithObjectLock(objLock))
+	repo := repository.New(sr, logger, repository.WithObjectLock(objLock))
 	defer func() { _ = repo.Close() }()
 
 	const numUpdates = 5
@@ -238,10 +239,10 @@ func TestRepository_ConcurrentUpdatesWithLock(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			updateErr := repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+			updateErr := repo.UpdateObject(ctx, objID, repository.VersionInfo{
 				Message:  fmt.Sprintf("Version update %d", versionIdx),
 				UserName: fmt.Sprintf("Worker-%d", versionIdx),
-			}, func(u ocfl.ObjectUpdater) error {
+			}, func(u repository.ObjectUpdater) error {
 				time.Sleep(10 * time.Millisecond) // simulate I/O workload
 				return u.AddData([]byte(fmt.Sprintf("Content for version %d", versionIdx)), fmt.Sprintf("file_%d.txt", versionIdx))
 			})
@@ -302,7 +303,7 @@ func TestRepository_UpgradeOnWrite(t *testing.T) {
 	_ = objV10.Close()
 
 	// 3. Open Repository without upgrade option - should read as OCFL 1.0
-	repoBase := ocfl.NewRepository(sr, logger)
+	repoBase := repository.New(sr, logger)
 	detailsV1, err := repoBase.DescribeObject(ctx, objID)
 	require.NoError(t, err)
 	assert.Equal(t, version.V10, detailsV1.OCFLVersion)
@@ -310,14 +311,14 @@ func TestRepository_UpgradeOnWrite(t *testing.T) {
 	_ = repoBase.Close()
 
 	// 4. Open Repository WITH WithUpgradeOnWrite (defaults to storage root's v1.1)
-	repoUpgrading := ocfl.NewRepository(sr, logger, ocfl.WithUpgradeOnWrite())
+	repoUpgrading := repository.New(sr, logger, repository.WithUpgradeOnWrite())
 	defer func() { _ = repoUpgrading.Close() }()
 
 	// 5. Update object to v2 - should transparently upgrade object to OCFL 1.1
-	err = repoUpgrading.UpdateObject(ctx, objID, ocfl.VersionInfo{
+	err = repoUpgrading.UpdateObject(ctx, objID, repository.VersionInfo{
 		Message:  "Upgrade to v2 under OCFL 1.1",
 		UserName: "Bob",
-	}, func(u ocfl.ObjectUpdater) error {
+	}, func(u repository.ObjectUpdater) error {
 		return u.AddData([]byte("v2 new content"), "file2.txt")
 	})
 	require.NoError(t, err)
@@ -373,7 +374,7 @@ func TestRepository_ExplicitUpgradeObject(t *testing.T) {
 	require.NoError(t, err)
 	_ = objV10.Close()
 
-	repo := ocfl.NewRepository(sr, logger)
+	repo := repository.New(sr, logger)
 	defer func() { _ = repo.Close() }()
 
 	// Verify initially 1.0
@@ -431,14 +432,14 @@ func TestRepository_WithInventoryCache(t *testing.T) {
 	)
 	defer invCache.Close()
 
-	repo := ocfl.NewRepository(sr, logger, ocfl.WithInventoryCache(invCache))
+	repo := repository.New(sr, logger, repository.WithInventoryCache(invCache))
 	defer func() { _ = repo.Close() }()
 
 	// 1. Initial UpdateObject: writes to storage and automatically puts into cache
-	err = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+	err = repo.UpdateObject(ctx, objID, repository.VersionInfo{
 		Message:  "Cached version 1",
 		UserName: "Alice",
-	}, func(u ocfl.ObjectUpdater) error {
+	}, func(u repository.ObjectUpdater) error {
 		return u.AddData([]byte("cached payload content"), "hello.txt")
 	})
 	require.NoError(t, err)
@@ -457,10 +458,10 @@ func TestRepository_WithInventoryCache(t *testing.T) {
 	assert.Equal(t, "v1", repoInv.GetHead().String())
 
 	// 3. Update to v2: updates both storage and cache
-	err = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+	err = repo.UpdateObject(ctx, objID, repository.VersionInfo{
 		Message:  "Cached version 2",
 		UserName: "Bob",
-	}, func(u ocfl.ObjectUpdater) error {
+	}, func(u repository.ObjectUpdater) error {
 		return u.AddData([]byte("cached payload v2"), "hello.txt")
 	})
 	require.NoError(t, err)
@@ -501,17 +502,17 @@ func TestRepository_WithMetadataStore(t *testing.T) {
 	metaStore := metadata.NewInMemoryStore()
 	defer metaStore.Close()
 
-	repo := ocfl.NewRepository(sr, logger, ocfl.WithMetadataStore(metaStore))
+	repo := repository.New(sr, logger, repository.WithMetadataStore(metaStore))
 	defer func() { _ = repo.Close() }()
 
 	// 1. Ingest item 1
-	err = repo.UpdateObject(ctx, objID1, ocfl.VersionInfo{Message: "v1 item 1"}, func(u ocfl.ObjectUpdater) error {
+	err = repo.UpdateObject(ctx, objID1, repository.VersionInfo{Message: "v1 item 1"}, func(u repository.ObjectUpdater) error {
 		return u.AddData([]byte("item 1 content"), "data.txt")
 	})
 	require.NoError(t, err)
 
 	// 2. Ingest item 2
-	err = repo.UpdateObject(ctx, objID2, ocfl.VersionInfo{Message: "v1 item 2"}, func(u ocfl.ObjectUpdater) error {
+	err = repo.UpdateObject(ctx, objID2, repository.VersionInfo{Message: "v1 item 2"}, func(u repository.ObjectUpdater) error {
 		return u.AddData([]byte("item 2 content"), "data.txt")
 	})
 	require.NoError(t, err)
@@ -577,10 +578,10 @@ func TestRepository_FullStack_Lock_Cache_Metadata(t *testing.T) {
 	metaStore := metadata.NewInMemoryStore()
 	defer metaStore.Close()
 
-	repo := ocfl.NewRepository(sr, logger,
-		ocfl.WithObjectLock(objLock),
-		ocfl.WithInventoryCache(invCache),
-		ocfl.WithMetadataStore(metaStore),
+	repo := repository.New(sr, logger,
+		repository.WithObjectLock(objLock),
+		repository.WithInventoryCache(invCache),
+		repository.WithMetadataStore(metaStore),
 	)
 	defer func() { _ = repo.Close() }()
 
@@ -592,9 +593,9 @@ func TestRepository_FullStack_Lock_Cache_Metadata(t *testing.T) {
 	for i := 0; i < numWriters; i++ {
 		go func(workerID int) {
 			defer wg.Done()
-			_ = repo.UpdateObject(ctx, objID, ocfl.VersionInfo{
+			_ = repo.UpdateObject(ctx, objID, repository.VersionInfo{
 				Message: fmt.Sprintf("Commit from worker %d", workerID),
-			}, func(u ocfl.ObjectUpdater) error {
+			}, func(u repository.ObjectUpdater) error {
 				return u.AddData([]byte(fmt.Sprintf("Worker %d payload", workerID)), fmt.Sprintf("worker_%d.txt", workerID))
 			})
 		}(i)

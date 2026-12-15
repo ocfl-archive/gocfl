@@ -1,6 +1,6 @@
 # OCFL Repository Facade
 
-The `Repository` facade in `pkg/ocfl/repository.go` provides a unified, high-level developer experience for interacting with OCFL (Oxford Common File Layout) Storage Roots and Objects.
+The `Repository` facade in `pkg/ocfl/repository` provides a unified, high-level developer experience for interacting with OCFL (Oxford Common File Layout) Storage Roots and Objects.
 
 ---
 
