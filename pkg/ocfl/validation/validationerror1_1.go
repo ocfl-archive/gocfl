@@ -8,7 +8,9 @@ import (
 )
 
 // OCFLValidationErrorMapping11 maps specific error codes to their base codes for OCFL 1.1.
-var OCFLValidationErrorMapping11 = map[ErrorCode]ErrorCode{}
+var OCFLValidationErrorMapping11 = map[ErrorCode]ErrorCode{
+	E068: E000,
+}
 
 // OCFLValidationError11 contains the base error definitions for OCFL version 1.1.
 var OCFLValidationError11 = map[ErrorCode]*Error{

@@ -141,11 +141,15 @@ func (f *Factory[T]) loadExtensionData(data jsontext.Value, extFS fs.FS, default
 	}
 	nameVar, ok := temp["extensionName"]
 	if !ok {
-		if len(defaultName) > 0 && defaultName[0] != "" {
-			nameVar = defaultName[0]
-		} else {
+		defName := ""
+		if len(defaultName) > 0 {
+			defName = defaultName[0]
+		}
+		f.logger.ValidationError(validation.E068, "extension config in '%s' is missing required property 'extensionName'", defName)
+		if f.strictExtensionConfig || defName == "" {
 			return nil, errors.New("missing required field 'extensionName'")
 		}
+		nameVar = defName
 	}
 	name, ok := nameVar.(string)
 	if !ok {

@@ -31,6 +31,8 @@ type OCFLLogger interface {
 	With(name, value string) OCFLLogger
 	// WithVersion returns a new logger with the given OCFL version.
 	WithVersion(ver version.OCFLVersion) OCFLLogger
+	// GetVersion returns the current OCFL version.
+	GetVersion() version.OCFLVersion
 	// ValidationError logs an OCFL validation error and adds it to the internal validation status.
 	// It uses the logger's current OCFL version to look up the error description.
 	ValidationError(code validation.ErrorCode, format string, a ...any) OCFLLogger

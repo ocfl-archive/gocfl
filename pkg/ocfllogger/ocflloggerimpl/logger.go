@@ -64,6 +64,11 @@ func (l *OCFLLoggerImpl) WithVersion(ver version.OCFLVersion) ocfllogger.OCFLLog
 	return NewOCFLLogger(l.ctx, l.ZLogger, l.data, ver, l.validationStatus)
 }
 
+// GetVersion returns the current OCFL version.
+func (l *OCFLLoggerImpl) GetVersion() version.OCFLVersion {
+	return l.ver
+}
+
 // Logger returns the underlying zLogger.ZLogger.
 func (l *OCFLLoggerImpl) Logger() zLogger.ZLogger {
 	return l.ZLogger
