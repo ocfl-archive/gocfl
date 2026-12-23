@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json/v2"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"reflect"
@@ -17,7 +18,9 @@ import (
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/validation"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger/ocflloggerimpl"
 	"github.com/rs/zerolog"
 )
@@ -381,6 +384,106 @@ func TestFileExistsWhenPathWasRemovedInLatestVersion(t *testing.T) {
 	}
 	if exists {
 		t.Fatal("a path removed from the latest version was reported as existing")
+	}
+}
+
+func TestInventoryCheckFilesUsesManifestDigests(t *testing.T) {
+	const lowerDigest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	upperDigest := strings.ToUpper(lowerDigest)
+
+	tests := []struct {
+		name            string
+		manifestDigests []string
+		stateDigest     string
+		wantE050        bool
+		wantE096        bool
+	}{
+		{name: "uppercase manifest and state", manifestDigests: []string{upperDigest}, stateDigest: upperDigest},
+		{name: "case-insensitive state reference", manifestDigests: []string{upperDigest}, stateDigest: lowerDigest},
+		{name: "state digest absent from manifest", manifestDigests: []string{upperDigest}, stateDigest: strings.Repeat("b", 64), wantE050: true},
+		{name: "duplicate digests differing by case", manifestDigests: []string{upperDigest, lowerDigest}, stateDigest: upperDigest, wantE096: true},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			ctx := context.Background()
+			zlogger := new(zerolog.New(io.Discard))
+			logger := ocflloggerimpl.NewOCFLLogger(ctx, zlogger, nil, version.V11, nil)
+			inv, contentManifest := inventoryForDigestCheck(logger, test.manifestDigests, test.stateDigest)
+
+			if err := inv.CheckFiles(contentManifest); err != nil {
+				t.Fatalf("checking inventory files failed: %v", err)
+			}
+
+			var e050, e096 bool
+			for _, diagnostic := range logger.ValidationErrors() {
+				if diagnostic == nil {
+					continue
+				}
+				switch diagnostic.Code {
+				case validation.E050:
+					e050 = true
+				case validation.E096:
+					e096 = true
+				}
+			}
+			if e050 != test.wantE050 {
+				t.Errorf("E050 present = %t, want %t", e050, test.wantE050)
+			}
+			if e096 != test.wantE096 {
+				t.Errorf("E096 present = %t, want %t", e096, test.wantE096)
+			}
+		})
+	}
+}
+
+func inventoryForDigestCheck(logger ocfllogger.OCFLLogger, manifestDigests []string, stateDigest string) (*InventoryBase, map[checksum.DigestAlgorithm]map[string][]string) {
+	versionNumber := inventory.NewVersionNumber().WithString("v1")
+	manifestFiles := make(map[string][]string, len(manifestDigests))
+	var contentFiles []string
+	for i, digest := range manifestDigests {
+		file := fmt.Sprintf("v1/content/file%d.txt", i)
+		manifestFiles[digest] = []string{file}
+		contentFiles = append(contentFiles, file)
+	}
+
+	state := &stateBase{
+		State:  map[string][]string{stateDigest: {"file.txt"}},
+		logger: logger,
+	}
+	user := &userBase{
+		Address: inventory.NewOCFLString("mailto:test@example.org"),
+		Name:    inventory.NewOCFLString("Test"),
+		logger:  logger,
+	}
+	versionEntry := &versionBase{
+		version: versionNumber,
+		Created: inventory.NewOCFLTime(time.Unix(1, 0)),
+		Message: inventory.NewOCFLString("test"),
+		State:   state,
+		User:    user,
+		logger:  logger,
+	}
+	versions := &versionsBase{
+		versions:    map[int]inventory.Version{1: versionEntry},
+		versionInts: map[string]int{"v1": 1},
+		logger:      logger,
+	}
+	manifest := &ManifestBase{manifest: manifestFiles, logger: logger}
+	fixity := &FixityBase{fixity: map[checksum.DigestAlgorithm]map[string][]string{}, logger: logger}
+	inv := &InventoryBase{
+		Id:               "https://example.org/object",
+		Type:             inventory.Spec11,
+		DigestAlgorithm:  checksum.DigestSHA512,
+		Head:             versionNumber,
+		ContentDirectory: "content",
+		Manifest:         manifest,
+		Versions:         versions,
+		Fixity:           fixity,
+		logger:           logger,
+	}
+	return inv, map[checksum.DigestAlgorithm]map[string][]string{
+		checksum.DigestSHA512: {strings.ToLower(manifestDigests[0]): contentFiles},
 	}
 }
 

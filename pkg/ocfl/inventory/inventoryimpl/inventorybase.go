@@ -5,7 +5,6 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
-	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -408,7 +407,12 @@ func (i *InventoryBase) CheckFiles(fileManifest map[checksum.DigestAlgorithm]map
 	if err := i.Fixity.Check(fileManifest); err != nil {
 		return errors.Wrap(err, "fixity check failed")
 	}
-	if err := i.Versions.Check(slices.Collect(maps.Keys(csFiles))); err != nil {
+	var manifestDigests []string
+	for digest := range i.Manifest.Iterate() {
+		manifestDigests = append(manifestDigests, digest)
+	}
+	slices.Sort(manifestDigests)
+	if err := i.Versions.Check(manifestDigests); err != nil {
 		return errors.Wrap(err, "versions check failed")
 	}
 	return nil

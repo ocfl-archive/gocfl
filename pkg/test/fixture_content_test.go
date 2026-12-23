@@ -28,11 +28,7 @@ type contentFixture struct {
 }
 
 func TestOCFLFixturesContent(t *testing.T) {
-	skipFixturesInGitHubActions(t)
-	required, err := requiredOCFLFixtures()
-	if err != nil {
-		t.Fatal(err)
-	}
+	required := fixtureOperationsRequired(t)
 	_, skip, err := resolveOCFLFixtures(fixtureRepositoryRoot(), required)
 	if err != nil {
 		if skip {

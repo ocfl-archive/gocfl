@@ -135,20 +135,15 @@ func (s *stateBase) FileChecksum(path string) string {
 	return ""
 }
 
-func (s *stateBase) Check(version *inventory.VersionNumber, manifestDigests []string, manifestDigestsLower []string) error {
+func (s *stateBase) Check(version *inventory.VersionNumber, _ []string, manifestDigestsLower []string) error {
 	var logPaths []string
 	if s.Err() != nil {
 		s.logger.ValidationError(validation.E050, "invalid state format in version '%s': %v", version, s.Err().Error())
 	}
 	for digest, paths := range s.Iterate() {
-		// massive performance boost by using sorted manifest
-		if _, found := slices.BinarySearch(manifestDigests, digest); !found {
-			if _, found := slices.BinarySearch(manifestDigestsLower, strings.ToLower(digest)); found {
-				s.logger.ValidationError(validation.E096, "wrong digest case in version '%s' - '%s'", version, digest)
-				s.logger.ValidationError(validation.E050, "wrong digest case in version '%s' - '%s'", version, digest)
-			} else {
-				s.logger.ValidationError(validation.E050, "digest not in manifest of versions '%s' - '%s'", version, digest)
-			}
+		// Digest values are hexadecimal and comparisons are case-insensitive.
+		if _, found := slices.BinarySearch(manifestDigestsLower, strings.ToLower(digest)); !found {
+			s.logger.ValidationError(validation.E050, "digest not in manifest of versions '%s' - '%s'", version, digest)
 		}
 		for _, path := range paths {
 			if path == "" {

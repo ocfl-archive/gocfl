@@ -90,6 +90,12 @@ func (manifest *ManifestBase) Check(csFiles map[string][]string, versionDigests 
 	}
 	slices.Sort(versionDigests)
 	versionDigests = slices.Compact(versionDigests)
+	versionDigestsLower := make([]string, 0, len(versionDigests))
+	for _, digest := range versionDigests {
+		versionDigestsLower = append(versionDigestsLower, strings.ToLower(digest))
+	}
+	slices.Sort(versionDigestsLower)
+	versionDigestsLower = slices.Compact(versionDigestsLower)
 
 	var digests []string
 	var allPaths []string
@@ -100,7 +106,7 @@ func (manifest *ManifestBase) Check(csFiles map[string][]string, versionDigests 
 			manifest.logger.ValidationError(validation.E096, "manifest digest '%s' is duplicate", digest)
 		} else {
 			digests = util.SliceInsertSorted(digests, digest)
-			if _, found := slices.BinarySearch(versionDigests, digest); !found {
+			if _, found := slices.BinarySearch(versionDigestsLower, strings.ToLower(digest)); !found {
 				manifest.logger.ValidationError(validation.E107, "digest '%s' does not appear in any version", digest)
 			}
 		}
@@ -138,7 +144,7 @@ func (manifest *ManifestBase) Check(csFiles map[string][]string, versionDigests 
 	})
 	slices.Sort(allPaths)
 	for cs, paths := range csFiles {
-		if !slices.Contains(versionDigests, cs) {
+		if !slices.Contains(versionDigestsLower, strings.ToLower(cs)) {
 			continue
 		}
 		for _, path := range paths {

@@ -21,6 +21,7 @@ import (
 )
 
 const fixtureRequiredEnv = "OCFL_FIXTURES_REQUIRED"
+const fixtureWindowsEnv = "OCFL_FIXTURES_WINDOWS"
 
 var errFixturesUnavailable = errors.New("fixture submodule is missing or empty; run git submodule update --init test/fixtures/ocfl")
 
@@ -51,11 +52,7 @@ type ocflFixture struct {
 }
 
 func TestOCFLFixturesValidation(t *testing.T) {
-	skipFixturesInGitHubActions(t)
-	required, err := requiredOCFLFixtures()
-	if err != nil {
-		t.Fatal(err)
-	}
+	required := fixtureOperationsRequired(t)
 
 	fixtures, skip, err := resolveOCFLFixtures(fixtureRepositoryRoot(), required)
 	if err != nil {
@@ -73,11 +70,50 @@ func TestOCFLFixturesValidation(t *testing.T) {
 	}
 }
 
-func skipFixturesInGitHubActions(t *testing.T) {
+func fixtureOperationsRequired(t *testing.T) bool {
 	t.Helper()
-	if os.Getenv("GITHUB_ACTIONS") == "true" {
-		t.Skip("OCFL fixture operations are not run in GitHub Actions")
+	required, skip, reason, err := fixtureOperationPolicy(
+		runtime.GOOS,
+		os.Getenv("GITHUB_ACTIONS"),
+		os.Getenv(fixtureRequiredEnv),
+		os.Getenv(fixtureWindowsEnv),
+	)
+	if err != nil {
+		t.Fatal(err)
 	}
+	if skip {
+		t.Skip(reason)
+	}
+	return required
+}
+
+func fixtureOperationPolicy(goos, githubActions, requiredValue, windowsOptIn string) (required, skip bool, reason string, err error) {
+	if githubActions == "true" {
+		return false, true, "OCFL fixture operations are not run in GitHub Actions", nil
+	}
+
+	required, err = parseRequiredOCFLFixtures(requiredValue)
+	if err != nil {
+		return false, false, "", err
+	}
+	if goos != "windows" {
+		return required, false, "", nil
+	}
+
+	windowsOptIn = strings.TrimSpace(windowsOptIn)
+	if windowsOptIn != "" {
+		allowWindows, parseErr := strconv.ParseBool(windowsOptIn)
+		if parseErr != nil {
+			return false, false, "", fmt.Errorf("%s must be a boolean value on Windows: %w", fixtureWindowsEnv, parseErr)
+		}
+		if allowWindows {
+			return required, false, "", nil
+		}
+	}
+	if required {
+		return false, false, "", fmt.Errorf("%s is enabled, but OCFL fixture operations are disabled on native Windows; set %s=true to run them for diagnostics", fixtureRequiredEnv, fixtureWindowsEnv)
+	}
+	return false, true, fmt.Sprintf("OCFL fixture operations are skipped on native Windows; set %s=true to run them for diagnostics", fixtureWindowsEnv), nil
 }
 
 func TestOCFLFixturesAvailabilityPolicy(t *testing.T) {
@@ -122,6 +158,56 @@ func TestOCFLFixturesAvailabilityPolicy(t *testing.T) {
 	}
 }
 
+func TestOCFLFixtureOperationPolicy(t *testing.T) {
+	tests := []struct {
+		name              string
+		goos              string
+		githubActions     string
+		requiredValue     string
+		windowsOptIn      string
+		wantRequired      bool
+		wantSkip          bool
+		wantReason        string
+		wantErrorContains string
+	}{
+		{name: "linux defaults to running", goos: "linux"},
+		{name: "linux required runs", goos: "linux", requiredValue: "true", wantRequired: true},
+		{name: "linux ignores windows opt-in", goos: "linux", windowsOptIn: "not-a-boolean"},
+		{name: "windows defaults to visible skip", goos: "windows", wantSkip: true, wantReason: "native Windows"},
+		{name: "windows explicit false skips", goos: "windows", windowsOptIn: "false", wantSkip: true},
+		{name: "windows true opts in", goos: "windows", windowsOptIn: "true"},
+		{name: "windows numeric true opts in", goos: "windows", windowsOptIn: "1"},
+		{name: "windows invalid opt-in fails", goos: "windows", windowsOptIn: "sometimes", wantErrorContains: fixtureWindowsEnv},
+		{name: "windows required without opt-in fails", goos: "windows", requiredValue: "true", wantErrorContains: "disabled on native Windows"},
+		{name: "windows required with opt-in runs", goos: "windows", requiredValue: "true", windowsOptIn: "true", wantRequired: true},
+		{name: "windows required cannot be opted out", goos: "windows", requiredValue: "true", windowsOptIn: "false", wantErrorContains: "disabled on native Windows"},
+		{name: "invalid required value fails", goos: "linux", requiredValue: "mandatory", wantErrorContains: fixtureRequiredEnv},
+		{name: "actions overrides all configuration", goos: "windows", githubActions: "true", requiredValue: "mandatory", windowsOptIn: "invalid", wantSkip: true, wantReason: "GitHub Actions"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			required, skip, reason, err := fixtureOperationPolicy(test.goos, test.githubActions, test.requiredValue, test.windowsOptIn)
+			if required != test.wantRequired {
+				t.Errorf("required = %t, want %t", required, test.wantRequired)
+			}
+			if skip != test.wantSkip {
+				t.Errorf("skip = %t, want %t", skip, test.wantSkip)
+			}
+			if test.wantReason != "" && !strings.Contains(reason, test.wantReason) {
+				t.Errorf("reason = %q, want it to contain %q", reason, test.wantReason)
+			}
+			if test.wantErrorContains == "" {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), test.wantErrorContains) {
+				t.Fatalf("error = %v, want it to contain %q", err, test.wantErrorContains)
+			}
+		})
+	}
+}
+
 func TestOCFLFixturesDiagnosticPolicy(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -135,6 +221,8 @@ func TestOCFLFixturesDiagnosticPolicy(t *testing.T) {
 		{name: "warning with error", fixture: ocflFixture{category: fixtureCategoryWarn, name: "W001_example"}, codes: []validation.ErrorCode{"W001", "E001"}, wantErrors: 1},
 		{name: "bad with extra errors and warnings", fixture: ocflFixture{category: fixtureCategoryBad, name: "E001_E003_example"}, codes: []validation.ErrorCode{"E001", "E003", "E060", "W001"}},
 		{name: "missing second code", fixture: ocflFixture{category: fixtureCategoryBad, name: "E001_E003_example"}, codes: []validation.ErrorCode{"E001", "E060"}, wantErrors: 1},
+		{name: "case-only digest fixture is not an error", fixture: ocflFixture{category: fixtureCategoryBad, name: "E050_manifest_digest_wrong_case"}},
+		{name: "case-only digest fixture rejects errors", fixture: ocflFixture{category: fixtureCategoryBad, name: "E050_manifest_digest_wrong_case"}, codes: []validation.ErrorCode{"E050"}, wantErrors: 1},
 		{name: "no expected prefix", fixture: ocflFixture{category: fixtureCategoryBad, name: "unexpected"}, codes: []validation.ErrorCode{"E001"}, wantErrors: 1},
 	}
 	for _, test := range tests {
@@ -152,6 +240,9 @@ func TestOCFLFixturesDiagnosticPolicy(t *testing.T) {
 
 func runOCFLFixtureValidation(t *testing.T, fixture ocflFixture) {
 	t.Helper()
+	if isCaseOnlyDigestFixture(fixture) {
+		t.Log("fixture classification exception: OCFL Base16 digests are case-insensitive, so this fixture must not require E050")
+	}
 
 	fixtureFS := os.DirFS(fixtureRepositoryRoot())
 	objectFS, err := fs.Sub(fixtureFS, fixture.path)
@@ -165,7 +256,7 @@ func runOCFLFixtureValidation(t *testing.T, fixture ocflFixture) {
 	diagnostics := collectFixtureDiagnostics(t, fixture, "load", logger)
 	if loadErr != nil {
 		t.Logf("OCFL %s fixture %s phase=load operation error: %v", fixture.version, fixture.path, loadErr)
-		if fixture.category != fixtureCategoryBad {
+		if fixture.category != fixtureCategoryBad || isCaseOnlyDigestFixture(fixture) {
 			t.Errorf("OCFL %s fixture %s phase=load: unexpected load error: %v", fixture.version, fixture.path, loadErr)
 		}
 	}
@@ -232,9 +323,19 @@ func fixtureDiagnosticFailures(fixture ocflFixture, diagnostics []*validation.Er
 		}
 		failures = append(failures, missingExpectedFixtureCodes(fixture.name, 'W', actualCodes)...)
 	case fixtureCategoryBad:
-		failures = append(failures, missingExpectedFixtureCodes(fixture.name, 'E', actualCodes)...)
+		if isCaseOnlyDigestFixture(fixture) {
+			if errorsFound {
+				failures = append(failures, "case-only hexadecimal digest differences must not produce error diagnostics")
+			}
+		} else {
+			failures = append(failures, missingExpectedFixtureCodes(fixture.name, 'E', actualCodes)...)
+		}
 	}
 	return failures
+}
+
+func isCaseOnlyDigestFixture(fixture ocflFixture) bool {
+	return fixture.category == fixtureCategoryBad && fixture.name == "E050_manifest_digest_wrong_case"
 }
 
 func missingExpectedFixtureCodes(name string, severity byte, actual map[validation.ErrorCode]bool) []string {
@@ -274,9 +375,8 @@ func fixtureRepositoryRoot() string {
 	return root
 }
 
-func requiredOCFLFixtures() (bool, error) {
-	value, exists := os.LookupEnv(fixtureRequiredEnv)
-	if !exists || strings.TrimSpace(value) == "" {
+func parseRequiredOCFLFixtures(value string) (bool, error) {
+	if strings.TrimSpace(value) == "" {
 		return false, nil
 	}
 	required, err := strconv.ParseBool(strings.TrimSpace(value))

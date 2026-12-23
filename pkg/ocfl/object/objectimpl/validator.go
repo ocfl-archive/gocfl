@@ -99,6 +99,7 @@ func (val *validator) checkRootEntries() error {
 		}
 	*/
 	versionCounter := 0
+	actualVersionDirs := map[string]struct{}{}
 	entries, err := fs.ReadDir(val.GetReadFS(), ".")
 	if err != nil {
 		return errors.Wrap(err, "cannot read object folder")
@@ -128,6 +129,7 @@ func (val *validator) checkRootEntries() error {
 			lastVersion = ver
 		}
 		versionCounter++
+		actualVersionDirs[ver.String()] = struct{}{}
 		if err := val.checkVersionFolder(ver); err != nil {
 			fmt.Println(err)
 		}
@@ -135,8 +137,15 @@ func (val *validator) checkRootEntries() error {
 	if inv.GetVersions().LatestVersionNumber().Less(lastVersion) {
 		val.logger.ValidationError(validation.E046, "root manifest not most recent because of '%s'", lastVersion)
 	}
+	missingVersionDir := false
+	for ver := range inv.GetVersions().GetVersionNumbers() {
+		if _, ok := actualVersionDirs[ver.String()]; !ok {
+			val.logger.ValidationError(validation.E010, "version directory '%s' listed in inventory was not found", ver)
+			missingVersionDir = true
+		}
+	}
 	invVersionCounter := len(slices.Collect(inv.GetVersions().GetVersionNumbers()))
-	if versionCounter != invVersionCounter {
+	if versionCounter != invVersionCounter && !missingVersionDir {
 		val.logger.ValidationError(validation.E010, "number of version in inventory (%v) does not fit version in filesystem (%v)", invVersionCounter, versionCounter)
 	}
 	return nil
@@ -169,6 +178,9 @@ func (val *validator) getVersionInventories() (map[string]inventory.Inventory, s
 		versionName := ver.String()
 		vFS, err := val.versionFSMap.GetVersionFS(ver)
 		if err != nil {
+			if errors.Is(errors.Cause(err), fs.ErrNotExist) {
+				continue
+			}
 			return nil, "", errors.Wrapf(err, "cannot get version FS for '%s'", versionName)
 		}
 		vi, digestString, err := loadInventoryFile(val.ctx, vFS, "inventory.json", val.GetOCFLVersion(), val.factory, val.logger, validation.W010)
@@ -239,12 +251,11 @@ func (val *validator) checkFilesAndVersions() error {
 		return errors.Wrap(err, "cannot get version inventories")
 	}
 
-	val.checkInventoryConsistency(versionStrings, versionInventories, lastDigestString)
-
-	csDigestFiles, err := val.createContentManifest()
+	csDigestFiles, err := val.createContentManifest(versionInventories)
 	if err != nil {
 		return errors.Wrap(err, "cannot create content manifest")
 	}
+	val.checkInventoryConsistency(versionStrings, versionInventories, lastDigestString, csDigestFiles)
 	if err := inv.CheckFiles(csDigestFiles); err != nil {
 		return errors.Wrap(err, "cannot check file digests for object root")
 	}
@@ -274,6 +285,9 @@ func (val *validator) walkVersionFiles(versionStrings []*inventory.VersionNumber
 		}
 		vFS, err := val.versionFSMap.GetVersionFS(ver)
 		if err != nil {
+			if errors.Is(errors.Cause(err), fs.ErrNotExist) {
+				continue
+			}
 			return nil, nil, errors.Wrapf(err, "cannot get version FS for '%s'", verStr)
 		}
 
@@ -304,6 +318,9 @@ func (val *validator) walkVersionFiles(versionStrings []*inventory.VersionNumber
 				return nil
 			},
 		); err != nil {
+			if errors.Is(errors.Cause(err), fs.ErrNotExist) {
+				continue
+			}
 			return nil, nil, errors.Wrapf(err, "cannot walk version '%s'", verStr)
 		}
 		// leerer content ordner
@@ -318,28 +335,26 @@ func (val *validator) walkVersionFiles(versionStrings []*inventory.VersionNumber
 }
 
 // checkInventoryConsistency ensures that inventories in version folders are consistent with each other and the root inventory.
-func (val *validator) checkInventoryConsistency(versionStrings []*inventory.VersionNumber, versionInventories map[string]inventory.Inventory, lastDigestString string) {
+func (val *validator) checkInventoryConsistency(versionStrings []*inventory.VersionNumber, versionInventories map[string]inventory.Inventory, lastDigestString string, contentDigests map[checksum.DigestAlgorithm]map[string][]string) {
 	inv := val.GetInventory()
-	var lastInventory inventory.Inventory
-	var lastNumber string
 	for _, ver := range versionStrings {
 		versionInventory, ok := versionInventories[ver.String()]
 		if !ok {
 			continue
 		}
-		if lastInventory == nil {
-			lastInventory = versionInventory
-			lastNumber = ver.String()
-			continue
-		}
-		allVersions := versionInventory.GetVersions()
-		for lastVerNumber, lastVer := range lastInventory.GetVersions().Iterate() {
-			if !lastVer.Equals(allVersions.GetVersion(lastVerNumber)) {
-				val.logger.ValidationError(validation.W011, "version inventory %s/%s does not match %s/%s", ver.String(), lastVerNumber, lastNumber, lastVerNumber)
+		for versionNumber, versionEntry := range versionInventory.GetVersions().Iterate() {
+			rootVersion := inv.GetVersions().GetVersion(versionNumber)
+			if rootVersion == nil {
+				val.logger.ValidationError(validation.E066, "version '%s' in version inventory '%s' not in object root manifest", versionNumber, ver)
+				continue
+			}
+			if !equalVersionMetadata(rootVersion, versionEntry) {
+				val.logger.ValidationError(validation.W011, "metadata for version '%s' in version inventory '%s' does not match the object root manifest", versionNumber, ver)
+			}
+			if !equalLogicalVersionState(inv, rootVersion, versionInventory, versionEntry, inv.GetDigestAlgorithm(), contentDigests) {
+				val.logger.ValidationError(validation.E066, "state for version '%s' in version inventory '%s' does not match the object root manifest", versionNumber, ver)
 			}
 		}
-		lastInventory = versionInventory
-		lastNumber = ver.String()
 	}
 	if lastDigestString != "" {
 		sidecarPath := fmt.Sprintf("%s.%s", "inventory.json", inv.GetDigestAlgorithm())
@@ -348,6 +363,80 @@ func (val *validator) checkInventoryConsistency(versionStrings []*inventory.Vers
 			val.logger.ValidationError(validation.E064, "checksum of latest version inventory and root inventory are different")
 		}
 	}
+}
+
+func equalVersionMetadata(left, right inventory.Version) bool {
+	if left == nil || right == nil {
+		return false
+	}
+	leftUser := left.GetUser()
+	rightUser := right.GetUser()
+	usersEqual := leftUser == nil && rightUser == nil
+	if leftUser != nil && rightUser != nil {
+		usersEqual = leftUser.Equals(rightUser)
+	}
+	return left.GetCreated().Equal(right.GetCreated()) && left.GetMessage() == right.GetMessage() && usersEqual
+}
+
+func equalLogicalVersionState(leftInventory inventory.Inventory, leftVersion inventory.Version, rightInventory inventory.Inventory, rightVersion inventory.Version, digestAlgorithm checksum.DigestAlgorithm, contentDigests map[checksum.DigestAlgorithm]map[string][]string) bool {
+	leftState := logicalVersionState(leftInventory, leftVersion, digestAlgorithm, contentDigests)
+	rightState := logicalVersionState(rightInventory, rightVersion, digestAlgorithm, contentDigests)
+	if len(leftState) != len(rightState) {
+		return false
+	}
+	for logicalPath, leftDigests := range leftState {
+		rightDigests, ok := rightState[logicalPath]
+		if !ok {
+			return false
+		}
+		if len(leftDigests) > 0 && len(rightDigests) > 0 && !slices.Equal(leftDigests, rightDigests) {
+			return false
+		}
+	}
+	return true
+}
+
+func logicalVersionState(inv inventory.Inventory, version inventory.Version, digestAlgorithm checksum.DigestAlgorithm, contentDigests map[checksum.DigestAlgorithm]map[string][]string) map[string][]string {
+	canonicalDigestByPath := map[string]string{}
+	for digest, paths := range contentDigests[digestAlgorithm] {
+		for _, contentPath := range paths {
+			canonicalDigestByPath[contentPath] = strings.ToLower(digest)
+		}
+	}
+	manifestPathsByDigest := map[string][]string{}
+	for digest, paths := range inv.GetManifest().Iterate() {
+		manifestPathsByDigest[strings.ToLower(digest)] = paths
+	}
+
+	stateByPath := map[string][]string{}
+	if version == nil || version.GetState() == nil {
+		return stateByPath
+	}
+	for digest, logicalPaths := range version.GetState().Iterate() {
+		var resolvedDigests []string
+		for _, contentPath := range manifestPathsByDigest[strings.ToLower(digest)] {
+			if manifestDigests := contentDigests[inv.GetDigestAlgorithm()]; manifestDigests != nil && !slices.Contains(manifestDigests[strings.ToLower(digest)], contentPath) {
+				resolvedDigests = append(resolvedDigests, "invalid:"+strings.ToLower(digest))
+				continue
+			}
+			if canonicalDigest, ok := canonicalDigestByPath[contentPath]; ok {
+				resolvedDigests = append(resolvedDigests, canonicalDigest)
+			}
+		}
+		slices.Sort(resolvedDigests)
+		resolvedDigests = slices.Compact(resolvedDigests)
+		for _, logicalPath := range logicalPaths {
+			if _, ok := stateByPath[logicalPath]; !ok {
+				stateByPath[logicalPath] = []string{}
+			}
+			stateByPath[logicalPath] = append(stateByPath[logicalPath], resolvedDigests...)
+		}
+	}
+	for logicalPath, digests := range stateByPath {
+		slices.Sort(digests)
+		stateByPath[logicalPath] = slices.Compact(digests)
+	}
+	return stateByPath
 }
 
 // checkVersionInventories validates individual version inventories against the overall object state.
@@ -472,17 +561,6 @@ func (val *validator) checkContentFiles(objectContentFiles map[string][]string, 
 			if vi.GetHead().IsValid() && vi.GetHead().String() != objectContentVersion {
 				val.logger.ValidationError(validation.E040, "wrong head '%s' in manifest for version '%s'", vi.GetHead(), objectContentVersion)
 			}
-			if vi.GetDigestAlgorithm() != inv.GetDigestAlgorithm() {
-				val.logger.ValidationError(validation.W000, "different digest algorithm '%s' in version '%s'", vi.GetDigestAlgorithm(), objectContentVersion)
-			}
-			for vNum, vVer := range vi.GetVersions().Iterate() {
-				testV := inv.GetVersions().GetVersion(vNum)
-				if testV == nil {
-					val.logger.ValidationError(validation.E066, "version '%s' in version folder '%s' not in object root manifest", vVer, vNum)
-				} else if !testV.Equals(vVer) {
-					val.logger.ValidationError(validation.E066, "version '%s' in version folder '%s' not equal to version in object root manifest", vVer, vNum)
-				}
-			}
 		}
 	}
 }
@@ -491,9 +569,25 @@ func (val *validator) checkContentFiles(objectContentFiles map[string][]string, 
 // It iterates through all directories in the object root, identifies version folders,
 // and collects checksums for all files within their respective content directories
 // using the object's primary digest algorithm and any additional fixity algorithms.
-func (val *validator) createContentManifest() (map[checksum.DigestAlgorithm]map[string][]string, error) {
+func (val *validator) createContentManifest(versionInventories map[string]inventory.Inventory) (map[checksum.DigestAlgorithm]map[string][]string, error) {
 	inv := val.GetInventory()
-	digestAlgorithms := append(slices.Collect(inv.GetFixity().GetDigestAlgorithms()), inv.GetDigestAlgorithm())
+	var digestAlgorithms []checksum.DigestAlgorithm
+	addDigestAlgorithm := func(algorithm checksum.DigestAlgorithm) {
+		if algorithm == "" || slices.Contains(digestAlgorithms, algorithm) {
+			return
+		}
+		digestAlgorithms = append(digestAlgorithms, algorithm)
+	}
+	addDigestAlgorithm(inv.GetDigestAlgorithm())
+	for algorithm := range inv.GetFixity().GetDigestAlgorithms() {
+		addDigestAlgorithm(algorithm)
+	}
+	for _, versionInventory := range versionInventories {
+		addDigestAlgorithm(versionInventory.GetDigestAlgorithm())
+		for algorithm := range versionInventory.GetFixity().GetDigestAlgorithms() {
+			addDigestAlgorithm(algorithm)
+		}
+	}
 	result := map[checksum.DigestAlgorithm]map[string][]string{}
 
 	for ver := range inv.GetVersions().GetVersionNumbers() {
@@ -512,13 +606,15 @@ func (val *validator) processVersionContent(version *inventory.VersionNumber, di
 	inv := val.GetInventory()
 	versionFS, err := val.versionFSMap.GetVersionFS(version)
 	if err != nil {
+		if errors.Is(errors.Cause(err), fs.ErrNotExist) {
+			return nil
+		}
 		return errors.Wrapf(err, "cannot get version FS for '%s'", version)
 	}
 
 	stat, err := fs.Stat(versionFS, inv.GetContentDir())
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			val.logger.ValidationError(validation.E019, "content dir '%s' for version '%s' not found", inv.GetContentDir(), version)
 			return nil
 		}
 		return errors.Wrapf(err, "cannot stat content dir for version '%s'", version)
