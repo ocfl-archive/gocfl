@@ -137,6 +137,7 @@ The [examples](./examples/README.md) directory contains runnable Go programs for
 
 ## Documentation
 
+- [OCFL Fixture Tests](./docs/ocfl_fixture_tests.md) - Local fixture setup, execution, and limitations.
 - [Quickstart Guide](./docs/quickstart.md) - Start here for a quick overview and code examples.
 - [Repository Facade Guide](./docs/repository_facade.md) - High-level OCFL repository client facade (inspired by ocfl-java).
 - [Concurrency & Locking Guide](./docs/locking.md) - Concurrency control, distributed SQL & Redis locking, and clustering support.
