@@ -53,6 +53,9 @@ func (f *Factory[T]) WithStrictExtensionConfig(strict bool) extension.Factory[T]
 func (f *Factory[T]) effectiveExtensionParams() map[string]string {
 	params := make(map[string]string, len(f.extensionParams)+1)
 	for name, value := range f.extensionParams {
+		if name == extension.ParamRegisteredExtensions {
+			continue
+		}
 		params[name] = value
 	}
 	params[extension.ParamStrictExtensionConfig] = strconv.FormatBool(f.strictExtensionConfig)
@@ -145,8 +148,11 @@ func (f *Factory[T]) loadExtensionData(data jsontext.Value, extFS fs.FS, default
 		if len(defaultName) > 0 {
 			defName = defaultName[0]
 		}
+		if f.strictExtensionConfig {
+			return nil, errors.New("missing required field 'extensionName'")
+		}
 		f.logger.ValidationError(validation.E068, "extension config in '%s' is missing required property 'extensionName'", defName)
-		if f.strictExtensionConfig || defName == "" {
+		if defName == "" {
 			return nil, errors.New("missing required field 'extensionName'")
 		}
 		nameVar = defName
@@ -245,16 +251,22 @@ func (f *Factory[T]) loadExtensions(fsys fs.FS) ([]extension.Extension, error) {
 		if err != nil {
 			return nil, errors.Wrapf(err, "cannot create subFS %s", file.Name())
 		}
-
 		configPath := fmt.Sprintf("extensions/%s/config.json", fName)
+		if !extension.IsRegisteredExtensionName(fName, f.extensionParams) {
+			f.logger.ValidationError(validation.W013, "extension directory '%s' is not registered", fName)
+		}
 		ext, err := f.loadExtensionFile(sub, fName)
+		if err != nil && errors.Is(errors.Cause(err), fs.ErrNotExist) {
+			if _, isSupported := f.extension[fName]; !isSupported {
+				continue
+			}
+			defaultConfig := jsontext.Value(fmt.Sprintf(`{"extensionName":%q}`, fName))
+			ext, err = f.loadExtensionData(defaultConfig, sub, fName)
+		}
 		if err != nil {
 			return nil, f.configError(configPath, errors.Wrapf(err, "cannot load extension '%s'", fName))
 		}
 
-		if !ext.IsRegistered() {
-			f.logger.ValidationError(validation.W013, "extension %s is not registered", ext.GetName())
-		}
 		if fName != ext.GetName() && fName != "initial" {
 			f.logger.ValidationError(validation.W013, "extension %s has a different name than the folder", ext.GetName())
 		}

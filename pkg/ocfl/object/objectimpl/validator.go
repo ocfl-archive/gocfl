@@ -114,6 +114,8 @@ func (val *validator) checkRootEntries() error {
 			if val.allowedFilesRegexp.MatchString(name) {
 				continue
 			}
+			val.logger.ValidationError(validation.E001, "invalid entry '%s' found", name)
+			continue
 		}
 		//val.logger.ValidationError(validation.E001, "invalid directory '%s' found", entry.Name())
 		// could it be a version folder?
@@ -169,10 +171,9 @@ func (val *validator) getVersionInventories() (map[string]inventory.Inventory, s
 		if err != nil {
 			return nil, "", errors.Wrapf(err, "cannot get version FS for '%s'", versionName)
 		}
-		vi, digestString, err := loadInventoryFile(val.ctx, vFS, "inventory.json", val.GetOCFLVersion(), val.factory, val.logger)
+		vi, digestString, err := loadInventoryFile(val.ctx, vFS, "inventory.json", val.GetOCFLVersion(), val.factory, val.logger, validation.W010)
 		if err != nil {
 			if errors.Is(errors.Cause(err), fs.ErrNotExist) {
-				val.logger.ValidationError(validation.E010, "inventory file '%s' does not exist", ver.String())
 				continue
 			}
 			return nil, "", errors.Wrapf(err, "cannot load inventory from folder '%s'", ver)
@@ -457,11 +458,9 @@ func (val *validator) checkContentFiles(objectContentFiles map[string][]string, 
 			}
 		}
 		// check against root inventory
-		if ocvNumber.Less(rootVersion) {
-			for _, file := range files {
-				if !slices.Contains(rootManifestFiles, file) {
-					val.logger.ValidationError(validation.E023, "file '%s' not in manifest version '%s'", file, rootVersion)
-				}
+		for _, file := range files {
+			if !slices.Contains(rootManifestFiles, file) {
+				val.logger.ValidationError(validation.E023, "file '%s' not in manifest version '%s'", file, rootVersion)
 			}
 		}
 

@@ -38,9 +38,6 @@ func LoadStorageRoot(ctx context.Context, fsys fs.FS, extensionParams map[string
 		}
 	}
 
-	if err != nil {
-		return nil, errors.Wrap(err, "cannot get extensions subfs")
-	}
 	srExtFactory, err := NewExtensionFactory[storageroot.ExtensionManager](extensionParams, logger)
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot setup extension manager")
@@ -81,9 +78,6 @@ func LoadObject(ctx context.Context, fsys fs.FS, extensionParams map[string]stri
 	// logger needs to know the version
 	logger.WithVersion(ver)
 
-	if err != nil {
-		return nil, errors.Wrap(err, "cannot get extensions subfs")
-	}
 	objExtFactory, err := NewExtensionFactory[object.ExtensionManager](extensionParams, logger)
 	//objExtManager, objExtFactory, err := SetupExtensionManager[object.ExtensionManager](extensionParams, extFS, logger)
 	if err != nil {

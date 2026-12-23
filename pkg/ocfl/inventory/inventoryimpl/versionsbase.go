@@ -152,27 +152,46 @@ func (v *versionsBase) DeleteFile(stateFilename string) (bool, error) {
 }
 
 func (v *versionsBase) FileExists(path, digest string) (bool, error) {
-	// find all versions, which contain the path
-	css := map[int]string{}
-	for versionString, ver := range v.Iterate() {
-		cs := ver.FileChecksum(path)
-		if cs == "" {
-			continue
-		}
-		css[versionString.Int()] = cs
-	}
-	if len(css) == 0 {
+	if len(v.versions) == 0 {
 		return false, nil
 	}
-	latestVersion := v.LatestVersionNumber()
-
-	lastChecksum, ok := css[latestVersion.Int()]
-	if !ok {
-		return false, errors.Errorf("checksum for version %s does not exist", lastChecksum)
+	latestNumber := v.LatestVersionNumber()
+	if latestNumber == nil {
+		var latestVersion inventory.Version
+		for number, version := range v.Iterate() {
+			if latestNumber == nil || latestNumber.Less(number) {
+				latestNumber = number
+				latestVersion = version
+			}
+		}
+		if latestVersion == nil {
+			return false, nil
+		}
+		latestChecksum := latestVersion.FileChecksum(path)
+		return latestChecksum != "" && (digest == "" || latestChecksum == digest), nil
 	}
+	latestVersion := v.GetVersion(latestNumber)
+	if latestVersion == nil {
+		if v.latestVersionWithFile(path) != nil {
+			return false, errors.Errorf("version %s not found", latestNumber)
+		}
+		return false, nil
+	}
+	latestChecksum := latestVersion.FileChecksum(path)
+	return latestChecksum != "" && (digest == "" || latestChecksum == digest), nil
+}
 
-	// check whether the latest version is the correct file
-	return digest == "" || lastChecksum == digest, nil
+func (v *versionsBase) latestVersionWithFile(path string) *inventory.VersionNumber {
+	var latest *inventory.VersionNumber
+	for number, version := range v.Iterate() {
+		if version == nil || version.FileChecksum(path) == "" {
+			continue
+		}
+		if latest == nil || latest.Less(number) {
+			latest = number
+		}
+	}
+	return latest
 }
 
 func (v *versionsBase) GetVersionNumbers() iter.Seq[*inventory.VersionNumber] {

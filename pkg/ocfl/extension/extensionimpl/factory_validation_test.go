@@ -111,6 +111,27 @@ func TestLoadExtensionManagerValidationContextUsesFolderName(t *testing.T) {
 	}
 }
 
+func TestLoadExtensionManagerAcceptsUnregisteredExtensionWithoutConfig(t *testing.T) {
+	var zerologLogger zerolog.Logger
+	logger := ocfl.NewOCFLLogger(t.Context(), &zerologLogger, nil, version.V11, nil)
+	factory, err := extensionimpl.NewFactory[object.ExtensionManager](nil, logger)
+	require.NoError(t, err)
+
+	fsys := fstest.MapFS{
+		"unregistered/something_in_here": &fstest.MapFile{Data: []byte("fixture")},
+	}
+	manager, err := factory.LoadExtensionManager(fsys)
+	require.NoError(t, err)
+	require.NotNil(t, manager)
+
+	for _, diagnostic := range logger.ValidationErrors() {
+		if diagnostic.Code == validation.W013 {
+			return
+		}
+	}
+	t.Fatal("expected W013 for an unregistered extension directory")
+}
+
 func requireValidationDiagnostic(t *testing.T, validationErrors []*validation.Error, context, cause string) {
 	t.Helper()
 	count := 0

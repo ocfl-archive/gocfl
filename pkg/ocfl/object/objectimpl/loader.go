@@ -198,18 +198,18 @@ func getInventorySidecarChecksum(objectFS fs.FS, sidecarPath string, logger ocfl
 }
 
 func (loader *Loader) loadInventoryFile(filename string) (inventory.Inventory, error) {
-	inv, _, err := loadInventoryFile(loader.ctx, loader.obj.GetReadFS(), filename, loader.obj.GetOCFLVersion(), loader.factory, loader.logger)
+	inv, _, err := loadInventoryFile(loader.ctx, loader.obj.GetReadFS(), filename, loader.obj.GetOCFLVersion(), loader.factory, loader.logger, validation.E063)
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot load inventory file '%s'", filename)
 	}
 	return inv, nil
 }
-func loadInventoryFile(ctx context.Context, objectFS fs.FS, filename string, ver version.OCFLVersion, fact factory.Object, logger ocfllogger.OCFLLogger) (inventory.Inventory, string, error) {
+func loadInventoryFile(ctx context.Context, objectFS fs.FS, filename string, ver version.OCFLVersion, fact factory.Object, logger ocfllogger.OCFLLogger, missingCode validation.ErrorCode) (inventory.Inventory, string, error) {
 	// load inventory file
 	inventoryBytes, err := fs.ReadFile(objectFS, filename)
 	if err != nil {
 		if errors.Is(errors.Cause(err), fs.ErrNotExist) {
-			logger.ValidationError(validation.E063, "file '%v/%s' does not exist", objectFS, filename)
+			logger.ValidationError(missingCode, "file '%v/%s' does not exist", objectFS, filename)
 			return nil, "", errors.Wrapf(err, "inventory file '%v/%s' does not exist", objectFS, filename)
 		}
 		return nil, "", errors.Wrapf(err, "failed to read inventory file '%v/%s'", objectFS, filename)

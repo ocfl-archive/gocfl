@@ -53,11 +53,21 @@ objects are reported. The content tests report immediate operation errors and
 diagnostics, but do not validate objects, compare contents or inventories, or
 run extra checksums. They are not complete round-trip correctness tests.
 
+## Extension registration lookup
+
+The `W013` check uses an offline snapshot of the adopted names linked from
+[the OCFL extensions index](https://ocfl.github.io/extensions/), source commit
+`befc324d43196d4859aee86ca9caeb0444f452ce`. Applications can replace the
+built-in list through `extension.ParamRegisteredExtensions` in the
+`extensionParams` map passed to `ocfl.LoadObject` or `ocfl.LoadStorageRoot`;
+its value is a comma-separated list of names. This replaces, rather than
+extends, the snapshot and is independent of which extensions gocfl can load.
+
 ## Observed local results
 
-See the [local results report](ocfl_fixture_test_results.md) for the recorded
-Windows run, its failures, and the limitations of its converted checkout. A
-byte-preserving Linux reference run remains outstanding.
+See the [local results report](ocfl_fixture_test_results.md) for side-by-side
+Windows and byte-preserving WSL/Linux results, fixture-level failure analysis,
+and content-test limitations.
 
 ## Updating the fixture revision
 

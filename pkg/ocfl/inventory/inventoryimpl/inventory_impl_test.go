@@ -358,6 +358,32 @@ func TestAddFileChecksumErrors(t *testing.T) {
 	}
 }
 
+func TestFileExistsWhenPathWasRemovedInLatestVersion(t *testing.T) {
+	v1Number := inventory.NewVersionNumber().WithString("v1")
+	v2Number := inventory.NewVersionNumber().WithString("v2")
+	versions := &versionsBase{
+		versions: map[int]inventory.Version{
+			1: &versionBase{
+				version: v1Number,
+				State:   &stateBase{State: map[string][]string{"digest": {"image.tiff"}}},
+			},
+			2: &versionBase{
+				version: v2Number,
+				State:   &stateBase{State: map[string][]string{}},
+			},
+		},
+		versionInts: map[string]int{"v1": 1, "v2": 2},
+	}
+
+	exists, err := versions.FileExists("image.tiff", "digest")
+	if err != nil {
+		t.Fatalf("checking a path removed in the latest version failed: %v", err)
+	}
+	if exists {
+		t.Fatal("a path removed from the latest version was reported as existing")
+	}
+}
+
 var inventoryTestVersionErrors = []inventoryTest{
 	// Try adding a duplicate file but the version doesn't exist in
 	// the base inventory.
@@ -372,10 +398,10 @@ var inventoryTestVersionErrors = []inventoryTest{
 		},
 		modified: false,
 		expectedError: errors.New(
-			"cannot add for duplicate of '[test.file2]' [2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea]: checksum for version  does not exist",
+			"cannot add for duplicate of '[test.file2]' [2a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea]: version v1 not found",
 		),
 	},
-	// Checksum for a new version does not exist.
+	// The version entry cannot be resolved while checking for a duplicate.
 	{
 		testData: inventoryEx1,
 		fileData: fileData{
@@ -389,7 +415,7 @@ var inventoryTestVersionErrors = []inventoryTest{
 		// and it is marked as modified which it is.
 		modified: true,
 		expectedError: errors.New(
-			"cannot add for duplicate of '[test.file2]' [9a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea]: checksum for version  does not exist",
+			"cannot add for duplicate of '[test.file2]' [9a873f7ee602d253faa48a3fb64dde4202194611264f5f33541daaec4400a808c2100b90cda575c1f1a8b0465fa1f8d8c8c4336decd6845d26fbb904060937ea]: version v1 not found",
 		),
 	},
 }

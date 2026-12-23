@@ -12,6 +12,8 @@ const (
 	ParamStrictExtensionConfig = "strict-extension-config"
 	// ParamValidateExtensionConfig is an alias for ParamStrictExtensionConfig.
 	ParamValidateExtensionConfig = "ext-validate-extension-config"
+	// ParamRegisteredExtensions overrides the built-in community extension registry with a comma-separated list.
+	ParamRegisteredExtensions = "registered-extensions"
 )
 
 // StrictExtensionConfigEnabled reports whether strict extension config validation is enabled.
