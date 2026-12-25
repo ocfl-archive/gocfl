@@ -399,7 +399,7 @@ func TestInventoryCheckFilesUsesManifestDigests(t *testing.T) {
 		wantE096        bool
 	}{
 		{name: "uppercase manifest and state", manifestDigests: []string{upperDigest}, stateDigest: upperDigest},
-		{name: "case-insensitive state reference", manifestDigests: []string{upperDigest}, stateDigest: lowerDigest},
+		{name: "case-exact state reference mismatch", manifestDigests: []string{upperDigest}, stateDigest: lowerDigest, wantE050: true},
 		{name: "state digest absent from manifest", manifestDigests: []string{upperDigest}, stateDigest: strings.Repeat("b", 64), wantE050: true},
 		{name: "duplicate digests differing by case", manifestDigests: []string{upperDigest, lowerDigest}, stateDigest: upperDigest, wantE096: true},
 	}
