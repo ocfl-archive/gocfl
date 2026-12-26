@@ -22,22 +22,6 @@ test-cov:
 rm-test-cache:
   go clean -testcache
 
-# snapshot
-snapshot:
-  goreleaser build --snapshot --single-target --clean -f .goreleaser.yml
-
-# version
-version:
-  dist/*/gocfl --version
-
-# release
-release:
-  goreleaser release --skip=publish --clean -f .goreleaser.yml
-
-# single-target release
-target:
-  goreleaser build --single-target --clean -f .goreleaser.yml
-
 # docs
 docs:
   godoc -http=localhost:6060
