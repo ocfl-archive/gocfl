@@ -8,7 +8,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/je4/utils/v2 v2.0.74
 	github.com/maypok86/otter/v2 v2.4.0
-	github.com/ocfl-archive/filesystem v1.0.22
+	github.com/ocfl-archive/filesystem v1.0.23
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
