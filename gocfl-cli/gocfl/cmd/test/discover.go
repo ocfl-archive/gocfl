@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/validation"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/validation"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
 )
 
 type categoryDefinition struct {

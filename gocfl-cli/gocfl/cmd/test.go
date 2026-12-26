@@ -13,8 +13,8 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
 	fixturetest "github.com/ocfl-archive/gocfl/gocfl-cli/gocfl/cmd/test"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
 	"github.com/spf13/cobra"
 )
 

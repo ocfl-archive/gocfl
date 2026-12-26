@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 // Standard program identifiers used across OCFL extensions.

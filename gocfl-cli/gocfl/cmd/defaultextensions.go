@@ -10,8 +10,8 @@ import (
 	"testing/fstest"
 
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 // parseSelectedExtensions normalizes an extension selection list and reports

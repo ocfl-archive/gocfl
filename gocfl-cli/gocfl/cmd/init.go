@@ -5,7 +5,7 @@ import (
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
 	"github.com/spf13/cobra"
 )
 

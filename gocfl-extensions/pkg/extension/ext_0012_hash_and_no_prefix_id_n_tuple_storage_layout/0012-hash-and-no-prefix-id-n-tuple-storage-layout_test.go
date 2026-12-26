@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension/extensionimpl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension/extensionimpl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_0012_hash_and_no_prefix_id_n_tuple_storage_layout"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/test"
 	"github.com/stretchr/testify/require"

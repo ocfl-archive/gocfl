@@ -16,8 +16,8 @@ import (
 	"time"
 
 	"emperror.dev/errors"
-	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/detectprg"
 	ironmaiden "github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	"go.ub.unibas.ch/config/pkg/types"

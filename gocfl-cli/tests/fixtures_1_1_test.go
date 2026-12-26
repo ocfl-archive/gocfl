@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	defaultextensions_object "github.com/ocfl-archive/gocfl/gocfl-cli/data/defaultextensions/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
 	"github.com/rs/zerolog"
 )
 

@@ -10,7 +10,7 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/google/shlex"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
 )
 
 func getMigrations(conf *ConfigMigration) (*migration, error) {

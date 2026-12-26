@@ -5,5 +5,8 @@
 	path = fixtures
 	url = https://github.com/OCFL/fixtures
 [submodule "test/fixtures/ocfl"]
-	path = test/fixtures/ocfl
+	path = gocfl-core/test/fixtures/ocfl
+	url = https://github.com/OCFL/fixtures.git
+[submodule "gocfl-cli/tests/fixtures"]
+	path = gocfl-cli/tests/fixtures
 	url = https://github.com/OCFL/fixtures.git

@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension/extensionimpl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension/extensionimpl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_0001_digest_algorithms"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/test"
 	"github.com/stretchr/testify/require"

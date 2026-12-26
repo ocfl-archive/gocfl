@@ -2,8 +2,8 @@ package ext_0011_direct_clean_path_layout
 
 import (
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 // fallback for object with unregigered naming

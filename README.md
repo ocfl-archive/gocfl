@@ -6,7 +6,7 @@
 
 | Directory | Module Path | Description |
 | --- | --- | --- |
-| [`gocfl-core/`](./gocfl-core/README.md) | `github.com/ocfl-archive/gocfl/gocfl-core/v3` | Core OCFL library (Storage Roots, Objects, Repository facade, locking, caching, extension API). No CGO required. |
+| [`gocfl-core/`](./gocfl-core/README.md) | `github.com/ocfl-archive/gocfl/gocfl-core` | Core OCFL library (Storage Roots, Objects, Repository facade, locking, caching, extension API). No CGO required. |
 | [`gocfl-extensions/`](./gocfl-extensions/README.md) | `github.com/ocfl-archive/gocfl/gocfl-extensions` | Official and local OCFL extension implementations (storage layouts, digest algorithms, indexer, migration, thumbnails, METS, etc.). |
 | [`gocfl-cli/`](./gocfl-cli/README.md) | `github.com/ocfl-archive/gocfl/gocfl-cli` | Command-line interface (`gocfl`) for creating, updating, validating, inspecting, displaying, and extracting OCFL structures. |
 
@@ -14,7 +14,7 @@
 
 ### Core Library
 ```bash
-go get github.com/ocfl-archive/gocfl/gocfl-core/v3
+go get github.com/ocfl-archive/gocfl/gocfl-core
 ```
 
 ### Extensions
@@ -51,7 +51,7 @@ go test ./gocfl-core/... ./gocfl-extensions/... ./gocfl-cli/...
 
 Each module is versioned independently with a module-prefix Git tag:
 
-- `gocfl-core/v3.x.y`
+- `gocfl-core/v0.x.y`
 - `gocfl-extensions/v0.x.y`
 - `gocfl-cli/v0.x.y`
 

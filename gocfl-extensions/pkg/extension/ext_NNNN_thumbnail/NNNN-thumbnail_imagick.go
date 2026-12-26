@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"emperror.dev/errors"
-	objecttypes "github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
+	objecttypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
 	"gopkg.in/gographics/imagick.v3/imagick"
 )
 

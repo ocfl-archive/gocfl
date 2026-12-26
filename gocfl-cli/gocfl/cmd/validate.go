@@ -13,10 +13,10 @@ import (
 	"emperror.dev/errors"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/storageroot"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 	"github.com/spf13/cobra"
 )
 

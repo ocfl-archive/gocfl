@@ -13,7 +13,7 @@ import (
 
 	"github.com/ocfl-archive/filesystem/pkg/aferoFS"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/test"
 	"github.com/rs/zerolog"
 	"github.com/spf13/afero"

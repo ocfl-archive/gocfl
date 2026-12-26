@@ -8,7 +8,7 @@ import (
 	"github.com/je4/utils/v2/pkg/stashconfig"
 	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
 	"github.com/ocfl-archive/gocfl/gocfl-cli/internal"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/util"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/util"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_migration"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"

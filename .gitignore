@@ -1,17 +1,30 @@
-/build/gocfl_darwin_amd64
-/build/gocfl_darwin_arm64
-/build/gocfl_linux_amd64
-/build/gocfl_linux_arm64
-/build/gocfl_windows_amd64.exe
-/build/gocfl_windows_arm64.exe
-/config/hek_gocfl.toml
-/cmd/test/
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Code coverage profiles and other test artifacts
+*.out
+coverage.*
+*.coverprofile
+profile.cov
+
+# Go workspace file
 go.work
 go.work.sum
-/data/temp/
+
+# Release output
 dist/*
-/data/migration/srgb.icc
-*.exe
-.junie/
+
+# env file
+.env
+
+# Editor/IDE
 .idea/
+.junie/
 /qodana.yaml

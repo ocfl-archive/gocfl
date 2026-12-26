@@ -11,7 +11,7 @@ import (
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
 	extcontent "github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_content_subpath"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/test"
 	"github.com/rs/zerolog"

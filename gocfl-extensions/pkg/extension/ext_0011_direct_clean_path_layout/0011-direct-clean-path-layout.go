@@ -20,11 +20,11 @@ import (
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
-	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/storageroot"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 const DirectCleanName = "0011-direct-clean-path-layout"

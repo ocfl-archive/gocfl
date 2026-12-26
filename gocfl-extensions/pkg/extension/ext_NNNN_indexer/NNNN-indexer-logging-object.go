@@ -7,8 +7,8 @@ import (
 	"net/url"
 
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
-	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 const LoggingIndexerName = "NNNN-indexer-logging-object"

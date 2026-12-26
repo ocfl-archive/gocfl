@@ -15,7 +15,7 @@ import (
 	"github.com/gin-contrib/multitemplate"
 	"github.com/gin-gonic/gin"
 	"github.com/ocfl-archive/gocfl/gocfl-cli/data/displaydata"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_content_subpath"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"

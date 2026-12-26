@@ -8,15 +8,15 @@ help:
 
 # fix imports
 imports:
-  goimports -w ./...
+  goimports -w ./gocfl-core ./gocfl-extensions ./gocfl-cli
 
 # run tests
 test:
-  go test ./...
+  go test ./gocfl-core/... ./gocfl-extensions/... ./gocfl-cli/...
 
 # run tests with coverage (requires version alignment)
 test-cov:
-  go test -coverprofile= ./...
+  go test -coverprofile= ./gocfl-core/... ./gocfl-extensions/... ./gocfl-cli/...
 
 # clear test cache
 rm-test-cache:

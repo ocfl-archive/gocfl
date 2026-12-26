@@ -5,7 +5,7 @@ import (
 	"slices"
 
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 
 	"io/fs"
 	"os/exec"

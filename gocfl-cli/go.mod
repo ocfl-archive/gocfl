@@ -17,7 +17,7 @@ require (
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.23
 	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.0-20261226141209-52eb9821dc12
-	github.com/ocfl-archive/gocfl/gocfl-core/v3 v3.0.24
+	github.com/ocfl-archive/gocfl/gocfl-core v0.0.1
 	github.com/ocfl-archive/indexer/v3 v3.0.53
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
@@ -157,6 +157,6 @@ require (
 )
 
 replace (
-	github.com/ocfl-archive/gocfl/gocfl-core/v3 => ../gocfl-core
+	github.com/ocfl-archive/gocfl/gocfl-core => ../gocfl-core
 	github.com/ocfl-archive/gocfl/gocfl-extensions => ../gocfl-extensions
 )

@@ -12,8 +12,8 @@ import (
 	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
 )
 
 func ReadFile(extensionName string, fsys fs.FS, obj object.Object, name string, version *inventory.VersionNumber, storageType, storageName string) ([]byte, error) {

@@ -95,7 +95,7 @@ func TestVersionCommand(t *testing.T) {
 	require.Contains(t, output, "module ")
 	require.Contains(t, output, "go go")
 	require.Contains(t, output, "require (")
-	require.Contains(t, output, "\tgithub.com/ocfl-archive/gocfl/gocfl-core/v3 ")
+	require.Contains(t, output, "\tgithub.com/ocfl-archive/gocfl/gocfl-core ")
 	require.Contains(t, output, "\tgithub.com/spf13/cobra ")
 	require.NotContains(t, output, "// indirect")
 	require.NotContains(t, output, "Duration:")

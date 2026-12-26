@@ -11,7 +11,7 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/davidbyttow/govips/v2/vips"
-	objecttypes "github.com/ocfl-archive/gocfl/gocfl-core/v3/pkg/ocfl/object"
+	objecttypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
 )
 
 func (thumb *Thumbnail) StreamObject(object objecttypes.Object, reader io.Reader, stateFiles []string, dest string) error {
