@@ -5,6 +5,7 @@ package extension
 import (
 	"encoding/json/jsontext"
 	"io/fs"
+	"strings"
 
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
@@ -37,16 +38,101 @@ type Extension interface {
 	Terminate() error
 }
 
+// NoticeLevel describes the severity of a diagnostic notice emitted during autoconfiguration or initconfig.
+type NoticeLevel string
+
+const (
+	// NoticeInfo represents an informational notice (e.g., falling back to a built-in default).
+	NoticeInfo NoticeLevel = "info"
+	// NoticeWarning represents a non-fatal issue (e.g., a missing optional tool or unreachable service).
+	NoticeWarning NoticeLevel = "warning"
+	// NoticeError represents a failure affecting a specific script, function, or component.
+	NoticeError NoticeLevel = "error"
+)
+
+// ConfigNotice represents a single structured hint returned by autoconfiguration or config initialization.
+type ConfigNotice struct {
+	Level     NoticeLevel `json:"level"`
+	Component string      `json:"component,omitempty"`
+	Message   string      `json:"message"`
+	Hint      string      `json:"hint,omitempty"`
+}
+
+// String formats the notice for human-readable output or logging.
+func (n ConfigNotice) String() string {
+	var b strings.Builder
+	if n.Level != "" {
+		b.WriteString(string(n.Level))
+		b.WriteString(": ")
+	}
+	if n.Component != "" {
+		b.WriteString("[")
+		b.WriteString(n.Component)
+		b.WriteString("] ")
+	}
+	b.WriteString(n.Message)
+	if n.Hint != "" {
+		b.WriteString(" (")
+		b.WriteString(n.Hint)
+		b.WriteString(")")
+	}
+	return b.String()
+}
+
+// AutoconfigResult holds the generated configuration values along with optional diagnostic notices.
+type AutoconfigResult struct {
+	Values  map[string]string `json:"values,omitempty"`
+	Notices []ConfigNotice    `json:"notices,omitempty"`
+}
+
+// AddNotice appends a diagnostic notice to the result.
+func (r *AutoconfigResult) AddNotice(level NoticeLevel, component, message, hint string) {
+	r.Notices = append(r.Notices, ConfigNotice{
+		Level:     level,
+		Component: component,
+		Message:   message,
+		Hint:      hint,
+	})
+}
+
+// AddInfo appends an informational notice to the result.
+func (r *AutoconfigResult) AddInfo(component, message, hint string) {
+	r.AddNotice(NoticeInfo, component, message, hint)
+}
+
+// AddWarning appends a warning notice to the result.
+func (r *AutoconfigResult) AddWarning(component, message, hint string) {
+	r.AddNotice(NoticeWarning, component, message, hint)
+}
+
+// AddError appends an error notice to the result.
+func (r *AutoconfigResult) AddError(component, message, hint string) {
+	r.AddNotice(NoticeError, component, message, hint)
+}
+
+// HasWarnings reports whether the result contains any warning or error notices.
+func (r *AutoconfigResult) HasWarnings() bool {
+	if r == nil {
+		return false
+	}
+	for _, n := range r.Notices {
+		if n.Level == NoticeWarning || n.Level == NoticeError {
+			return true
+		}
+	}
+	return false
+}
+
 // Autoconfigurable represents an extension or component that supports automated configuration
 // based on available system tools and environment probing.
 // Similar to Obfuscatable, extensions can optionally implement this interface to adapt their
 // configuration dynamically to the host system.
 type Autoconfigurable interface {
-	Autoconfig(logger ocfllogger.OCFLLogger) (map[string]string, error)
+	Autoconfig(logger ocfllogger.OCFLLogger) (*AutoconfigResult, error)
 }
 
 // InitializableConfig represents an extension that supports generating default configurations,
 // scripts, or templates during environment initialization (e.g. initconfig).
 type InitializableConfig interface {
-	InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (map[string]string, error)
+	InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (*AutoconfigResult, error)
 }
