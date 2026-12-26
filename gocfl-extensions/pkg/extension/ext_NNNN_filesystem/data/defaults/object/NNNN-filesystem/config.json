@@ -1,0 +1,7 @@
+{
+  "extensionName": "NNNN-filesystem",
+  "folders": "",
+  "storageType": "extension",
+  "storageName": "metadata",
+  "compress": "gzip"
+}

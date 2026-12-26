@@ -1,0 +1,57 @@
+project_name: gocfl
+version: 2
+
+builds:
+  - dir: gocfl-cli
+    main: ./gocfl/
+    binary: gocfl
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+      - "386"
+    ignore:
+      - goos: windows
+        goarch: arm64
+      - goos: linux
+        goarch: "386"
+      - goos: darwin
+        goarch: "386"
+    mod_timestamp: '{{ .CommitTimestamp }}'
+    ldflags:
+      - -s
+      - -w
+
+archives:
+  - name_template: >-
+      {{ .ProjectName }}_
+      {{ .Version }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else if eq .Arch "arm64" }}arm64
+      {{- else }}{{ .Arch }}{{ end }}
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  version_template: "{{ .Version }}-SNAPSHOT"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'

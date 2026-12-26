@@ -1,0 +1,6 @@
+{
+  "extensionName": "0010-differential-n-tuple-omit-prefix-storage-layout",
+  "delimiter": ":",
+  "tupleSegmentSizes": [2, 3, 2, 4],
+  "fullIdentifierAsObjectRoot": false
+}

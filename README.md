@@ -1,149 +1,66 @@
-# GOCFL - Go OCFL Library
+# GOCFL - Go OCFL Multi-Module Repository
 
-`gocfl` is a high-performance Go library for the [Oxford Common Filesystem Layout (OCFL)](https://ocfl.io/). It focuses on the creation, update, validation, and extraction of OCFL Storage Roots and Objects, with a strong emphasis on extensibility, I/O efficiency, and technical metadata indexing.
+`gocfl` is a high-performance Go implementation of the [Oxford Common Filesystem Layout (OCFL)](https://ocfl.io/). This repository is organized as a Go multi-module monorepo containing the core library, extensions, and command-line interface.
 
-> **Note**: This repository contains the `gocfl` library. For the command-line interface, please refer to the [gocfl-cli](https://github.com/ocfl-archive/gocfl-cli) repository.
-> 
-> For additional extensions, please refer to the [gocfl-extensions](https://github.com/ocfl-archive/gocfl-extensions) repository.
+## Modules
 
-## Features
-
-- **OCFL Support**: Full support for OCFL v1.0 and v1.1, with experimental support for v2.0.
-- **Specification Upgrades**: Transparent "Upgrade on Write" (`WithUpgradeOnWrite`) and explicit migrations (`UpgradeObject`) from OCFL 1.0 to 1.1+.
-- **Concurrency & Distributed Locking**: In-process RW semaphores, distributed SQL database leases (`DbObjectLock`), and Redis cluster locks (`RedisObjectLock`).
-- **Storage Backends**:
-  - Local Filesystem
-  - S3 Cloud Storage (via MinIO Client SDK)
-  - Serialization into ZIP Containers (with optional AES Encryption)
-- **High Performance**: 
-  - Optimized I/O: Files are read and written as few times as possible.
-  - Concurrent checksum generation and processing.
-- **Extensibility**: Implements a flexible extension hook system (7 different hooks) for both Storage Root and Object extensions.
-- **Advanced Capabilities**:
-  - Technical metadata extraction and indexing.
-  - File format migration.
-  - Thumbnail generation.
-  - METS/PREMIS generation.
+| Directory | Module Path | Description |
+| --- | --- | --- |
+| [`gocfl-core/`](./gocfl-core/README.md) | `github.com/ocfl-archive/gocfl/gocfl-core/v3` | Core OCFL library (Storage Roots, Objects, Repository facade, locking, caching, extension API). No CGO required. |
+| [`gocfl-extensions/`](./gocfl-extensions/README.md) | `github.com/ocfl-archive/gocfl/gocfl-extensions` | Official and local OCFL extension implementations (storage layouts, digest algorithms, indexer, migration, thumbnails, METS, etc.). |
+| [`gocfl-cli/`](./gocfl-cli/README.md) | `github.com/ocfl-archive/gocfl/gocfl-cli` | Command-line interface (`gocfl`) for creating, updating, validating, inspecting, displaying, and extracting OCFL structures. |
 
 ## Installation
 
+### Core Library
 ```bash
-go get github.com/ocfl-archive/gocfl/v3
+go get github.com/ocfl-archive/gocfl/gocfl-core/v3
 ```
 
-## Basic Usage
+### Extensions
+```bash
+go get github.com/ocfl-archive/gocfl/gocfl-extensions
+```
 
-The library provides convenient functions in the `ocfl` package for common tasks.
+### CLI
+```bash
+go install github.com/ocfl-archive/gocfl/gocfl-cli/gocfl@latest
+```
 
-### Initializing and Loading a Storage Root
+## Local Development
+
+A `go.work` file can be used at the repository root to work across all three modules simultaneously:
 
 ```go
-import (
-    "context"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-    "github.com/je4/utils/v2/pkg/checksum"
+go 1.27.4
+
+use (
+	./gocfl-cli
+	./gocfl-core
+	./gocfl-extensions
 )
-
-ctx := context.Background()
-logger := ocfllogger.NewNopLogger()
-
-// Initialize a new storage root (needs an appendfs.FS)
-sr, err := ocfl.InitStorageRoot(ctx, fsys, nil, version.Version1_1, checksum.DigestSHA512, nil, logger)
-
-// Load an existing storage root (needs an fs.FS)
-sr, err := ocfl.LoadStorageRoot(ctx, fsys, nil, nil, logger)
-if err != nil {
-    // handle error
-}
-// sr should be closed if it implements io.Closer
-if closer, ok := sr.(io.Closer); ok {
-    defer closer.Close()
-}
 ```
 
-### Working with Objects
+Run tests for all modules:
 
-```go
-// Load an object from a filesystem
-obj, err := ocfl.LoadObject(ctx, objFsys, nil, logger)
-if err != nil {
-    // handle error
-}
-// obj should be closed if it implements io.Closer
-if closer, ok := obj.(io.Closer); ok {
-    defer closer.Close()
-}
-
-// Add files to an object
-writer, err := obj.StartUpdate("initial commit", "user", "user@example.com", false)
-if err != nil {
-    // handle error
-}
-defer writer.Close()
-err = writer.AddFolder(sourceFS, true, "")
-err = writer.Close()
+```bash
+go test ./gocfl-core/... ./gocfl-extensions/... ./gocfl-cli/...
 ```
 
-### Validation and Extraction
+## Versioning & Tags
 
-```go
-import (
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
-)
+Each module is versioned independently with a module-prefix Git tag:
 
-// Validate an object
-err := ocfl.ValidateObject(ctx, objFsys, logger)
+- `gocfl-core/v3.x.y`
+- `gocfl-extensions/v0.x.y`
+- `gocfl-cli/v0.x.y`
 
-// Extract an object
-err := ocfl.Extract(ctx, objectFS, destFS, "object_path", inventory.NewVersionNumber(), true, "", logger)
-```
+## Former Standalone Repositories
 
-### High-Level Repository Facade (Optional)
+The former standalone repositories have been deprecated and merged into this monorepo:
 
-Inspired by the `ocfl-java` client (`OcflRepository`), `gocfl` provides an optional, unified `Repository` facade for transactional ingest, updates, and streaming:
-
-```go
-repo, err := ocfl.NewRepositoryFromFS(ctx, fsys, nil, logger)
-if err != nil {
-    // handle error
-}
-defer repo.Close()
-
-// Transactional object update / creation
-err = repo.UpdateObject(ctx, "object-id", ocfl.VersionInfo{
-    Message: "Initial deposit",
-}, func(u ocfl.ObjectUpdater) error {
-    return u.AddData([]byte("Hello OCFL"), "readme.txt")
-})
-
-// Stream file content directly
-reader, err := repo.OpenFileReader(ctx, "object-id", "readme.txt")
-```
-
-For more details, see the **[Repository Facade Guide](./docs/repository_facade.md)**.
-
-## Examples
-
-The [examples](./examples/README.md) directory contains runnable Go programs for common tasks:
-
-- **[Storage Root Initialization](./examples/storageroot_init/main.go)**: How to initialize a new OCFL Storage Root.
-- **[Object Creation](./examples/object_add/main.go)**: Creating and initializing a new OCFL Object.
-- **[Adding and Updating Content](./examples/object_upd/main.go)**: Adding files and creating new versions.
-- **[Object Validation](./examples/object_validate/main.go)**: Validating an existing OCFL Object.
-- **[Extracting Objects](./examples/object_extract/main.go)**: Extracting object content to a filesystem.
-
-## Documentation
-
-- [OCFL Fixture Tests](./docs/ocfl_fixture_tests.md) - Local fixture setup, execution, and limitations.
-- [Quickstart Guide](./docs/quickstart.md) - Start here for a quick overview and code examples.
-- [Repository Facade Guide](./docs/repository_facade.md) - High-level OCFL repository client facade (inspired by ocfl-java).
-- [Concurrency & Locking Guide](./docs/locking.md) - Concurrency control, distributed SQL & Redis locking, and clustering support.
-- [Documentation Overview](./docs/README.md) - Links to detailed component documentation.
-- [Package Overview](./pkg/README.md)
-- [OCFL Factory Documentation](./pkg/ocfl/factory/README.md)
+- `https://github.com/ocfl-archive/gocfl-extensions` → [`./gocfl-extensions/`](./gocfl-extensions/)
+- `https://github.com/ocfl-archive/gocfl-cli` → [`./gocfl-cli/`](./gocfl-cli/)
 
 ## License
 

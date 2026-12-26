@@ -1,0 +1,160 @@
+{{ $root := . }}<!DOCTYPE html>
+<html lang="de" translate="no" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ .title }} - Storage Root</title>
+    <!-- Theme Detection to prevent FOUC -->
+    <script src="static/js/theme-init.js"></script>
+    <!-- Tailwind CSS 4, DaisyUI 5 & Themes -->
+    <link rel="stylesheet" href="static/css/tailwind.min.css">
+    <link rel="stylesheet" href="static/css/daisyui.min.css">
+    <link rel="stylesheet" href="static/css/daisyui-themes.min.css">
+    <!-- HTMX 4 -->
+    <script src="static/js/htmx-4.0.js"></script>
+</head>
+<body class="min-h-screen bg-base-200/50 flex flex-col justify-between selection:bg-primary selection:text-primary-content p-3 sm:p-5 lg:p-6 font-sans">
+    <div class="max-w-7xl mx-auto w-full flex-grow space-y-6">
+        <!-- Top Navbar -->
+        <header class="navbar bg-base-100 border border-base-200 shadow-sm rounded-2xl px-4 py-2">
+            <div class="flex-1 flex items-center gap-3">
+                <a href="./" class="flex items-center gap-2 text-xl font-bold tracking-tight text-primary hover:opacity-80 transition-opacity">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                        <path d="M2 10h20"/>
+                    </svg>
+                    <span>gocfl</span>
+                </a>
+                <span class="badge badge-primary badge-outline text-xs font-semibold">Storage Root</span>
+            </div>
+
+            <div class="flex-none flex items-center gap-2">
+                <!-- Theme Mode Dropdown -->
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-circle btn-sm" aria-label="Theme wechseln">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </div>
+                    <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-2xl bg-base-100 rounded-box w-36 border border-base-200 mt-2">
+                        <li><button type="button" class="theme-btn" data-set-theme="auto"><span class="badge badge-xs badge-neutral">⚙</span> Auto</button></li>
+                        <li><button type="button" class="theme-btn" data-set-theme="light"><span class="badge badge-xs badge-warning">☀</span> Hell</button></li>
+                        <li><button type="button" class="theme-btn" data-set-theme="dark"><span class="badge badge-xs badge-primary">☾</span> Dunkel</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Storage Root Overview Card -->
+        <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl overflow-hidden">
+            <div class="card-body p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+                            <span>Storage Root</span>
+                        </h1>
+                        <p class="text-sm text-base-content/70 font-mono break-all bg-base-200/60 px-3 py-1.5 rounded-lg border border-base-200 inline-block">
+                            {{ .storageroot }}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="badge badge-neutral badge-lg gap-1.5 font-semibold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                            <span id="folderCount">{{ len .folders }}</span> Objekte
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Search / Filter Bar -->
+                <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                    <label class="input input-bordered flex items-center gap-2 flex-grow bg-base-200/40 rounded-xl focus-within:bg-base-100">
+                        <svg class="w-4 h-4 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input id="folderSearch" type="text" class="grow text-sm" placeholder="Objektpfad filtern..." autocomplete="off" />
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Objects List -->
+        <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-base-200 bg-base-200/30 flex justify-between items-center">
+                <span class="font-semibold text-sm text-base-content/80">OCFL Objekte</span>
+                <span class="text-xs text-base-content/60" id="filterStatus">Alle {{ len .folders }} Objekte angezeigt</span>
+            </div>
+            <div class="p-2 sm:p-4">
+                <ul class="space-y-1.5" id="folderList">
+                    {{ range $folder := .folders }}
+                    <li class="folder-item group flex items-center justify-between p-3 rounded-xl hover:bg-base-200/70 border border-transparent hover:border-base-200 transition-all duration-150"
+                        data-folder="{{ $folder }}">
+                        <a href="object/folder/{{ $folder }}" class="flex items-center gap-3 font-mono text-sm text-base-content font-medium group-hover:text-primary transition-colors flex-grow break-all">
+                            <span class="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-content transition-all duration-200">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                            </span>
+                            <span>{{ $folder }}</span>
+                        </a>
+                        <a href="object/folder/{{ $folder }}" class="btn btn-ghost btn-sm btn-square opacity-0 group-hover:opacity-100 transition-opacity" title="Öffnen">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </a>
+                    </li>
+                    {{ else }}
+                    <li class="p-8 text-center text-base-content/60">
+                        <p class="text-sm">Keine OCFL-Objekte im Storage Root gefunden.</p>
+                    </li>
+                    {{ end }}
+                    <li id="noMatch" class="p-8 text-center text-base-content/60 hidden">
+                        <p class="text-sm">Keine Objekte entsprechen dem Suchbegriff.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-8 text-center text-xs text-base-content/50">
+        <span>gocfl display &bull; OCFL Archive Viewer</span>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="static/js/theme.js"></script>
+    <script>
+        const searchInput = document.getElementById('folderSearch');
+        const folderItems = document.querySelectorAll('.folder-item');
+        const noMatch = document.getElementById('noMatch');
+        const filterStatus = document.getElementById('filterStatus');
+        const totalFolders = folderItems.length;
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const term = this.value.toLowerCase().trim();
+                let visibleCount = 0;
+                folderItems.forEach(item => {
+                    const text = (item.getAttribute('data-folder') || '').toLowerCase();
+                    if (!term || text.includes(term)) {
+                        item.classList.remove('hidden');
+                        visibleCount++;
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+                if (noMatch) {
+                    if (visibleCount === 0 && totalFolders > 0) {
+                        noMatch.classList.remove('hidden');
+                    } else {
+                        noMatch.classList.add('hidden');
+                    }
+                }
+                if (filterStatus) {
+                    if (term) {
+                        filterStatus.textContent = `${visibleCount} von ${totalFolders} Objekten angezeigt`;
+                    } else {
+                        filterStatus.textContent = `Alle ${totalFolders} Objekte angezeigt`;
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "extensionName": "NNNN-migration",
+  "storageType": "extension",
+  "storageName": "metadata",
+  "compress": "gzip"
+}

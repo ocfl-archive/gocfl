@@ -1,0 +1,359 @@
+{{ $root := . }}<!DOCTYPE html>
+{{ $status := $root.status }}
+{{ $file := $root.file }}
+<html lang="de" translate="no" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ .title }} - {{ $status.Checksum }}</title>
+    <!-- Theme Detection to prevent FOUC -->
+    <script src="../../../../static/js/theme-init.js"></script>
+    <!-- Tailwind CSS 4, DaisyUI 5 & Themes -->
+    <link rel="stylesheet" href="../../../../static/css/tailwind.min.css">
+    <link rel="stylesheet" href="../../../../static/css/daisyui.min.css">
+    <link rel="stylesheet" href="../../../../static/css/daisyui-themes.min.css">
+    <!-- HTMX 4 -->
+    <script src="../../../../static/js/htmx-4.0.js"></script>
+    <style>
+        .thumb-preview-img {
+            max-width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body class="bg-base-200/40 p-3 sm:p-5 font-sans min-h-screen">
+    <div class="max-w-6xl mx-auto space-y-4">
+        <!-- Top Summary Card -->
+        <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl overflow-hidden">
+            <div class="card-body p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="badge badge-primary font-mono font-bold">{{ $status.DigestAlgorithm }}</span>
+                        <span class="font-mono font-bold text-xs sm:text-sm text-base-content break-all">{{ $status.Checksum }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        {{ if $status.Indexer }}
+                            {{ if $status.Indexer.Pronom }}
+                                <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $status.Indexer.Pronom }}" target="_blank" class="badge badge-info badge-sm font-mono font-semibold hover:opacity-80">
+                                    {{ $status.Indexer.Pronom }}
+                                </a>
+                            {{ end }}
+                            {{ if $status.Indexer.Mimetype }}
+                                <span class="badge badge-neutral badge-sm font-mono opacity-80">{{ $status.Indexer.Mimetype }}</span>
+                            {{ end }}
+                        {{ end }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Tab Container -->
+        <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl overflow-hidden">
+            <!-- Tab Headers -->
+            <div class="bg-base-200/30 border-b border-base-200 px-4 pt-3">
+                <div role="tablist" class="tabs tabs-bordered">
+                    <button type="button" role="tab" class="tab tab-bordered tab-active font-semibold text-xs sm:text-sm pb-3" id="tab-btn-general" onclick="switchDetailTab('general')">
+                        Overview & Checksums
+                    </button>
+                    <button type="button" role="tab" class="tab tab-bordered font-semibold text-xs sm:text-sm pb-3" id="tab-btn-filesystem" onclick="switchDetailTab('filesystem')">
+                        Filesystem & Names
+                    </button>
+                    {{ if $status.Indexer }}
+                    <button type="button" role="tab" class="tab tab-bordered font-semibold text-xs sm:text-sm pb-3" id="tab-btn-indexer" onclick="switchDetailTab('indexer')">
+                        Indexer & Metadata
+                    </button>
+                    {{ end }}
+                    {{ if or $status.Thumbnail $status.Migration }}
+                    <button type="button" role="tab" class="tab tab-bordered font-semibold text-xs sm:text-sm pb-3" id="tab-btn-migration" onclick="switchDetailTab('migration')">
+                        {{ if and $status.Thumbnail $status.Migration }}Thumbnail & Migration{{ else if $status.Thumbnail }}Thumbnail{{ else }}Migration{{ end }}
+                    </button>
+                    {{ end }}
+                </div>
+            </div>
+
+            <div class="card-body p-4 sm:p-6">
+                <!-- Tab 1: Overview & Checksums -->
+                <div id="tab-pane-general" class="space-y-6">
+                    <div>
+                        <h4 class="font-bold text-sm text-base-content mb-3">Checksums & Fixity</h4>
+                        <div class="overflow-x-auto rounded-xl border border-base-200">
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">Primary ({{ $status.DigestAlgorithm }})</th>
+                                        <td class="font-mono text-xs break-all">{{ $status.Checksum }}</td>
+                                    </tr>
+                                    {{ if $status.Thumbnail }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">ThumbDigest</th>
+                                        <td class="font-mono text-xs break-all">{{ $status.Thumbnail.ThumbDigest }}</td>
+                                    </tr>
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">SourceDigest</th>
+                                        <td class="font-mono text-xs break-all">{{ $status.Thumbnail.SourceDigest }}</td>
+                                    </tr>
+                                    {{ end }}
+                                    {{ range $alg, $digest := $status.Fixity }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">{{ $alg }}</th>
+                                        <td class="font-mono text-xs break-all">{{ $digest }}</td>
+                                    </tr>
+                                    {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="font-bold text-sm text-base-content mb-3">Internal Names (OCFL Storage)</h4>
+                        <div class="overflow-x-auto rounded-xl border border-base-200">
+                            <table class="table table-sm">
+                                <thead class="bg-base-200/50">
+                                    <tr>
+                                        <th class="text-xs font-bold text-base-content/80">Internal Path in Storage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{ range $name := $status.InternalNames }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <td class="font-mono text-xs break-all">{{ $name }}</td>
+                                    </tr>
+                                    {{ else }}
+                                    <tr>
+                                        <td class="text-xs text-base-content/60 p-4 text-center">Keine internen Pfade gespeichert.</td>
+                                    </tr>
+                                    {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Filesystem & External Names -->
+                <div id="tab-pane-filesystem" class="hidden space-y-4">
+                    <h4 class="font-bold text-sm text-base-content mb-3">External Names per Version</h4>
+                    <div class="overflow-x-auto rounded-xl border border-base-200">
+                        <table class="table table-sm">
+                            <thead class="bg-base-200/50">
+                                <tr>
+                                    <th class="w-20 text-xs font-bold text-base-content/80">Version</th>
+                                    <th class="text-xs font-bold text-base-content/80">File Name & Path</th>
+                                    <th class="text-xs font-bold text-base-content/80">Timestamps</th>
+                                    <th class="text-xs font-bold text-base-content/80">Size</th>
+                                    <th class="text-xs font-bold text-base-content/80">Attributes</th>
+                                    <th class="text-xs font-bold text-base-content/80">OS</th>
+                                    <th class="text-xs font-bold text-base-content/80">System Stat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{ range $ver, $names := $status.ExternalNames }}
+                                    {{ range $name := $names }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <td><span class="badge badge-primary badge-xs font-mono font-bold">{{ $ver }}</span></td>
+                                        <td>
+                                            <a download="{{ basename $name.Name }}" href="../download/{{ $status.Checksum }}/{{ basename $name.Name }}" target="_blank" class="font-mono text-xs font-semibold text-primary hover:underline flex items-center gap-1.5 break-all">
+                                                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                                <span>{{ $name.Name }}</span>
+                                            </a>
+                                        </td>
+                                        <td class="text-xs text-base-content/70 whitespace-nowrap">
+                                            {{ if $name.OS }}
+                                                <div><span class="opacity-60">Created:</span> {{ $name.CTime }}</div>
+                                                <div><span class="opacity-60">Modified:</span> {{ $name.MTime }}</div>
+                                                <div><span class="opacity-60">Accessed:</span> {{ $name.ATime }}</div>
+                                            {{ else }}
+                                                <span class="opacity-40">-</span>
+                                            {{ end }}
+                                        </td>
+                                        <td class="font-mono text-xs">{{ if $name.Size }}{{ $name.Size }}{{ else }}-{{ end }}</td>
+                                        <td class="font-mono text-xs">{{ if $name.Attr }}{{ $name.Attr }}{{ else }}-{{ end }}</td>
+                                        <td class="text-xs">{{ if $name.OS }}{{ $name.OS }}{{ else }}-{{ end }}</td>
+                                        <td>
+                                            {{ if $name.Sys }}
+                                                <json-viewer>{{ $name.Sys }}</json-viewer>
+                                            {{ else }}
+                                                <span class="opacity-40 text-xs">-</span>
+                                            {{ end }}
+                                        </td>
+                                    </tr>
+                                    {{ end }}
+                                {{ else }}
+                                <tr>
+                                    <td colspan="7" class="text-xs text-base-content/60 p-4 text-center">Keine externen Namen gespeichert.</td>
+                                </tr>
+                                {{ end }}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Indexer & Metadata -->
+                {{ if $status.Indexer }}
+                <div id="tab-pane-indexer" class="hidden space-y-6">
+                    {{ if $status.Indexer.Errors }}
+                    <div class="alert alert-warning text-xs p-3 rounded-xl">
+                        <div>
+                            <div class="font-bold mb-1">Indexer Warnings / Errors</div>
+                            <ul class="list-disc list-inside space-y-0.5">
+                                {{ range $errT, $err := $status.Indexer.Errors }}
+                                <li><strong>{{ $errT }}:</strong> {{ $err }}</li>
+                                {{ end }}
+                            </ul>
+                        </div>
+                    </div>
+                    {{ end }}
+
+                    <div>
+                        <h4 class="font-bold text-sm text-base-content mb-3">Format Identification</h4>
+                        <div class="overflow-x-auto rounded-xl border border-base-200">
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">Type / Subtype</th>
+                                        <td>
+                                            <span class="badge badge-neutral badge-xs font-semibold">{{ $status.Indexer.Type }}</span>
+                                            {{ if $status.Indexer.Subtype }}<span class="badge badge-ghost badge-xs">{{ $status.Indexer.Subtype }}</span>{{ end }}
+                                        </td>
+                                    </tr>
+                                    {{ if $status.Indexer.Mimetypes }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">MIMETypes</th>
+                                        <td>
+                                            <div class="flex flex-wrap gap-1">
+                                                {{ range $mime := $status.Indexer.Mimetypes }}
+                                                <span class="badge badge-ghost badge-xs font-mono">{{ $mime }}</span>
+                                                {{ end }}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {{ end }}
+                                    {{ if $status.Indexer.Pronoms }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">PRONOM PUIDs</th>
+                                        <td>
+                                            <div class="flex flex-wrap gap-1">
+                                                {{ range $pronom := $status.Indexer.Pronoms }}
+                                                <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $pronom }}" target="_blank" class="badge badge-info badge-xs font-mono font-semibold hover:opacity-80">{{ $pronom }}</a>
+                                                {{ end }}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {{ end }}
+                                    {{ if $status.Indexer.Width }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">Dimensions</th>
+                                        <td class="font-mono text-xs">{{ $status.Indexer.Width | toString }} &times; {{ $status.Indexer.Height | toString }} px</td>
+                                    </tr>
+                                    {{ end }}
+                                    {{ if $status.Indexer.Duration }}
+                                    <tr class="hover:bg-base-200/30">
+                                        <th class="w-48 text-right bg-base-200/40 text-xs font-bold text-base-content/80">Duration</th>
+                                        <td class="font-mono text-xs">{{ $status.Indexer.Duration | toString }} sec</td>
+                                    </tr>
+                                    {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {{ if $status.IndexerJSON }}
+                    <div>
+                        <h4 class="font-bold text-sm text-base-content mb-3">Full Metadata JSON</h4>
+                        <div class="border border-base-200 rounded-xl p-3 bg-base-200/30 overflow-x-auto text-xs">
+                            <json-viewer>{{ $status.IndexerJSON }}</json-viewer>
+                        </div>
+                    </div>
+                    {{ end }}
+                </div>
+                {{ end }}
+
+                <!-- Tab 4: Thumbnail & Migration -->
+                {{ if or $status.Thumbnail $status.Migration }}
+                <div id="tab-pane-migration" class="hidden space-y-6">
+                    {{ if $status.Thumbnail }}
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-base-content">Thumbnail Preview</h4>
+                        <div class="card bg-base-200/30 border border-base-200 p-4 rounded-xl">
+                            {{ if eq $status.Thumbnail.ThumbDigest $status.Checksum }}
+                                <div class="mb-2">
+                                    <span class="badge badge-info badge-sm">This file is a Thumbnail</span>
+                                </div>
+                                <div class="text-xs">
+                                    <strong>Thumbnail Source:</strong>
+                                    {{ range $key, $sn := $status.Thumbnail.SourceName }}
+                                        {{ if gt $key 0 }}, {{ end }}
+                                        <a href="{{ $status.Thumbnail.SourceDigest }}" class="font-mono text-primary hover:underline">{{ $sn }}</a>
+                                    {{ end }}
+                                </div>
+                            {{ else }}
+                                <div class="mb-3 text-xs">
+                                    <strong>Process:</strong> <span class="badge badge-neutral badge-xs">{{ $status.Thumbnail.ID }}</span>
+                                    {{ if $status.Thumbnail.Filename }}
+                                        <span class="text-base-content/60 font-mono ml-2">({{ $status.Thumbnail.Filename }})</span>
+                                    {{ end }}
+                                </div>
+                                {{ if $status.Thumbnail.Error }}
+                                    <div class="alert alert-error text-xs py-2 mb-3 rounded-lg">{{ $status.Thumbnail.Error }}</div>
+                                {{ end }}
+                                {{- $imgUrl := "" }}
+                                {{- if eq $status.Thumbnail.StorageType "extension" }}
+                                    {{- $imgUrl = printf "../extension/NNNN-thumbnail/download/%s" $status.Thumbnail.Filename }}
+                                {{- else }}
+                                    {{- $imgUrl = printf "../download/%s/%s" $status.Thumbnail.ThumbDigest (basename $status.Thumbnail.Filename) }}
+                                {{- end }}
+                                <div class="text-center p-4 bg-base-100 border border-base-200 rounded-xl">
+                                    <img src="{{ $imgUrl }}" alt="Thumbnail Image" class="thumb-preview-img mx-auto shadow-sm rounded-lg border border-base-200" />
+                                </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                    {{ end }}
+
+                    {{ if $status.Migration }}
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-base-content">Migration Details</h4>
+                        <div class="card bg-base-200/30 border border-base-200 p-4 rounded-xl text-xs space-y-2">
+                            <div>
+                                <strong>Migration Process ID:</strong> <span class="badge badge-neutral badge-xs ml-1">{{ $status.Migration.ID }}</span>
+                            </div>
+                            {{ if $status.Migration.Error }}
+                                <div class="alert alert-error text-xs py-2 rounded-lg">{{ $status.Migration.Error }}</div>
+                            {{ end }}
+                            <div>
+                                <strong>Source File:</strong>
+                                <a href="{{ $status.Migration.Source }}" class="font-mono text-primary hover:underline ml-1 break-all">{{ $status.Migration.Source }}</a>
+                            </div>
+                        </div>
+                    </div>
+                    {{ end }}
+                </div>
+                {{ end }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../../../../static/js/theme.js"></script>
+    <script src="../../../../static/js/json-viewer.bundle.js"></script>
+    <script>
+        function switchDetailTab(tabName) {
+            const tabs = ['general', 'filesystem', 'indexer', 'migration'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('tab-btn-' + t);
+                const pane = document.getElementById('tab-pane-' + t);
+                if (btn && pane) {
+                    if (t === tabName) {
+                        btn.classList.add('tab-active');
+                        pane.classList.remove('hidden');
+                    } else {
+                        btn.classList.remove('tab-active');
+                        pane.classList.add('hidden');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
