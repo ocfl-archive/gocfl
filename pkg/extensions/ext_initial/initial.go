@@ -3,7 +3,7 @@
 package ext_initial
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -23,6 +23,9 @@ const InitialName = "initial"
 //
 //go:embed initial.md
 var InitialDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 // GetInitialParams returns the external parameters supported by this extension.
 func GetInitialParams() ([]*extension.ExternalParam, error) {
@@ -131,8 +134,14 @@ func (sl *Initial) WriteConfig(fsys appendfs.FS) error {
 	return nil
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (sl *Initial) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
-	_ extension.Extension = &Initial{}
-	_ extension.Initial   = &Initial{}
+	_ extension.Extension             = &Initial{}
+	_ extension.Initial               = &Initial{}
+	_ extension.DefaultConfigProvider = &Initial{}
 )

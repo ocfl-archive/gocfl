@@ -136,3 +136,11 @@ type Autoconfigurable interface {
 type InitializableConfig interface {
 	InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (*AutoconfigResult, error)
 }
+
+// DefaultConfigProvider represents an extension that provides embedded default
+// OCFL extension configuration files (e.g. from data/defaults/storageroot/ and
+// data/defaults/object/). The returned fs.FS must contain "storageroot" and/or
+// "object" subdirectories at its root.
+type DefaultConfigProvider interface {
+	GetDefaultConfigs() (fs.FS, error)
+}

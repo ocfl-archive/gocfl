@@ -5,7 +5,7 @@ package ext_NNNN_gocfl_extension_manager
 import (
 	"bufio"
 	"cmp"
-	_ "embed"
+	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"io"
@@ -34,6 +34,9 @@ const GOCFLExtensionManagerDescription = "initial extension for sorted exclusion
 //
 //go:embed NNNN-gocfl-extension-manager.md
 var GOCFLExtensionManagerDoc string
+
+//go:embed data/defaults
+var defaultConfigsFS embed.FS
 
 // fullManager combines StorageRoot and Object extension manager interfaces.
 type fullManager interface {
@@ -676,8 +679,14 @@ func (manager *GOCFLExtensionManager[T]) StreamObject(versionWriter object.Versi
 	return errors.Combine(errs...)
 }
 
+// GetDefaultConfigs returns the embedded default OCFL extension configuration files.
+func (manager *GOCFLExtensionManager[T]) GetDefaultConfigs() (fs.FS, error) {
+	return fs.Sub(defaultConfigsFS, "data/defaults")
+}
+
 // check interface satisfaction
 var (
 	_ extension.ManagerCore[object.ExtensionManager]      = (*GOCFLExtensionManager[object.ExtensionManager])(nil)
 	_ extension.ManagerCore[storageroot.ExtensionManager] = (*GOCFLExtensionManager[storageroot.ExtensionManager])(nil)
+	_ extension.DefaultConfigProvider                     = (*GOCFLExtensionManager[object.ExtensionManager])(nil)
 )
