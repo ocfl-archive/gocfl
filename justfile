@@ -95,38 +95,115 @@ update:
     } finally { Pop-Location }; \
   }
 
-# create an annotated git tag for a submodule (core, extensions, cli)
+# sync internal deps and tag submodules in order (core -> extensions -> cli); use 'x' to skip
 [unix]
-tag module version:
-  @set -e; \
-  case "{{module}}" in \
-    core|extensions|cli) mod="gocfl-{{module}}" ;; \
-    *) echo "Invalid module '{{module}}'. Use: core, extensions, or cli" >&2; exit 1 ;; \
-  esac; \
-  case "{{version}}" in \
-    v*) ;; \
-    *) echo "Invalid tag '{{version}}'. Tag must start with 'v' (e.g. v0.0.1)" >&2; exit 1 ;; \
-  esac; \
-  full_tag="${mod}/{{version}}"; \
-  git tag -a "$full_tag" -m "${mod} {{version}}"; \
-  echo "Created tag: $full_tag"; \
-  echo "Push with: git push origin $full_tag"
+tag core extensions cli:
+  @set -euo pipefail; \
+  check() { \
+    local name="$1" val="$2" mod="$3"; \
+    [[ "$val" =~ ^[xX]$ ]] && return 0; \
+    [[ "$val" == v* ]] || { echo "Invalid version '$val' for $name. Use v* (e.g. v0.0.2) or 'x'." >&2; exit 1; }; \
+    git rev-parse -q --verify "refs/tags/${mod}/${val}" >/dev/null && { echo "Tag '${mod}/${val}' already exists." >&2; exit 1; }; \
+    return 0; \
+  }; \
+  latest() { git tag -l "$1/v*" --sort=-v:refname | head -n1 | sed "s|^$1/||"; }; \
+  check core "{{core}}" gocfl-core; \
+  check extensions "{{extensions}}" gocfl-extensions; \
+  check cli "{{cli}}" gocfl-cli; \
+  if [[ "{{core}}" =~ ^[xX]$ && "{{extensions}}" =~ ^[xX]$ && "{{cli}}" =~ ^[xX]$ ]]; then \
+    echo "Nothing to release (all arguments are x)."; exit 0; \
+  fi; \
+  dirty="$(git status --porcelain --untracked-files=no)"; \
+  if [ -n "$dirty" ]; then echo "Working tree has uncommitted changes to tracked files:" >&2; echo "$dirty" >&2; exit 1; fi; \
+  tags=(); committed=0; \
+  if [[ ! "{{core}}" =~ ^[xX]$ ]]; then \
+    t="gocfl-core/{{core}}"; echo "=== Tagging $t ==="; \
+    git tag -a "$t" -m "gocfl-core {{core}}"; tags+=("$t"); \
+  fi; \
+  if [[ ! "{{extensions}}" =~ ^[xX]$ ]]; then \
+    core_tag="$(latest gocfl-core)"; \
+    if [ -n "$core_tag" ]; then \
+      echo "gocfl-extensions: require gocfl-core $core_tag"; \
+      (cd gocfl-extensions && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${core_tag}"); \
+      if ! git diff --quiet -- gocfl-extensions/go.mod; then \
+        git add gocfl-extensions/go.mod; \
+        git commit -m "chore(gocfl-extensions): require gocfl-core ${core_tag}"; \
+        committed=1; \
+      fi; \
+    fi; \
+    t="gocfl-extensions/{{extensions}}"; echo "=== Tagging $t ==="; \
+    git tag -a "$t" -m "gocfl-extensions {{extensions}}"; tags+=("$t"); \
+  fi; \
+  if [[ ! "{{cli}}" =~ ^[xX]$ ]]; then \
+    updates=(); \
+    core_tag="$(latest gocfl-core)"; \
+    if [ -n "$core_tag" ]; then \
+      echo "gocfl-cli: require gocfl-core $core_tag"; \
+      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${core_tag}"); \
+      updates+=("gocfl-core ${core_tag}"); \
+    fi; \
+    ext_tag="$(latest gocfl-extensions)"; \
+    if [ -n "$ext_tag" ]; then \
+      echo "gocfl-cli: require gocfl-extensions $ext_tag"; \
+      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions@${ext_tag}"); \
+      updates+=("gocfl-extensions ${ext_tag}"); \
+    fi; \
+    if ! git diff --quiet -- gocfl-cli/go.mod; then \
+      msg="$(printf '%s, ' "${updates[@]}")"; msg="${msg%, }"; \
+      git add gocfl-cli/go.mod; \
+      git commit -m "chore(gocfl-cli): require ${msg}"; \
+      committed=1; \
+    fi; \
+    t="gocfl-cli/{{cli}}"; echo "=== Tagging $t ==="; \
+    git tag -a "$t" -m "gocfl-cli {{cli}}"; tags+=("$t"); \
+  fi; \
+  echo ""; echo "Created tags: ${tags[*]}"; \
+  if [ "$committed" -eq 1 ]; then echo "Push with: git push origin HEAD ${tags[*]}"; else echo "Push with: git push origin ${tags[*]}"; fi
 
-# create an annotated git tag for a submodule (core, extensions, cli)
+# sync internal deps and tag submodules in order (core -> extensions -> cli); use 'x' to skip
 [windows]
-tag module version:
+tag core extensions cli:
   @$ErrorActionPreference = 'Stop'; \
-  $m = '{{module}}'; \
-  $v = '{{version}}'; \
-  if ($m -notin @('core', 'extensions', 'cli')) { \
-    Write-Error "Invalid module '$m'. Use: core, extensions, or cli"; exit 1 \
+  function Check($name, $val, $mod) { \
+    if ($val -eq 'x' -or $val -eq 'X') { return }; \
+    if (-not $val.StartsWith('v')) { Write-Error "Invalid version '$val' for $name. Use v* (e.g. v0.0.2) or 'x'."; exit 1 }; \
+    git rev-parse -q --verify "refs/tags/$mod/$val" *> $null; \
+    if ($LASTEXITCODE -eq 0) { Write-Error "Tag '$mod/$val' already exists."; exit 1 }; \
   }; \
-  if (-not $v.StartsWith('v')) { \
-    Write-Error "Invalid tag '$v'. Tag must start with 'v' (e.g. v0.0.1)"; exit 1 \
+  function Latest($mod) { $t = git tag -l "$mod/v*" --sort=-v:refname | Select-Object -First 1; if ($t) { return ($t -replace "^$mod/", '') }; return '' }; \
+  function Require($dir, $path, $ver) { Push-Location $dir; try { go mod edit "-require=$path@$ver"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } finally { Pop-Location } }; \
+  function GitOk { & git @args; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; \
+  $c = '{{core}}'; $e = '{{extensions}}'; $l = '{{cli}}'; \
+  Check 'core' $c 'gocfl-core'; Check 'extensions' $e 'gocfl-extensions'; Check 'cli' $l 'gocfl-cli'; \
+  if ($c -in @('x','X') -and $e -in @('x','X') -and $l -in @('x','X')) { Write-Host 'Nothing to release (all arguments are x).'; exit 0 }; \
+  $dirty = git status --porcelain --untracked-files=no; \
+  if ($dirty) { Write-Error "Working tree has uncommitted changes to tracked files:`n$dirty"; exit 1 }; \
+  $tags = @(); $committed = $false; \
+  if ($c -notin @('x','X')) { \
+    $t = "gocfl-core/$c"; Write-Host "=== Tagging $t ==="; \
+    GitOk tag -a $t -m "gocfl-core $c"; $tags += $t; \
   }; \
-  $mod = "gocfl-$m"; \
-  $fullTag = "$mod/$v"; \
-  git tag -a $fullTag -m "$mod $v"; \
-  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; \
-  Write-Host "Created tag: $fullTag"; \
-  Write-Host "Push with: git push origin $fullTag"
+  if ($e -notin @('x','X')) { \
+    $coreTag = Latest 'gocfl-core'; \
+    if ($coreTag) { \
+      Write-Host "gocfl-extensions: require gocfl-core $coreTag"; \
+      Require 'gocfl-extensions' 'github.com/ocfl-archive/gocfl/gocfl-core' $coreTag; \
+      git diff --quiet -- gocfl-extensions/go.mod; \
+      if ($LASTEXITCODE -ne 0) { GitOk add gocfl-extensions/go.mod; GitOk commit -m "chore(gocfl-extensions): require gocfl-core $coreTag"; $committed = $true }; \
+    }; \
+    $t = "gocfl-extensions/$e"; Write-Host "=== Tagging $t ==="; \
+    GitOk tag -a $t -m "gocfl-extensions $e"; $tags += $t; \
+  }; \
+  if ($l -notin @('x','X')) { \
+    $updates = @(); \
+    $coreTag = Latest 'gocfl-core'; \
+    if ($coreTag) { Write-Host "gocfl-cli: require gocfl-core $coreTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-core' $coreTag; $updates += "gocfl-core $coreTag" }; \
+    $extTag = Latest 'gocfl-extensions'; \
+    if ($extTag) { Write-Host "gocfl-cli: require gocfl-extensions $extTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-extensions' $extTag; $updates += "gocfl-extensions $extTag" }; \
+    git diff --quiet -- gocfl-cli/go.mod; \
+    if ($LASTEXITCODE -ne 0) { $msg = $updates -join ', '; GitOk add gocfl-cli/go.mod; GitOk commit -m "chore(gocfl-cli): require $msg"; $committed = $true }; \
+    $t = "gocfl-cli/$l"; Write-Host "=== Tagging $t ==="; \
+    GitOk tag -a $t -m "gocfl-cli $l"; $tags += $t; \
+  }; \
+  Write-Host ''; Write-Host "Created tags: $($tags -join ', ')"; \
+  if ($committed) { Write-Host "Push with: git push origin HEAD $($tags -join ' ')" } else { Write-Host "Push with: git push origin $($tags -join ' ')" }
