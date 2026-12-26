@@ -1,7 +1,9 @@
 package extension
 
 import (
+	"iter"
 	"reflect"
+	"slices"
 	"strings"
 
 	"emperror.dev/errors"
@@ -81,4 +83,51 @@ func GetExternalParams() ([]*ExternalParam, error) {
 		}
 	}
 	return result, nil
+}
+
+// RegisteredExtension describes a registered extension entry.
+type RegisteredExtension struct {
+	Name      string
+	Extension Extension
+}
+
+// GetRegisteredExtensions returns an iterator over all registered extensions that have a builder function.
+func GetRegisteredExtensions(logger ocfllogger.OCFLLogger) iter.Seq2[RegisteredExtension, error] {
+	return func(yield func(RegisteredExtension, error) bool) {
+		names := make([]string, 0, len(registration))
+		for name := range registration {
+			names = append(names, name)
+		}
+		slices.Sort(names)
+
+		for _, fullName := range names {
+			reg := registration[fullName]
+			if reg == nil || reg.builder == nil {
+				continue
+			}
+			ext, err := reg.builder()
+			if err != nil {
+				if !yield(RegisteredExtension{}, errors.Wrapf(err, "failed to build extension %s", fullName)) {
+					return
+				}
+				continue
+			}
+			if ext == nil {
+				continue
+			}
+			if logger != nil {
+				ext = ext.WithLogger(logger)
+			}
+			name := fullName
+			if idx := strings.LastIndex(fullName, "."); idx >= 0 {
+				name = fullName[idx+1:]
+			}
+			if ext.GetName() != "" {
+				name = ext.GetName()
+			}
+			if !yield(RegisteredExtension{Name: name, Extension: ext}, nil) {
+				return
+			}
+		}
+	}
 }
