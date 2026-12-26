@@ -85,13 +85,26 @@ func GetExternalParams() ([]*ExternalParam, error) {
 	return result, nil
 }
 
-// RegisteredExtension describes a registered extension entry.
+// RegisteredExtension describes a single extension entry yielded by
+// GetRegisteredExtensions, pairing its canonical extension name with the
+// instantiated Extension implementation.
 type RegisteredExtension struct {
 	Name      string
 	Extension Extension
 }
 
-// GetRegisteredExtensions returns an iterator over all registered extensions that have a builder function.
+// GetRegisteredExtensions returns a lazy iterator over all registered
+// extensions that define a builder function, sorted by their full registry key.
+//
+// Each extension is instantiated only when iteration reaches it. If a builder
+// fails, the iterator yields a zero RegisteredExtension together with the error
+// so the caller can decide whether to abort or continue. When logger is non-nil,
+// WithLogger(logger) is applied to each built extension.
+//
+// Note that extensions registered for both storage roots and objects are
+// yielded twice (once per registration scope); callers that only need each
+// unique extension once (such as DefaultConfigProvider extraction) should
+// deduplicate by RegisteredExtension.Name.
 func GetRegisteredExtensions(logger ocfllogger.OCFLLogger) iter.Seq2[RegisteredExtension, error] {
 	return func(yield func(RegisteredExtension, error) bool) {
 		names := make([]string, 0, len(registration))

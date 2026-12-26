@@ -50,12 +50,21 @@ const (
 	NoticeError NoticeLevel = "error"
 )
 
-// ConfigNotice represents a single structured hint returned by autoconfiguration or config initialization.
+// ConfigNotice represents a single structured diagnostic hint returned by
+// autoconfiguration or config initialization. Callers can inspect Level to
+// decide how to log or surface the notice to users (for example, printing
+// warnings when an optional external tool or service is unavailable).
 type ConfigNotice struct {
-	Level     NoticeLevel `json:"level"`
-	Component string      `json:"component,omitempty"`
-	Message   string      `json:"message"`
-	Hint      string      `json:"hint,omitempty"`
+	// Level is the severity of the notice (info, warning, or error).
+	Level NoticeLevel `json:"level"`
+	// Component identifies the affected subsystem or extension feature
+	// (e.g. "siegfried", "ffmpeg", "imagemagick", "tika", "function.pdf").
+	Component string `json:"component,omitempty"`
+	// Message describes the condition or fallback that occurred.
+	Message string `json:"message"`
+	// Hint provides optional actionable context such as an expected file path,
+	// missing executable name, or unreachable endpoint URL.
+	Hint string `json:"hint,omitempty"`
 }
 
 // String formats the notice for human-readable output or logging.
@@ -79,10 +88,17 @@ func (n ConfigNotice) String() string {
 	return b.String()
 }
 
-// AutoconfigResult holds the generated configuration values along with optional diagnostic notices.
+// AutoconfigResult holds the generated runtime configuration key-value pairs
+// along with optional structured diagnostic notices emitted during probing or
+// initialization.
 type AutoconfigResult struct {
-	Values  map[string]string `json:"values,omitempty"`
-	Notices []ConfigNotice    `json:"notices,omitempty"`
+	// Values contains flattened configuration entries (e.g. "tika.enabled": "false")
+	// intended to be merged into the host application's configuration under an
+	// extension-specific prefix.
+	Values map[string]string `json:"values,omitempty"`
+	// Notices contains informational messages, warnings, and component-level
+	// errors discovered while probing tools, services, or embedded scripts.
+	Notices []ConfigNotice `json:"notices,omitempty"`
 }
 
 // AddNotice appends a diagnostic notice to the result.
@@ -123,24 +139,33 @@ func (r *AutoconfigResult) HasWarnings() bool {
 	return false
 }
 
-// Autoconfigurable represents an extension or component that supports automated configuration
-// based on available system tools and environment probing.
-// Similar to Obfuscatable, extensions can optionally implement this interface to adapt their
-// configuration dynamically to the host system.
+// Autoconfigurable represents an extension or component that supports automated
+// runtime configuration based on available system tools and environment probing.
+// Unlike InitializableConfig, Autoconfig does not extract scripts or files to
+// disk. It returns adjusted configuration values together with structured
+// ConfigNotice entries describing unavailable tools, fallbacks, or unreachable
+// services.
 type Autoconfigurable interface {
 	Autoconfig(logger ocfllogger.OCFLLogger) (*AutoconfigResult, error)
 }
 
-// InitializableConfig represents an extension that supports generating default configurations,
-// scripts, or templates during environment initialization (e.g. initconfig).
+// InitializableConfig represents an extension that supports generating default
+// runtime configurations, extracting embedded helper scripts, or preparing
+// templates during environment initialization (e.g. `gocfl initconfig --scripts`).
+// Implementations write any bundled helper scripts into scriptFolder and return
+// the resulting configuration values plus diagnostic notices in AutoconfigResult.
 type InitializableConfig interface {
 	InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (*AutoconfigResult, error)
 }
 
 // DefaultConfigProvider represents an extension that provides embedded default
-// OCFL extension configuration files (e.g. from data/defaults/storageroot/ and
-// data/defaults/object/). The returned fs.FS must contain "storageroot" and/or
-// "object" subdirectories at its root.
+// OCFL extension configuration files (typically stored under
+// data/defaults/storageroot/<extensionName>/ and/or
+// data/defaults/object/<extensionName>/).
+//
+// The returned fs.FS must contain "storageroot" and/or "object" subdirectories
+// at its root. Supporting files (such as JSON schemas) placed next to
+// config.json are preserved when consumers copy the defaults to disk.
 type DefaultConfigProvider interface {
 	GetDefaultConfigs() (fs.FS, error)
 }

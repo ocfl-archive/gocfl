@@ -9,6 +9,7 @@ This directory contains the documentation for the `gocfl` project.
 - [Caching & Indexing Guide](caching_and_indexing.md) - High-performance Otter (S3-FIFO) in-memory & Redis inventory caching and SQL metadata indexing.
 - [Concurrency & Locking Guide](locking.md) - Concurrency control, distributed SQL & Redis locking, and clustering support.
 - [Custom Extensions Guide](custom_extensions.md) - Learn how to create your own OCFL extensions.
+- [Extension Defaults, InitConfig & Autoconfig](../pkg/ocfl/extension/docs/INITCONFIG_AUTOCONFIG.md) - Embedded `data/defaults/`, `InitializableConfig`, `Autoconfigurable`, and structured diagnostic notices.
 
 ## OCFL Specification
 

@@ -1,0 +1,26 @@
+{
+  "extensionName": "NNNN-gocfl-extension-manager",
+  "sort": {
+    "StorageRootPath": [
+      "NNNN-direct-clean-path-layout"
+    ]
+  },
+  "exclusion": {
+    "StorageRootPath": [
+      [
+        "NNNN-direct-clean-path-layout",
+        "0011-direct-clean-path-layout",
+        "0003-hash-and-id-n-tuple-storage-layout",
+        "0004-hashed-n-tuple-storage-layout",
+        "0002-flat-direct-storage-layout",
+        "0006-flat-omit-prefix-storage-layout",
+        "0007-n-tuple-omit-prefix-storage-layout",
+        "0010-differential-n-tuple-omit-prefix-storage-layout",
+        "0012-hash-and-no-prefix-id-n-tuple-storage-layout",
+        "NNNN-pairtree-storage-layout",
+        "NNNN-direct-path-layout",
+        "NNNN-uri-direct-storage-layout"
+      ]
+    ]
+  }
+}

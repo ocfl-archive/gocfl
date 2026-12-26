@@ -6,9 +6,10 @@ This directory contains detailed documentation for the components of the `extens
 
 0. [**System Architecture**](ARCHITECTURE.md): Overview of how components work together.
 1. [**Extension Interface**](EXTENSION.md): Functional units for specific OCFL extensions.
-2. [**Custom Extensions Guide**](../../../docs/custom_extensions.md): Step-by-step guide to creating your own extensions with code examples.
-3. [**Manager Interface**](MANAGER.md): Coordination of multiple extensions.
-4. [**Factory Interface**](FACTORY.md): Registry-based creation of extensions and managers.
+2. [**Default Configs, InitConfig, and Autoconfig**](INITCONFIG_AUTOCONFIG.md): Optional interfaces (`DefaultConfigProvider`, `InitializableConfig`, `Autoconfigurable`), structured diagnostics, and built-in `data/defaults/`.
+3. [**Custom Extensions Guide**](../../../docs/custom_extensions.md): Step-by-step guide to creating your own extensions with code examples.
+4. [**Manager Interface**](MANAGER.md): Coordination of multiple extensions.
+5. [**Factory Interface**](FACTORY.md): Registry-based creation of extensions and managers.
 
 ## Core Concepts: Manager vs. Factory
 

@@ -63,6 +63,16 @@ Detailed descriptions of these hooks can be found under [Object Extension Hooks]
 
 To use a hook, simply implement the corresponding interface in your extension struct. A comprehensive guide with code examples can be found at [docs/custom_extensions.md](../../../docs/custom_extensions.md).
 
+## Optional Configuration Interfaces
+
+Beyond the core `Extension` interface, extensions can optionally implement:
+
+- `DefaultConfigProvider` (`GetDefaultConfigs() (fs.FS, error)`): Exposes embedded `data/defaults/storageroot/` and/or `data/defaults/object/` OCFL `config.json` templates.
+- `InitializableConfig` (`InitConfig(scriptFolder string, logger ocfllogger.OCFLLogger) (*AutoconfigResult, error)`): Generates runtime configuration values and extracts helper scripts during `initconfig`.
+- `Autoconfigurable` (`Autoconfig(logger ocfllogger.OCFLLogger) (*AutoconfigResult, error)`): Probes available system tools and services to adapt configuration dynamically.
+
+See [Default Configs, InitConfig, and Autoconfig](INITCONFIG_AUTOCONFIG.md) for diagrams, diagnostic notices (`AutoconfigResult` / `ConfigNotice`), and built-in defaults.
+
 ## Implementations & Examples
 
 Each extension should implement this interface. Common implementations in this library (located in [`pkg/extensions/`](../../extensions/README.md)) include:
