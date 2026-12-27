@@ -1,0 +1,24 @@
+# Standard profile mirroring the built-in default extensions and parameters.
+
+[defaultextensions]
+storageroot = [
+    "initial",
+    "0004-hashed-n-tuple-storage-layout",
+    "0009-digest-algorithms",
+    "NNNN-gocfl-extension-manager",
+]
+object = [
+    "initial",
+    "0009-digest-algorithms",
+    "0011-direct-clean-path-layout",
+    "NNNN-gocfl-extension-manager",
+    "NNNN-filesystem",
+]
+
+[indexer]
+enabled = false
+optimize = true
+
+[thumbnail]
+enabled = false
+background = "none"

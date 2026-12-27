@@ -41,6 +41,7 @@ var createCmd = &cobra.Command{
 
 // initCreate initializes the gocfl create command
 func initCreate() {
+	createCmd.Flags().StringVar(&flagProfile, "profile", "", profileFlagUsage())
 	createCmd.Flags().String("storageroot-extension-folder", "", "folder with initial extension configurations for new OCFL Storage Root")
 	createCmd.Flags().String("ocfl-version", "1.1", "ocfl version for new storage root")
 	createCmd.Flags().StringVarP(&flagObjectID, "object-id", "i", "", "object id to update (required)")

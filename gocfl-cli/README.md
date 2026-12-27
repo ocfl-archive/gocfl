@@ -29,8 +29,8 @@ A sample configuration file can also be found at [gocfl2.toml][config-1].
 
 #### Pointing to a custom configuration
 
-GOCFL is compiled with an embedded default configuration file located at
-`./internal/default.toml`. If no `--config` flag is given, GOCFL also checks
+GOCFL is compiled with an embedded base configuration file located at
+`./internal/base.toml`. If no `--config` flag is given, GOCFL also checks
 `~/gocfl/gocfl.toml`, `/etc/gocfl.toml`, and `/opt/gocfl/gocfl.toml` in that
 order. Optionally, you can supply your own configuration file, e.g. for an `add`
 command:
@@ -44,6 +44,41 @@ command:
  --object-id 'id:abc123' \
  --config custom-config.toml
 ```
+
+#### Built-in extension profiles (`--profile`)
+
+For `init`, `create`, `add`, and `initconfig`, you can select a built-in
+profile without creating an external TOML file. Profiles are embedded under
+`./internal/profiles/*.toml` and configure `[defaultextensions]`
+(`storageroot` / `object`) as well as related parameters such as `[indexer]`
+and `[thumbnail]`:
+
+| Profile | Description |
+| --- | --- |
+| `default` | Standard storage root/object extensions (`NNNN-filesystem` enabled), indexer and thumbnail disabled. |
+| `minimal` | Core layout/manager extensions only; indexer, indexer checksum, and thumbnail disabled. |
+| `full` | Common object extensions including `NNNN-content-subpath`, `NNNN-filesystem`, `NNNN-indexer`, and `NNNN-thumbnail`, with indexer (`sha512` checksum) and thumbnail enabled. |
+
+Example:
+
+```sh
+gocfl create ./ocfl_create.zip /tmp/testdata \
+  -u "Jane Doe" \
+  -a "mailto:user@domain" \
+  -m "initial add" \
+  --object-id 'id:abc123' \
+  --profile full
+```
+
+By default, extension `config.json` files for a profile are loaded from the
+embedded `data/defaults/` directories of the registered Go extension packages
+(unless `--storageroot-extension-folder` or `--object-extension-folder` is set).
+
+If you pass `--profile` and an explicit (`--config`) or auto-discovered
+(`~/gocfl/gocfl.toml`, `/etc/gocfl.toml`, `/opt/gocfl/gocfl.toml`) TOML file
+defines any key that is also set by the selected profile (case-insensitive),
+`gocfl` aborts with an error listing the conflicting keys. Non-overlapping keys
+in the external TOML file continue to work normally.
 
 #### Extension Configuration Validation
 
@@ -63,16 +98,16 @@ lazyextensionconfig = true
 GOCFL is optimized next to the following Windows utilities and you will find
 references to them under Indexer and Migration settings in the config toml file:
 
-* `convert.exe` via [ImageMagick](https://imagemagick.org/)
-* `identify.exe` via [ImageMagick](https://imagemagick.org/)
+* `magick.exe convert` via [ImageMagick](https://imagemagick.org/)
+* `magick.exe identify` via [ImageMagick](https://imagemagick.org/)
 * `ffmpeg.exe` via [FFmpeg](https://ffmpeg.org/)
 * `ffprobe.exe` via [FFmpeg](https://ffmpeg.org/)
 * `gswin64.exe` via [Ghostscript](https://www.ghostscript.com/)
 * `powershell.exe` via [Windows Powershell](https://learn.microsoft.com/en-us/powershell/)
 
 With the exception of Powershell (discussed below) you should be able to find
-drop-in replacements in 'nix-like systems, e.g. `convert.exe` becomes `convert`
-in Linux `identify.exe` becomes `identify` and `gswin64` becomes `gs`.
+drop-in replacements in 'nix-like systems, e.g. `magick.exe convert` becomes `magick convert`
+in Linux, `magick.exe identify` becomes `magick identify`, and `gswin64` becomes `gs`.
 
 #### Thumbnail Scripts
 
@@ -82,18 +117,32 @@ configured `--script-folder` when running `gocfl initconfig --scripts`.
 
 ### Invoking indexing and migration
 
-Configure the object extensions directory in your TOML configuration file (or
-pass `--object-extension-folder` on the command line). You can create the
-default extension templates with `gocfl initconfig`.
+Select which embedded default extensions to use in the `[defaultextensions]`
+section of your TOML configuration file (or via `--profile`), or point directly
+to an external extension directory with `--storageroot-extension-folder` /
+`--object-extension-folder`. You can extract the default extension templates
+with `gocfl initconfig --extensions`.
 
 ```toml
-[add]
-objectextensions = "./extensions/object"
+[defaultextensions]
+storageroot = [
+    "initial",
+    "0004-hashed-n-tuple-storage-layout",
+    "0009-digest-algorithms",
+    "NNNN-gocfl-extension-manager",
+]
+object = [
+    "initial",
+    "0009-digest-algorithms",
+    "0011-direct-clean-path-layout",
+    "NNNN-gocfl-extension-manager",
+    "NNNN-filesystem",
+]
 ```
 
 Providing the additional tools are configured correctly, and the respective
 feature is enabled in the config (e.g. `enabled = true` under `[indexer]` or
-`enable = true` under `[thumbnail]` / `[migration]`), they will run during
+`[thumbnail]`, or `enable = true` under `[migration]`), they will run during
 GOCFL activities such as `add`.
 
 ## GOCFL Functionality

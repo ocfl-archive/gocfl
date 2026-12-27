@@ -83,6 +83,33 @@ you can use the `--deduplicate` flag (more I/O, takes longer).
 
 Using the --no-compress flag, you can disable compression of the files in the zip file.
 
+## Using built-in extension profiles (`--profile`)
+
+Without creating an external `gocfl.toml` file, you can select one of the
+built-in profiles (`default`, `minimal`, `full`) on `init`, `create`, `add`,
+and `initconfig`. Each profile configures `[defaultextensions]`
+(`storageroot` / `object`) and related settings such as `[indexer]` and
+`[thumbnail]`:
+
+```bash
+gocfl init ./storage_root --profile minimal
+```
+
+```bash
+gocfl create ./ocfl_create.zip /temp/ocfltest1 -u 'Jane Doe' -a 'mailto:user@domain' -m 'initial add' --object-id 'id:abc123' --profile full
+```
+
+```bash
+gocfl add ./storage_root /temp/ocfltest2 -u 'Jane Doe' -a 'mailto:user@domain' -m 'second object' --object-id 'id:def456' --profile default
+```
+
+If an external TOML config file (via `--config` or auto-discovered at
+`~/gocfl/gocfl.toml`, `/etc/gocfl.toml`, `/opt/gocfl/gocfl.toml`) defines any
+key that overlaps with the selected profile, `gocfl` aborts with an error
+listing the conflicting keys.
+
+See the [README](../README.md#built-in-extension-profiles---profile) and
+[initconfig](initconfig.md) docs for profile details and custom configuration.
 
 ## Validating an OCFL Storage Root or Object
 

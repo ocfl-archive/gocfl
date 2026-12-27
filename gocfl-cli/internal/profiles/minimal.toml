@@ -1,0 +1,23 @@
+# Minimal profile with only core layout/manager extensions and disabled indexer/thumbnail.
+
+[defaultextensions]
+storageroot = [
+    "initial",
+    "0009-digest-algorithms",
+    "NNNN-gocfl-extension-manager",
+]
+object = [
+    "initial",
+    "0009-digest-algorithms",
+    "NNNN-gocfl-extension-manager",
+]
+
+[indexer]
+enabled = false
+optimize = false
+
+[indexer.checksum]
+enabled = false
+
+[thumbnail]
+enabled = false

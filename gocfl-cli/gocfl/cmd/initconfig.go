@@ -32,6 +32,7 @@ var initConfigCmd = &cobra.Command{
 }
 
 func initInitConfig() {
+	initConfigCmd.Flags().StringVar(&flagProfile, "profile", "", profileFlagUsage())
 	initConfigCmd.Flags().String("toml", "", "name of toml config file")
 	initConfigCmd.Flags().String("extension-folder", "", "folder for extension templates")
 	initConfigCmd.Flags().String("script-folder", "", "folder for extension scripts")
@@ -67,14 +68,14 @@ func doInitConfigConf(cmd *cobra.Command) error {
 		if err != nil {
 			return errors.Wrap(err, "invalid storageroot-extensions flag")
 		}
-		conf.InitConfig.StorageRootExtensions = vals
+		conf.DefaultExtensions.StorageRoot = vals
 	}
 	if cmd.Flags().Changed("object-extensions") {
 		vals, err := cmd.Flags().GetStringSlice("object-extensions")
 		if err != nil {
 			return errors.Wrap(err, "invalid object-extensions flag")
 		}
-		conf.InitConfig.ObjectExtensions = vals
+		conf.DefaultExtensions.Object = vals
 	}
 	return nil
 }
@@ -424,7 +425,7 @@ func doInitConfig(cmd *cobra.Command, args []string) error {
 			logger.Error().Err(err).Msgf("cannot create extension folder: %s", extensionFolder)
 			return errors.Wrapf(err, "cannot create extension folder: %s", extensionFolder)
 		}
-		if err := writeDefaultExtensionConfigs(extensionFolder, conf.InitConfig.StorageRootExtensions, conf.InitConfig.ObjectExtensions, logger); err != nil {
+		if err := writeDefaultExtensionConfigs(extensionFolder, conf.DefaultExtensions.StorageRoot, conf.DefaultExtensions.Object, logger); err != nil {
 			return err
 		}
 

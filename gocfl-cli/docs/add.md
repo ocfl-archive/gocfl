@@ -4,7 +4,9 @@ The `add` command add a new object to an  OCFL Storage Root.
 Deduplication is disabled by default.  
 If the object already exists, an error will occur.  
 
-The [default extension configs](../data/defaultextensions/object) are used for that.
+Embedded `data/defaults/` extension configs from the registered extension
+packages are used according to `[defaultextensions].object` (or the selected
+`--profile`). Use `--object-extension-folder` to load configs from disk instead.
 
 ```text
 PS C:\daten\go\dev\gocfl> ../bin/gocfl.exe add --help
@@ -27,6 +29,7 @@ Flags:
   -m, --message string                              message for new object version (required)
       --no-compress                                 do not compress data in zip file
   -i, --object-id string                            object id to update (required)
+      --profile string                              built-in extension profile (default, full, minimal)
   -a, --user-address string                         user address for new object version (required)
   -u, --user-name string                            user name for new object version (required)
 

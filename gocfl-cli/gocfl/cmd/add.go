@@ -30,6 +30,7 @@ var addCmd = &cobra.Command{
 
 // initAdd initializes the gocfl add command
 func initAdd() {
+	addCmd.Flags().StringVar(&flagProfile, "profile", "", profileFlagUsage())
 	addCmd.Flags().StringVarP(&flagObjectID, "object-id", "i", "", "object id to update (required)")
 	_ = addCmd.MarkFlagRequired("object-id")
 	addCmd.Flags().String("object-extension-folder", "", "folder with initial extension configurations for new OCFL objects")

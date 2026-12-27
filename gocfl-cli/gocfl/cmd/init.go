@@ -20,6 +20,7 @@ var initCmd = &cobra.Command{
 }
 
 func initInit() {
+	initCmd.Flags().StringVar(&flagProfile, "profile", "", profileFlagUsage())
 	initCmd.Flags().String("storageroot-extension-folder", "", "folder with initial extension configurations for new OCFL Storage Root")
 	initCmd.Flags().String("ocfl-version", "", "ocfl version for new storage root")
 	initCmd.Flags().StringP("digest", "d", "", "digest to use for ocfl checksum")

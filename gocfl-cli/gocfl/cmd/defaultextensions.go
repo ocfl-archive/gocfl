@@ -123,21 +123,21 @@ func buildDefaultExtensionFS(scope string, selected []string, log ocfllogger.OCF
 }
 
 // getStorageRootExtensionFS returns the configured storage root extension folder
-// if set, or builds an in-memory fs.FS from conf.InitConfig.StorageRootExtensions.
+// if set, or builds an in-memory fs.FS from conf.DefaultExtensions.StorageRoot.
 func getStorageRootExtensionFS(log ocfllogger.OCFLLogger) (fs.FS, error) {
 	if conf.Init.StorageRootExtensionFolder != "" {
 		return os.DirFS(conf.Init.StorageRootExtensionFolder.String()), nil
 	}
-	return buildDefaultExtensionFS("storageroot", conf.InitConfig.StorageRootExtensions, log)
+	return buildDefaultExtensionFS("storageroot", conf.DefaultExtensions.StorageRoot, log)
 }
 
 // getObjectExtensionFS returns the configured object extension folder if set,
-// or builds an in-memory fs.FS from conf.InitConfig.ObjectExtensions.
+// or builds an in-memory fs.FS from conf.DefaultExtensions.Object.
 func getObjectExtensionFS(log ocfllogger.OCFLLogger) (fs.FS, error) {
 	if conf.Add.ObjectExtensionFolder != "" {
 		return os.DirFS(conf.Add.ObjectExtensionFolder.String()), nil
 	}
-	return buildDefaultExtensionFS("object", conf.InitConfig.ObjectExtensions, log)
+	return buildDefaultExtensionFS("object", conf.DefaultExtensions.Object, log)
 }
 
 // writeDefaultExtensionConfigs extracts the selected embedded data/defaults/

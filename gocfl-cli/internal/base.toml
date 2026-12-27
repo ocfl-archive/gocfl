@@ -101,12 +101,14 @@ scriptfolder="scripts"
 fullconfig=false
 extensions=true
 scripts=true
-storagerootextensions=[
+
+[defaultextensions]
+storageroot=[
     "initial",
     "NNNN-gocfl-extension-manager",
-    "NNNN-direct-clean-path-layout",
+    "0011-direct-clean-path-layout",
 ]
-objectextensions=[
+object=[
     "initial",
     "NNNN-gocfl-extension-manager",
     "0001-digest-algorithms",
@@ -142,7 +144,7 @@ digest=["sha512"]
 # Thumbnail
 #
 [thumbnail]
-enable=true
+enabled=true
 background="none"
 
 #

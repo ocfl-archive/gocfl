@@ -166,8 +166,8 @@ format = "mov,mp4,m4a,3gp,3g2,mj2"
 mime = "video/mp4"
 
 [Indexer.ImageMagick]
-identify = "identify.exe"
-convert = "convert.exe"
+identify = "magick.exe identify"
+convert = "magick.exe convert"
 wsl = false  # true, if executable is within linux subsystem on windows
 timeout = "480s"
 online = true
@@ -195,14 +195,14 @@ Background="none"
 [Thumbnail.Function.CR2]
 ID = "CR2#01"
 Title = "Thumbnail from Canon CR2"
-Command = "convert.exe 'CR2:{source}' -resize {width}x{height} -auto-orient -background {background} -gravity Center -extent {width}x{height} '{destination}' "
+Command = "magick.exe convert 'CR2:{source}' -resize {width}x{height} -auto-orient -background {background} -gravity Center -extent {width}x{height} '{destination}' "
 Timeout = "2m"
 Pronoms = ["fmt/592"]
 
 [Thumbnail.Function.Images]
 ID = "Image#01"
 Title = "Thumbnail from Image"
-Command = "convert.exe '{source}' -resize {width}x{height} -auto-orient -background {background} -gravity Center -extent {width}x{height} '{destination}' "
+Command = "magick.exe convert '{source}' -resize {width}x{height} -auto-orient -background {background} -gravity Center -extent {width}x{height} '{destination}' "
 Timeout = "2m"
 Mime = ["image/.+"]
 
@@ -237,7 +237,7 @@ Enable=true
 [Migration.Function.CR2]
 ID = "CR2#01"
 Title = "Convert Canon CR2 to PNG"
-Command = "convert.exe 'CR2:{source}' '{destination}' "
+Command = "magick.exe convert 'CR2:{source}' '{destination}' "
 Strategy = "folder"
 FilenameRegexp = "^(.+/)?([^/]+)$"
 FilenameReplacement = "${2}.png"
@@ -247,7 +247,7 @@ Pronoms = ["fmt/592"]
 [Migration.Function.Image]
 ID = "Image#01"
 Title = "Convert Image to PNG"
-Command = "convert.exe '{source}' '{destination}' "
+Command = "magick.exe convert '{source}' '{destination}' "
 Strategy = "folder"
 FilenameRegexp = "^(.+/)?([^/]+)$"
 FilenameReplacement = "${2}.png"

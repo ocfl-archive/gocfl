@@ -1,7 +1,10 @@
 # Init
 
-The `init` command initializes an OCFL Storage Root.   
-[Default extension configs](../data/defaultextensions/storageroot) are used. 
+The `init` command initializes an OCFL Storage Root.
+Embedded `data/defaults/` extension configs from the registered extension
+packages are used according to `[defaultextensions].storageroot` (or the
+selected `--profile`). Use `--storageroot-extension-folder` to load configs
+from disk instead.
 
 ```text
 PS C:\daten\go\dev\gocfl> ../bin/gocfl.exe init --help
@@ -19,6 +22,7 @@ Flags:
   -h, --help                                    help for init
       --no-compress                             do not compress data in zip file
       --ocfl-version string                     ocfl version for new storage root
+      --profile string                          built-in extension profile (default, full, minimal)
 
 Global Flags:
       --config string                 config file (default is embedded)

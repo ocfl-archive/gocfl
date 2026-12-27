@@ -99,3 +99,30 @@ func TestBuildDefaultExtensionFS_Empty(t *testing.T) {
 		t.Errorf("expected empty FS, got %d entries", len(entries))
 	}
 }
+
+func TestProfileFlagAvailability(t *testing.T) {
+	for _, cmd := range []struct {
+		name string
+		has  bool
+	}{
+		{"init", true},
+		{"create", true},
+		{"add", true},
+		{"initconfig", true},
+		{"validate", false},
+		{"stat", false},
+		{"extract", false},
+	} {
+		sub, _, err := rootCmd.Find([]string{cmd.name})
+		if err != nil {
+			t.Fatalf("command %q not found: %v", cmd.name, err)
+		}
+		f := sub.Flags().Lookup("profile")
+		if cmd.has && f == nil {
+			t.Errorf("expected command %q to define --profile flag", cmd.name)
+		}
+		if !cmd.has && f != nil {
+			t.Errorf("did not expect command %q to define --profile flag", cmd.name)
+		}
+	}
+}

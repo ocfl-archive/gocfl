@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strings"
 
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
@@ -111,15 +112,18 @@ type S3Config struct {
 }
 
 type InitConfigConfig struct {
-	ConfigFolder          string   `toml:"configfolder"`
-	TOMLFile              string   `toml:"tomlfile"`
-	ExtensionFolder       string   `toml:"extensionfolder"`
-	ScriptFolder          string   `toml:"scriptfolder"`
-	FullConfig            bool     `toml:"fullconfig"`
-	Extensions            bool     `toml:"extensions"`
-	Scripts               bool     `toml:"scripts"`
-	StorageRootExtensions []string `toml:"storagerootextensions"`
-	ObjectExtensions      []string `toml:"objectextensions"`
+	ConfigFolder    string `toml:"configfolder"`
+	TOMLFile        string `toml:"tomlfile"`
+	ExtensionFolder string `toml:"extensionfolder"`
+	ScriptFolder    string `toml:"scriptfolder"`
+	FullConfig      bool   `toml:"fullconfig"`
+	Extensions      bool   `toml:"extensions"`
+	Scripts         bool   `toml:"scripts"`
+}
+
+type DefaultExtensionsConfig struct {
+	StorageRoot []string `toml:"storageroot"`
+	Object      []string `toml:"object"`
 }
 
 type GOCFLConfig struct {
@@ -129,6 +133,7 @@ type GOCFLConfig struct {
 	AccessLog           string                              `toml:"accesslog"`
 	Autoconfig          bool                                `toml:"autoconfig"`
 	Extension           map[string]map[string]string        `toml:"extension"`
+	DefaultExtensions   DefaultExtensionsConfig             `toml:"defaultextensions"`
 	Indexer             *indexer.Config                     `toml:"indexer"`
 	Thumbnail           *ext_NNNN_thumbnail.ConfigThumbnail `toml:"thumbnail"`
 	Migration           ext_NNNN_migration.ConfigMigration  `toml:"migration"`
@@ -150,6 +155,10 @@ type GOCFLConfig struct {
 }
 
 func LoadGOCFLConfig(filename string) (*GOCFLConfig, error) {
+	return LoadGOCFLConfigWithProfile(filename, "")
+}
+
+func LoadGOCFLConfigWithProfile(filename, profile string) (*GOCFLConfig, error) {
 	if filename == "" {
 		for _, def := range DefaultPath {
 			full, err := util.Fullpath(def)
@@ -173,13 +182,52 @@ func LoadGOCFLConfig(filename string) (*GOCFLConfig, error) {
 		Thumbnail: &ext_NNNN_thumbnail.ConfigThumbnail{},
 	}
 
-	conf, err := loader.New[GOCFLConfig]().
+	baseLoader := loader.New[GOCFLConfig]().
 		WithDefault(initial).
-		WithEmbed(internal.FS, "default.toml").
-		WithConfigFile(filename).
-		Load()
+		WithEmbed(internal.FS, "base.toml")
+
+	var profileData []byte
+	if profile != "" {
+		var err error
+		profileData, err = LoadProfileBytes(profile)
+		if err != nil {
+			return nil, err
+		}
+		baseLoader = baseLoader.WithOverrideBytes(profileData, loader.FormatTOML)
+	}
+
+	conf, err := baseLoader.Load()
 	if err != nil {
-		return nil, errors.Wrapf(err, "error loading GOCFL configuration from '%s'", filename)
+		return nil, errors.Wrapf(err, "error loading GOCFL configuration (profile '%s')", profile)
+	}
+
+	if filename != "" {
+		if profile != "" {
+			configData, err := os.ReadFile(filename)
+			if err != nil {
+				return nil, errors.Wrapf(err, "error reading GOCFL configuration from '%s'", filename)
+			}
+			conflicts, err := findOverlappingTOMLKeys(profileData, configData)
+			if err != nil {
+				return nil, errors.Wrapf(err, "error checking profile '%s' conflicts with '%s'", profile, filename)
+			}
+			if len(conflicts) > 0 {
+				return nil, errors.Errorf(
+					"profile '%s' would be overridden by external config file '%s' (conflicting keys: %s)",
+					profile,
+					filename,
+					strings.Join(conflicts, ", "),
+				)
+			}
+		}
+
+		conf, err = loader.New[GOCFLConfig]().
+			WithTarget(conf).
+			WithConfigFile(filename).
+			Load()
+		if err != nil {
+			return nil, errors.Wrapf(err, "error loading GOCFL configuration from '%s'", filename)
+		}
 	}
 
 	return conf, nil

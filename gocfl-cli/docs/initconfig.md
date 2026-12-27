@@ -16,10 +16,13 @@ If no path argument is supplied (and `InitConfig.ConfigFolder` is empty), an int
 
 | Flag | Purpose |
 | --- | --- |
+| `--profile` | Select a built-in extension profile (`default`, `full`, `minimal`) defined under `internal/profiles/*.toml`. Sets `[defaultextensions]` and profile parameters; aborts if an explicit or auto-discovered external TOML file defines overlapping keys. |
 | `--toml` | File name or path for the generated TOML config (relative to config folder or absolute). |
 | `--extension-folder` | Target folder for extracted `storageroot/` and `object/` default extension configs. |
 | `--script-folder` | Target folder for helper scripts extracted by `InitializableConfig` extensions. |
-| `--extensions` | Copy embedded `data/defaults/` templates into `--extension-folder` and set `init.storagerootextensions` / `add.objectextensions`. |
+| `--extensions` | Copy embedded `data/defaults/` templates into `--extension-folder` using the lists from `[defaultextensions]` (`storageroot` / `object`). |
+| `--storageroot-extensions` | Comma-separated list of storage root default extensions to extract (use `*` for all). Overrides `[defaultextensions].storageroot`. |
+| `--object-extensions` | Comma-separated list of object default extensions to extract (use `*` for all). Overrides `[defaultextensions].object`. |
 | `--scripts` | Run `InitializableConfig.InitConfig(scriptFolder, logger)` to extract helper scripts. When `false`, extensions such as `NNNN-thumbnail` fall back to `Autoconfig` without extracting scripts. |
 | `--fullconfig` | Marshal the full `conf` struct instead of the minimal `miniConfig`. |
 
@@ -32,7 +35,7 @@ flowchart TD
     FOLDER["Resolve configFolder, scriptFolder,\nextensionFolder, tomlPath"]
     EXT_Q{"--extensions\nenabled?"}
     COPY["writeDefaultExtensionConfigs()\nIterate extension.GetRegisteredExtensions\nDeduplicate by Name\nWalk DefaultConfigProvider.GetDefaultConfigs()"]
-    SET_EXT["Set init.storagerootextensions\nand add.objectextensions"]
+    SET_EXT["Use [defaultextensions]\nstorageroot and object lists"]
     RUN_INIT["runExtensionsInitConfig(scriptFolder, scripts, newMiniConfig, log)"]
     MARSHAL{"--fullconfig?"}
     FULL["toml.Marshal(conf)"]

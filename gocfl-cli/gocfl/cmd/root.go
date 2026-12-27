@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
 
 	"emperror.dev/errors"
@@ -44,6 +45,7 @@ var persistentFlagAutoconfig bool
 var persistentFlagLazyExtensionConfig bool
 
 var flagObjectID string
+var flagProfile string
 
 var conf *config.GOCFLConfig
 var ErrorFactory = archiveerror.NewFactory("gocfl")
@@ -163,8 +165,11 @@ func initConfig() {
 		} else {
 			log.Info().Msg("loading default configuration")
 		}
+		if flagProfile != "" {
+			log.Info().Msgf("applying embedded profile '%s'", flagProfile)
+		}
 		var err error
-		conf, err = config.LoadGOCFLConfig(persistentFlagConfigFile)
+		conf, err = config.LoadGOCFLConfigWithProfile(persistentFlagConfigFile, flagProfile)
 		if err != nil {
 			cobra.CheckErr(errors.Errorf("cannot load configuration from '%s': %v", persistentFlagConfigFile, err))
 			return
@@ -236,6 +241,14 @@ func initConfig() {
 		}
 		return
 	})
+}
+
+func profileFlagUsage() string {
+	profiles, err := config.ListProfiles()
+	if err != nil || len(profiles) == 0 {
+		return "built-in extension profile"
+	}
+	return fmt.Sprintf("built-in extension profile (%s)", strings.Join(profiles, ", "))
 }
 
 func setExtensionFlags(commands ...*cobra.Command) {

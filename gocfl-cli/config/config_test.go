@@ -33,3 +33,119 @@ func TestLoadGOCFLConfig_NonExistent(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, conf)
 }
+
+func TestListProfiles(t *testing.T) {
+	profiles, err := ListProfiles()
+	require.NoError(t, err)
+	require.Contains(t, profiles, "default")
+	require.Contains(t, profiles, "minimal")
+	require.Contains(t, profiles, "full")
+}
+
+func withEmptyDefaultPaths(t *testing.T) {
+	t.Helper()
+	orig := DefaultPath
+	DefaultPath = nil
+	t.Cleanup(func() { DefaultPath = orig })
+}
+
+func TestLoadGOCFLConfigWithProfile_Minimal(t *testing.T) {
+	withEmptyDefaultPaths(t)
+	conf, err := LoadGOCFLConfigWithProfile("", "minimal")
+	require.NoError(t, err)
+	require.NotNil(t, conf)
+	require.Equal(t, []string{
+		"initial",
+		"NNNN-gocfl-extension-manager",
+		"0011-direct-clean-path-layout",
+	}, conf.DefaultExtensions.Object)
+	require.False(t, conf.Indexer.Enabled)
+	require.False(t, conf.Indexer.Optimize)
+	require.False(t, conf.Thumbnail.Enabled)
+	// Values not specified in the profile keep base.toml settings.
+	require.Equal(t, "content", conf.DefaultArea)
+}
+
+func TestLoadGOCFLConfigWithProfile_Full(t *testing.T) {
+	withEmptyDefaultPaths(t)
+	conf, err := LoadGOCFLConfigWithProfile("", "full")
+	require.NoError(t, err)
+	require.NotNil(t, conf)
+	require.Contains(t, conf.DefaultExtensions.Object, "NNNN-mets")
+	require.Contains(t, conf.DefaultExtensions.Object, "NNNN-metafile")
+	require.Contains(t, conf.DefaultExtensions.Object, "NNNN-timestamp")
+	require.True(t, conf.Indexer.Enabled)
+	require.True(t, conf.Thumbnail.Enabled)
+}
+
+func TestLoadGOCFLConfigWithProfile_ConfigFileOverridesProfile(t *testing.T) {
+	tmpDir := t.TempDir()
+	configFile := filepath.Join(tmpDir, "override.toml")
+	err := os.WriteFile(configFile, []byte(`
+[Thumbnail]
+Enabled = true
+`), 0644)
+	require.NoError(t, err)
+
+	conf, err := LoadGOCFLConfigWithProfile(configFile, "minimal")
+	require.Error(t, err)
+	require.Nil(t, conf)
+	require.Contains(t, err.Error(), "minimal")
+	require.Contains(t, err.Error(), filepath.ToSlash(configFile))
+	require.Contains(t, err.Error(), "thumbnail.enabled")
+}
+
+func TestLoadGOCFLConfigWithProfile_NonOverlappingConfigFile(t *testing.T) {
+	tmpDir := t.TempDir()
+	configFile := filepath.Join(tmpDir, "custom.toml")
+	err := os.WriteFile(configFile, []byte(`defaultarea = "custom-area"`), 0644)
+	require.NoError(t, err)
+
+	conf, err := LoadGOCFLConfigWithProfile(configFile, "minimal")
+	require.NoError(t, err)
+	require.NotNil(t, conf)
+	require.Equal(t, "custom-area", conf.DefaultArea)
+	require.False(t, conf.Indexer.Enabled)
+	require.False(t, conf.Thumbnail.Enabled)
+	require.Equal(t, []string{
+		"initial",
+		"0009-digest-algorithms",
+		"NNNN-gocfl-extension-manager",
+	}, conf.DefaultExtensions.Object)
+}
+
+func TestLoadGOCFLConfigWithProfile_DefaultPathOverridesProfile(t *testing.T) {
+	tmpDir := t.TempDir()
+	configFile := filepath.Join(tmpDir, "gocfl.toml")
+	err := os.WriteFile(configFile, []byte(`
+[defaultextensions]
+object = ["initial"]
+`), 0644)
+	require.NoError(t, err)
+
+	orig := DefaultPath
+	DefaultPath = []string{configFile}
+	t.Cleanup(func() { DefaultPath = orig })
+
+	conf, err := LoadGOCFLConfigWithProfile("", "minimal")
+	require.Error(t, err)
+	require.Nil(t, conf)
+	require.Contains(t, err.Error(), "minimal")
+	require.Contains(t, err.Error(), filepath.ToSlash(configFile))
+	require.Contains(t, err.Error(), "defaultextensions.object")
+}
+
+func TestLoadGOCFLConfigWithProfile_Unknown(t *testing.T) {
+	conf, err := LoadGOCFLConfigWithProfile("", "does-not-exist")
+	require.Error(t, err)
+	require.Nil(t, conf)
+	require.Contains(t, err.Error(), "unknown profile 'does-not-exist'")
+	require.Contains(t, err.Error(), "minimal")
+}
+
+func TestLoadGOCFLConfigWithProfile_InvalidName(t *testing.T) {
+	conf, err := LoadGOCFLConfigWithProfile("", "../default")
+	require.Error(t, err)
+	require.Nil(t, conf)
+	require.Contains(t, err.Error(), "invalid profile name")
+}

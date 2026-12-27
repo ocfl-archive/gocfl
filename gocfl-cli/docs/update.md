@@ -4,7 +4,9 @@ Updates an existing object in a Storage Root. If used with a serialized containe
 will be created.  
 Deduplication is enabled by default.
 
-The [default extension configs](../data/defaultextensions/object) are used for that.
+Embedded `data/defaults/` extension configs from the registered extension
+packages are used according to `[defaultextensions].object`. Use
+`--object-extension-folder` to load configs from disk instead.
 
 ```text
 PS C:\daten\go\dev\gocfl> ../bin/gocfl.exe update --help

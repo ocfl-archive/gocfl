@@ -4,7 +4,11 @@ The `create` command is a combination of the `init` and `add` commands in one st
 It's mainly used for single Object Storage Root in a serialized container (ZIP).   
 Deduplication is disabled by default.
 
-The [default extension configs](../data/defaultextensions/object) are used for that.
+Embedded `data/defaults/` extension configs from the registered extension
+packages are used according to `[defaultextensions].storageroot` and
+`[defaultextensions].object` (or the selected `--profile`). Use
+`--storageroot-extension-folder` / `--object-extension-folder` to load configs
+from disk instead.
 
 ```text
 PS C:\daten\go\dev\gocfl> ../bin/gocfl.exe create --help
@@ -37,6 +41,7 @@ Flags:
       --no-compress                                 do not compress data in zip file
   -i, --object-id string                            object id to update (required)
       --ocfl-version string                         ocfl version for new storage root (default "1.1")
+      --profile string                              built-in extension profile (default, full, minimal)
   -a, --user-address string                         user address for new object version (required)
   -u, --user-name string                            user name for new object version (required)
 

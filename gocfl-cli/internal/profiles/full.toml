@@ -1,0 +1,31 @@
+# Full profile enabling all common object extensions and parameters.
+
+[defaultextensions]
+storageroot = [
+    "initial",
+    "0004-hashed-n-tuple-storage-layout",
+    "0009-digest-algorithms",
+    "NNNN-gocfl-extension-manager",
+]
+object = [
+    "initial",
+    "0009-digest-algorithms",
+    "0011-direct-clean-path-layout",
+    "NNNN-gocfl-extension-manager",
+    "NNNN-content-subpath",
+    "NNNN-filesystem",
+    "NNNN-indexer",
+    "NNNN-thumbnail",
+]
+
+[indexer]
+enabled = true
+optimize = true
+
+[indexer.checksum]
+enabled = true
+digest = ["sha512"]
+
+[thumbnail]
+enabled = true
+background = "none"
