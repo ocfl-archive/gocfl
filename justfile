@@ -224,3 +224,151 @@ tag core extensions cli:
   }; \
   Write-Host ''; Write-Host "Created tags: $($tags -join ', ')"; \
   if ($committed) { Write-Host "Push with: git push origin HEAD $($tags -join ' ')" } else { Write-Host "Push with: git push origin $($tags -join ' ')" }
+
+# build gocfl with libvips and bundle required shared libraries into a zip under dist/
+[unix]
+build-vips-zip version="" include_modules="true":
+  @set -euo pipefail; \
+  if ! command -v go >/dev/null 2>&1 && [ -x /usr/local/go/bin/go ]; then \
+    export PATH="/usr/local/go/bin:$PATH"; \
+  fi; \
+  missing=(); \
+  for cmd in go gcc pkg-config zip; do \
+    command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd"); \
+  done; \
+  if ! pkg-config --exists vips 2>/dev/null; then \
+    missing+=("libvips-dev"); \
+  fi; \
+  if [ "${#missing[@]}" -gt 0 ]; then \
+    echo "Fehlende Abhängigkeiten: ${missing[*]}" >&2; \
+    echo "Unter Ubuntu/Debian/WSL installieren mit: sudo apt update && sudo apt install -y build-essential pkg-config libvips-dev zip" >&2; \
+    exit 1; \
+  fi; \
+  ver="{{version}}"; \
+  if [ -z "$ver" ]; then \
+    ver="$(git tag -l 'gocfl-cli/v*' --sort=-v:refname | head -n1 | sed 's|^gocfl-cli/||')"; \
+    ver="${ver:-dev}"; \
+  fi; \
+  os="$(go env GOOS)"; \
+  arch="$(go env GOARCH)"; \
+  out_name="gocfl_${ver}_${os}_${arch}_vips"; \
+  stage="dist/${out_name}"; \
+  zip_path="dist/${out_name}.zip"; \
+  rm -rf "$stage" "$zip_path"; \
+  mkdir -p "$stage/lib"; \
+  echo "=== Building gocfl (${ver}, ${os}/${arch}, vips) ==="; \
+  if [ "$os" = "linux" ]; then \
+    (cd gocfl-cli && CGO_ENABLED=1 go build -tags=vips -ldflags='-s -w -extldflags "-Wl,-rpath,$ORIGIN/lib"' -o "../${stage}/gocfl" ./gocfl); \
+  else \
+    (cd gocfl-cli && CGO_ENABLED=1 go build -tags=vips -ldflags='-s -w' -o "../${stage}/gocfl" ./gocfl); \
+  fi; \
+  collect_targets=("${stage}/gocfl"); \
+  if [ "{{include_modules}}" = "true" ]; then \
+    libdir="$(pkg-config --variable=libdir vips)"; \
+    moddir="$(find "$libdir" -maxdepth 1 -type d -name 'vips-modules-*' | head -n1 || true)"; \
+    if [ -n "$moddir" ]; then \
+      echo "=== Including vips modules from $moddir ==="; \
+      cp -rL "$moddir" "$stage/lib/"; \
+      while IFS= read -r -d '' mod; do \
+        collect_targets+=("$mod"); \
+      done < <(find "$moddir" -maxdepth 1 -type f -name '*.so*' -print0); \
+    fi; \
+  fi; \
+  echo "=== Collecting shared libraries ==="; \
+  if [ "$os" = "linux" ]; then \
+    for target in "${collect_targets[@]}"; do \
+      ldd "$target" | awk '/=> \// {print $3}'; \
+    done | sort -u | while IFS= read -r lib; do \
+      case "$(basename "$lib")" in \
+        libc.so*|libpthread.so*|libdl.so*|libm.so*|librt.so*|libresolv.so*|ld-linux*) ;; \
+        *) cp -L "$lib" "$stage/lib/" ;; \
+      esac; \
+    done; \
+  elif [ "$os" = "darwin" ]; then \
+    prefix="$(pkg-config --variable=prefix vips)"; \
+    otool -L "${stage}/gocfl" | awk 'NR>1 {print $1}' | grep -E "^(${prefix}|/opt/homebrew|/usr/local)" | while IFS= read -r lib; do \
+      cp -L "$lib" "$stage/lib/" || true; \
+    done; \
+  fi; \
+  echo "=== Creating ${zip_path} ==="; \
+  (cd dist && zip -r -q "${out_name}.zip" "${out_name}"); \
+  rm -rf "$stage"; \
+  echo "Done: ${zip_path}"
+
+# build gocfl with libvips inside WSL (Linux) and bundle required shared libraries into a zip under dist/
+[windows]
+build-vips-zip-wsl version="" include_modules="true":
+  @wsl -- bash -lc "just build-vips-zip '{{version}}' '{{include_modules}}'"
+
+# build gocfl with libvips and bundle required DLLs into a zip under dist/
+[windows]
+build-vips-zip version="" include_modules="true":
+  @$ErrorActionPreference = 'Stop'; \
+  $ver = '{{version}}'; \
+  if (-not $ver) { \
+    $t = git tag -l 'gocfl-cli/v*' --sort=-v:refname | Select-Object -First 1; \
+    if ($t) { $ver = $t -replace '^gocfl-cli/', '' } else { $ver = 'dev' }; \
+  }; \
+  $os = (go env GOOS).Trim(); \
+  $arch = (go env GOARCH).Trim(); \
+  $outName = "gocfl_${ver}_${os}_${arch}_vips"; \
+  $stage = Join-Path 'dist' $outName; \
+  $zipPath = Join-Path 'dist' "${outName}.zip"; \
+  if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }; \
+  if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }; \
+  New-Item -ItemType Directory -Path $stage -Force | Out-Null; \
+  Write-Host "=== Building gocfl ($ver, $os/$arch, vips) ==="; \
+  $oldCgo = $env:CGO_ENABLED; \
+  $env:CGO_ENABLED = '1'; \
+  $exePath = Join-Path (Resolve-Path $stage).Path 'gocfl.exe'; \
+  Push-Location gocfl-cli; \
+  try { \
+    go build -tags=vips '-ldflags=-s -w' -o $exePath ./gocfl; \
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; \
+  } finally { \
+    Pop-Location; \
+    if ($null -eq $oldCgo) { Remove-Item Env:CGO_ENABLED -ErrorAction SilentlyContinue } else { $env:CGO_ENABLED = $oldCgo }; \
+  }; \
+  $rawPrefix = (pkg-config --variable=prefix vips); \
+  if ($LASTEXITCODE -ne 0 -or -not $rawPrefix) { Write-Error 'pkg-config could not locate vips'; exit 1 }; \
+  $prefix = (Resolve-Path $rawPrefix.Trim()).Path; \
+  $binDir = Join-Path $prefix 'bin'; \
+  $startFiles = @($exePath); \
+  if ('{{include_modules}}' -eq 'true') { \
+    $modDir = Get-ChildItem (Join-Path $prefix 'lib') -Directory -Filter 'vips-modules-*' -ErrorAction SilentlyContinue | Select-Object -First 1; \
+    if ($modDir) { \
+      Write-Host "=== Including vips modules ($($modDir.Name)) ==="; \
+      $modDest = Join-Path (Join-Path $stage 'lib') $modDir.Name; \
+      New-Item -ItemType Directory -Path $modDest -Force | Out-Null; \
+      $mods = Get-ChildItem $modDir.FullName -Filter '*.dll'; \
+      foreach ($m in $mods) { \
+        Copy-Item -LiteralPath $m.FullName -Destination $modDest -Force; \
+        $startFiles += $m.FullName; \
+      }; \
+    }; \
+  }; \
+  Write-Host "=== Collecting DLLs from $binDir ==="; \
+  $visited = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase); \
+  $queue = [System.Collections.Generic.Queue[string]]::new(); \
+  foreach ($f in $startFiles) { $queue.Enqueue($f) }; \
+  while ($queue.Count -gt 0) { \
+    $cur = $queue.Dequeue(); \
+    foreach ($line in (objdump -p $cur 2>$null)) { \
+      if ($line -match 'DLL Name:\s*(.+)$') { \
+        $name = $Matches[1].Trim(); \
+        $cand = Join-Path $binDir $name; \
+        if ((Test-Path -LiteralPath $cand) -and $visited.Add($name)) { \
+          $queue.Enqueue($cand); \
+        }; \
+      }; \
+    }; \
+  }; \
+  foreach ($dll in $visited) { \
+    Copy-Item -LiteralPath (Join-Path $binDir $dll) -Destination $stage -Force; \
+  }; \
+  Write-Host "Copied $($visited.Count) DLLs"; \
+  Write-Host "=== Creating $zipPath ==="; \
+  Compress-Archive -Path $stage -DestinationPath $zipPath -Force; \
+  Remove-Item -LiteralPath $stage -Recurse -Force; \
+  $sizeMb = [math]::Round((Get-Item -LiteralPath $zipPath).Length / 1MB, 1); \
+  Write-Host "Done: $zipPath ($sizeMb MB)"
