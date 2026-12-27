@@ -10,7 +10,7 @@
 #Region="%%GOCFL_S3_REGION%%"
 
 [AES]
-Enable=false
+Enabled=false
 KeepassFile="c:/temp/test.kdbx"
 KeepassEntry="keepass2://test.kdbx/Root/gocfl/test"
 KeepassKey="%%GOCFL_KEEPASS_KEY%%"
@@ -189,7 +189,7 @@ enabled = true
 # Thumbnail
 #
 [Thumbnail]
-Enable=true
+Enabled=true
 Background="none"
 
 [Thumbnail.Function.CR2]
@@ -232,7 +232,7 @@ Mime = ["video/.+"]
 #
 [Migration]
 # --with-migration
-Enable=true
+Enabled=true
 
 [Migration.Function.CR2]
 ID = "CR2#01"

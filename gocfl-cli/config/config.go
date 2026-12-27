@@ -47,7 +47,7 @@ type UpdateConfig struct {
 }
 
 type AESConfig struct {
-	Enable       bool            `toml:"enable"`
+	Enabled      bool            `toml:"enabled"`
 	Key          types.EnvString `toml:"key"`
 	KeepassFile  types.Path      `toml:"keepassfile"`
 	KeepassEntry types.EnvString `toml:"keepassentry"`

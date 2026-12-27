@@ -81,7 +81,7 @@ func isEmpty(name string) (bool, error) {
 
 func doCreateConf(cmd *cobra.Command) error {
 	if b, ok := getFlagBool(cmd, "encrypt-aes"); ok {
-		conf.AES.Enable = b
+		conf.AES.Enabled = b
 	}
 	if str := getFlagString(cmd, "aes-key"); str != "" {
 		if err := conf.AES.Key.UnmarshalText(([]byte)(str)); err != nil {
@@ -184,7 +184,7 @@ func doCreate(cmd *cobra.Command, args []string) error {
 
 	var _destFS fs.FS
 	if isZip {
-		if conf.AES.Enable {
+		if conf.AES.Enabled {
 			var keyURI string
 			var client registry.KMSClient
 			if conf.AES.Key != "" {

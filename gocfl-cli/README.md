@@ -141,8 +141,8 @@ object = [
 ```
 
 Providing the additional tools are configured correctly, and the respective
-feature is enabled in the config (e.g. `enabled = true` under `[indexer]` or
-`[thumbnail]`, or `enable = true` under `[migration]`), they will run during
+feature is enabled in the config (e.g. `enabled = true` under `[indexer]`,
+`[thumbnail]`, or `[migration]`), they will run during
 GOCFL activities such as `add`.
 
 ## GOCFL Functionality

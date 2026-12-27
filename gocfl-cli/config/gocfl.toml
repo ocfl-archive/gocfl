@@ -168,7 +168,7 @@ Format = "json"
 Output = ""
 
 [Thumbnail]
-Enable=true
+Enabled=true
 Background="none"
 
 [Thumbnail.Function.CR2]
@@ -208,7 +208,7 @@ Mime = "video/.+"
 
 [Migration]
 # --with-migration
-Enable=true
+Enabled=true
 
 [Migration.Function.CR2]
 ID = "CR2#01"
@@ -275,7 +275,7 @@ Pronoms = "fmt/14,fmt/15,fmt/16,fmt/17,fmt/18,fmt/19,fmt/20,fmt/276,fmt/95,fmt/3
 
 [Indexer]
 # --with-indexer
-Enable=true
+Enabled=true
 # Enable this, if there are problem detecting length of audio files with ffmpeg
 LocalCache=true
 

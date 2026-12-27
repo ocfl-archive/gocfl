@@ -24,7 +24,7 @@ level = "INFO"
 #Region="%%GOCFL_S3_REGION%%"
 
 [aes]
-enable=false
+enabled=false
 
 [test]
 fixturepath = "../fixtures/1.1/bad-objects"
@@ -152,4 +152,4 @@ background="none"
 #
 [migration]
 # --with-migration
-enable=false
+enabled=false
