@@ -106,5 +106,3 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 )
-
-replace github.com/ocfl-archive/gocfl/gocfl-core => ../gocfl-core

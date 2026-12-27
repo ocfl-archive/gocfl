@@ -81,9 +81,3 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 )
-
-// The optional module and the core API must be released together.
-replace (
-	github.com/ocfl-archive/gocfl/gocfl-core => ../../gocfl-core
-	github.com/ocfl-archive/gocfl/gocfl-extensions => ..
-)

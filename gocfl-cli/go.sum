@@ -180,6 +180,12 @@ github.com/ocfl-archive/error v1.0.5 h1:nPidx9HBSiViSDZHfVY8nIabBeOSO5vLFOcUMgt7
 github.com/ocfl-archive/error v1.0.5/go.mod h1:vOwIAdG34QlD9ExXUXu8QSywUKIIMN31ykQ2U0LvOMs=
 github.com/ocfl-archive/filesystem v1.0.23 h1:gNUtzftJxdKBiZqlhSqz5z0CYfdQuNWHmCe5Jmf9WcY=
 github.com/ocfl-archive/filesystem v1.0.23/go.mod h1:9SFBjy9WORCqCeDYauumoi6inWLPOirkaO7Wl0V3ffw=
+github.com/ocfl-archive/gocfl/gocfl-core v0.0.2 h1:T6mjzalnDCuVB+6rMiQThpI4Dv4K17zgKiPqa0GB988=
+github.com/ocfl-archive/gocfl/gocfl-core v0.0.2/go.mod h1:+Jlqqteh0WnkPXdilE+9vu+wU+LACqX/lg9AWpabBSg=
+github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.5 h1:y/rnlEifN9CwyU6b025ZogKBNr7OsgCAV4pbB9tBPzI=
+github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.5/go.mod h1:TnoSdvxESFhBchUajwzwcPEsxJqN5atqE3mlyUo5FE4=
+github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.0-20261227183949-128de7738b29 h1:pVkmmOgoIlOC4CFzAbwWN4S+Y+WtWp6K6R6bvITMDMg=
+github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.0-20261227183949-128de7738b29/go.mod h1:W4mRhQ4Y1CZC9Eag/huuYO9k8UmcEr5NDWju9p+Wqpc=
 github.com/ocfl-archive/indexer/govips/v3 v3.0.55 h1:7cUnApuldJWMWc4gYzPZ4mDI+z+bU4AApZtNvWRizF4=
 github.com/ocfl-archive/indexer/govips/v3 v3.0.55/go.mod h1:02FAFFmiU+/cCw3D9q/bDxPJQ5TTEZNLQCgsDk2nEvg=
 github.com/ocfl-archive/indexer/v3 v3.0.55 h1:g3eTwn4tOzUGzKi/Rac4tjFiJ3G8OvDNv/yEhDZlh5U=
