@@ -53,7 +53,8 @@ helpful. It is an aid to reporting as well as to preservation management.
         * **siegfried:** mimetype and pronom recognition using [Siegfried](https://www.itforarchivists.com/siegfried/) 
           library.
         * **ffprobe:** [ffmpeg](https://ffmpeg.org/) for audio/video metadata extraction
-        * **identify:** [Image Magick](https://imagemagick.org/) for image metadata extraction
+        * **identify:** [ImageMagick](https://imagemagick.org/) (default) or optional [`govips`](https://github.com/davidbyttow/govips) (`libvips`) for image metadata extraction (see [README.md](README.md#optional-govips-libvips-support))
+        * **exif:** pure-Go EXIF metadata extraction for JPEG, TIFF, PNG, and WebP images (see [README.md](README.md#exif-action))
         * **tika:** [Tika](https://tika.apache.org/) for metadata extraction of office files, pdf etc.
         * **fulltext:** [Tika](https://tika.apache.org/) for fulltext extraction of pdf files
         * **yarax:** [YARA-X](https://virustotal.github.io/yara-x/) rule matching and metadata extraction (optional module import, CGO, `yarax` build tag and native library required; see [YARA-X action documentation](https://github.com/ocfl-archive/indexer/blob/v3.0.52/docs/actions/yarax.md))
@@ -102,11 +103,40 @@ The core Indexer `v3.0.52` release and the optional `yarax` module are separate 
 
 For supported rule formats, configuration fields, result structure and further setup details, see the [Indexer YARA-X action documentation](https://github.com/ocfl-archive/indexer/blob/v3.0.52/docs/actions/yarax.md).
 
-## Procedure (tbd.)
+## Procedure
 
-Every entry whithin the [OCFL Object Manifest](https://ocfl.io/1.1/spec/#manifest) 
-is represented by a JSON line in a file called  `indexer_<version>.jsonl[.gz|.br]`.
-Since this file is immutable, every version of the ocfl object gets its own indexer file.
+Every entry within the [OCFL Object Manifest](https://ocfl.io/1.1/spec/#manifest) that is processed during object ingestion or update is represented by a JSON line in a file called `indexer_<version>.jsonl[.gz|.br]`. Since this file is immutable, every version of the OCFL object receives its own indexer file.
+
+The following steps define how the extension processes content files and manages the resulting technical metadata:
+
+1. **Configuration validation:**
+   * All entries in `actions` are normalized to lowercase and validated against the list of supported actions. An unknown action MUST result in an error.
+   * If `compress` is empty or omitted, it defaults to `none`. Otherwise, it is normalized to lowercase and MUST be one of `none`, `gzip`, or `brotli`; any other value MUST result in an error.
+
+2. **Streaming and indexing during ingest/update:**
+   * For each content file streamed into the current OCFL head version, the extension requires an initialized indexer service and executes the configured `actions` against the file content (either directly on the input stream or via a temporary local copy when file-based access is enabled).
+   * If indexing produces a non-null result, a single newline-delimited JSON (JSONL) entry is constructed with the following fields:
+     * `path`: the forward-slash-normalized OCFL manifest path of the content file (`<version>/content/...`).
+     * `indexer`: the technical metadata object returned by the indexer service.
+   * Each JSONL entry is appended to a version-scoped buffer keyed by the current OCFL head version identifier.
+
+3. **Finalization and storage:**
+   * After all content files of the version have been processed, if no entries were buffered for the current head version, no output file is written.
+   * Otherwise, the buffered JSONL content is written according to the configured `compress` setting:
+     * `none`: uncompressed (`indexer_<version>.jsonl`)
+     * `gzip`: gzip-compressed (`indexer_<version>.jsonl.gz`)
+     * `brotli`: brotli-compressed (`indexer_<version>.jsonl.br`)
+   * The output file is placed according to `storageType` (evaluated case-insensitively on write) and `storageName`:
+     * `area`: within the area path resolved via the `NNNN-content-subpath` extension for `storageName` (`<version>/content/<areaPath>/indexer_<version>.jsonl[.gz|.br]`), recorded in the version manifest.
+     * `path`: within the `storageName` subfolder under the object's `content` area (`<version>/content/<storageName>/indexer_<version>.jsonl[.gz|.br]`), recorded in the version manifest.
+     * `extension`: within the extension directory (`extensions/NNNN-indexer/<storageName>/indexer_<version>.jsonl[.gz|.br]`), outside the versioned content directory.
+     * Any unsupported `storageType` MUST result in an error.
+
+4. **Metadata retrieval:**
+   * When reading metadata for an OCFL object, each finalized version (excluding versions still in creation) is inspected in order.
+   * The JSONL payload for a version is obtained from the in-memory buffer if present, or read and decompressed from the corresponding `indexer_<version>.jsonl[.gz|.br]` file resolved via `storageType`, `storageName`, and `compress`.
+   * Each JSON line is unmarshaled into `path` and `indexer`, and the `indexer` result is mapped to the content file's digest using the OCFL object manifest.
+   * If obfuscation is applied to a result, its `metadata` and `errors` fields are cleared while leaving the remaining fields intact.
 
 ## Examples
 
