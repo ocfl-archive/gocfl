@@ -18,7 +18,7 @@ require (
 	github.com/ocfl-archive/filesystem v1.0.23
 	github.com/ocfl-archive/gocfl/gocfl-core v0.0.2
 	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.5
-	github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.0-20261227183949-128de7738b29
+	github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.1
 	github.com/ocfl-archive/indexer/govips/v3 v3.0.55
 	github.com/ocfl-archive/indexer/v3 v3.0.55
 	github.com/rs/zerolog v1.35.1
