@@ -1,0 +1,93 @@
+//go:build cgo && govips
+
+package govips
+
+import (
+	"io"
+	"strings"
+	"sync"
+
+	"emperror.dev/errors"
+	"github.com/davidbyttow/govips/v2/vips"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
+)
+
+var vipsStartupOnce sync.Once
+
+func ensureVipsStarted() {
+	vipsStartupOnce.Do(func() {
+		vips.Startup(nil)
+	})
+}
+
+// GenerateThumbnail creates a resized PNG or JPEG thumbnail from reader using libvips via govips.
+func GenerateThumbnail(reader io.Reader, targetExt string, width, height uint64, logger ocfllogger.OCFLLogger) ([]byte, error) {
+	ext := strings.ToLower(strings.TrimPrefix(targetExt, "."))
+	switch ext {
+	case "png", "jpeg", "jpg":
+	default:
+		return nil, errors.Errorf("unsupported target image format '%s'", targetExt)
+	}
+	if width == 0 || height == 0 {
+		return nil, errors.Errorf("invalid thumbnail dimensions %dx%d", width, height)
+	}
+
+	data, err := io.ReadAll(reader)
+	if err != nil {
+		return nil, errors.Wrap(err, "cannot read image stream")
+	}
+
+	ensureVipsStarted()
+	img, err := vips.NewImageFromBuffer(data)
+	if err != nil {
+		return nil, errors.Wrap(err, "govips failed to load image stream")
+	}
+	defer img.Close()
+
+	srcWidth := img.Width()
+	srcHeight := img.Height()
+	if srcWidth <= 0 || srcHeight <= 0 {
+		return nil, errors.New("image has zero size")
+	}
+
+	if logger != nil {
+		logger.Info().Msgf("image format: %s, size: %d x %d", img.Format().FileExt(), srcWidth, srcHeight)
+	}
+
+	rectAspect := float64(srcWidth) / float64(srcHeight)
+	thumbAspect := float64(width) / float64(height)
+	var scale float64
+	if rectAspect > thumbAspect {
+		scale = float64(width) / float64(srcWidth)
+	} else {
+		scale = float64(height) / float64(srcHeight)
+	}
+
+	if err := img.Resize(scale, vips.KernelLanczos3); err != nil {
+		return nil, errors.Wrap(err, "cannot resize image")
+	}
+
+	var imgBytes []byte
+	switch ext {
+	case "png":
+		imgBytes, _, err = img.ExportPng(vips.NewPngExportParams())
+	case "jpeg", "jpg":
+		imgBytes, _, err = img.ExportJpeg(vips.NewJpegExportParams())
+	}
+	if err != nil {
+		return nil, errors.Wrapf(err, "cannot export thumbnail as '%s'", ext)
+	}
+
+	return imgBytes, nil
+}
+
+func init() {
+	err := ext_NNNN_thumbnail.RegisterImageThumbnailProvider(ext_NNNN_thumbnail.ImageThumbnailProvider{
+		ID:        "internal govips",
+		Thumbnail: GenerateThumbnail,
+	})
+	if err != nil {
+		panic(err)
+	}
+}

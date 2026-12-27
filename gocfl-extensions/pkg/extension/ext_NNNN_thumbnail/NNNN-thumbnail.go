@@ -90,6 +90,8 @@ func NewThumbnail(thumb *engine) *Thumbnail {
 		counter:         map[string]int64{},
 		streamInfo:      map[string]map[string]*ThumbnailResult{},
 		streamImg:       map[string]map[string]image.Image{},
+		streamBytes:     map[string]map[string][]byte{},
+		streamID:        map[string]map[string]string{},
 	}
 	//	sl.writer = brotli.NewWriter(sl.buffer)
 	if thumb != nil {
@@ -145,6 +147,8 @@ type Thumbnail struct {
 	counter     map[string]int64
 	streamInfo  map[string]map[string]*ThumbnailResult
 	streamImg   map[string]map[string]image.Image
+	streamBytes map[string]map[string][]byte
+	streamID    map[string]map[string]string
 }
 
 func (thumb *Thumbnail) WithLogger(logger ocfllogger.OCFLLogger) extensiontypes.Extension {

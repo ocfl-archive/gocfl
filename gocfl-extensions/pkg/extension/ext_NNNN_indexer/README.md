@@ -87,7 +87,7 @@ CGO_ENABLED=1 go build -tags=govips ...
 
 If `libvips` is installed outside standard paths, set `PKG_CONFIG_PATH` during the build and `LD_LIBRARY_PATH` (Linux) / `DYLD_LIBRARY_PATH` (macOS) at runtime.
 
-> **Build tags:** The indexer `govips` module uses `-tags=govips`, while the `NNNN-thumbnail` extension uses `-tags=vips`. To combine optional features in one build, pass comma-separated tags (e.g. `-tags=govips,yarax` or `-tags=govips,vips`).
+> **Build tags:** Both the indexer `govips` module and the `NNNN-thumbnail` `govips` module use `-tags=govips` with `CGO_ENABLED=1`. To combine optional features in one build, pass comma-separated tags (e.g. `-tags=govips,yarax`).
 
 #### 3. Configuration
 

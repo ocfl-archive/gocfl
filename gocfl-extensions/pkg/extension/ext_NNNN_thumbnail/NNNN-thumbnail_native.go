@@ -1,8 +1,9 @@
-//go:build (!(imagick && !vips) && !(!imagick && vips)) || !cgo
+//go:build !imagick || !cgo
 
 package ext_NNNN_thumbnail
 
 import (
+	"bytes"
 	"fmt"
 	"image"
 	"image/jpeg"
@@ -44,6 +45,30 @@ func (thumb *Thumbnail) StreamObject(object object.VersionWriter, reader io.Read
 		return nil
 	}
 	//ext := filepath.Ext(stateFiles[0])
+
+	if provider := registeredImageThumbnailProvider(); provider != nil {
+		imgBytes, err := provider.Thumbnail(reader, strings.ToLower(thumb.ThumbnailConfig.Ext), thumb.Width, thumb.Height, thumb.logger)
+		if err != nil {
+			thumb.logger.Info().Msgf("cannot create thumbnail for image '%s' via provider '%s': %v", stateFiles[0], provider.ID, err)
+			return nil
+		}
+		if len(imgBytes) == 0 {
+			return nil
+		}
+		if _, ok := thumb.streamBytes[head.String()]; !ok {
+			thumb.streamBytes[head.String()] = map[string][]byte{}
+		}
+		if _, ok := thumb.streamID[head.String()]; !ok {
+			thumb.streamID[head.String()] = map[string]string{}
+		}
+		thumb.streamBytes[head.String()][infoName] = imgBytes
+		providerID := provider.ID
+		if providerID == "" {
+			providerID = "internal govips"
+		}
+		thumb.streamID[head.String()][infoName] = providerID
+		return nil
+	}
 
 	img, format, err := image.Decode(reader)
 	if err != nil {
@@ -141,6 +166,35 @@ func (thumb *Thumbnail) AddFileAfter(versionWriter object.VersionWriter, _ fs.FS
 	}
 	infoName := internalPath // fmt.Sprintf("%s/content/%s", head, dest)
 	if _, ok := thumb.streamInfo[head.String()]; !ok {
+		return nil
+	}
+	if imgBytes, ok := thumb.streamBytes[head.String()][infoName]; ok {
+		providerID := thumb.streamID[head.String()][infoName]
+		if providerID == "" {
+			providerID = "internal govips"
+		}
+		defer func() {
+			delete(thumb.streamBytes[head.String()], infoName)
+			delete(thumb.streamID[head.String()], infoName)
+		}()
+		fsys := versionWriter.GetFS()
+		if fsys == nil {
+			return errors.New("no filesystem set")
+		}
+		thumb.counter[head.String()]++
+		targetFile, thumbDigest, err := thumb.storeThumbnail(versionWriter, head, io.NopCloser(bytes.NewReader(imgBytes)))
+		if err != nil {
+			return errors.Wrap(err, "cannot store thumbnail")
+		}
+		thumb.logger.Info().Msgf("thumbnail stored: %s", targetFile)
+		ml := &ThumbnailResult{
+			Filename:    targetFile,
+			Ext:         thumb.ThumbnailConfig.Ext,
+			Error:       "",
+			ID:          providerID,
+			ThumbDigest: thumbDigest,
+		}
+		thumb.streamInfo[head.String()][infoName] = ml
 		return nil
 	}
 	newImg, ok := thumb.streamImg[head.String()][infoName]
