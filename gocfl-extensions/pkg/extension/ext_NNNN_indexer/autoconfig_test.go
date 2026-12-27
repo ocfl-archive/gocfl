@@ -81,3 +81,60 @@ func TestIndexerAutoconfig(t *testing.T) {
 		t.Errorf("expected warning notice for tika, got: %+v", res.Notices)
 	}
 }
+
+func TestIndexerAutoconfigGoVips(t *testing.T) {
+	// Ensure CLI probes would fail if executed.
+	detectprg.DefaultDetector.ClearCache()
+	detectprg.DefaultDetector.RegisterProgram(detectprg.ProgramMagickConvert, detectprg.ProgramDef{
+		Name:   []string{"non_existing_convert_mock"},
+		Param:  []string{"-version"},
+		Result: regexp.MustCompile(`.*`),
+	})
+	detectprg.DefaultDetector.RegisterProgram(detectprg.ProgramMagickIdentify, detectprg.ProgramDef{
+		Name:   []string{"non_existing_identify_mock"},
+		Param:  []string{"-version"},
+		Result: regexp.MustCompile(`.*`),
+	})
+
+	conf := &ironmaiden.Config{
+		ImageMagick: ironmaiden.ConfigImageMagick{
+			Enabled: true,
+		},
+	}
+
+	mini, notices, err := autoconfigWithNotices(conf, nil)
+	if err != nil {
+		t.Fatalf("autoconfigWithNotices failed: %v", err)
+	}
+
+	if hasGoVips {
+		if !conf.ImageMagick.Enabled {
+			t.Errorf("expected ImageMagick.Enabled to stay true when govips is enabled")
+		}
+		if mini["imagemagick.enabled"] != true {
+			t.Errorf("expected miniConfig[imagemagick.enabled] to be true, got: %v", mini["imagemagick.enabled"])
+		}
+		foundInfo := false
+		for _, n := range notices {
+			if n.Component == "imagemagick" && n.Level == "info" {
+				foundInfo = true
+			}
+		}
+		if !foundInfo {
+			t.Errorf("expected info notice for imagemagick/govips, got: %+v", notices)
+		}
+	} else {
+		if conf.ImageMagick.Enabled {
+			t.Errorf("expected ImageMagick.Enabled to be false when govips is disabled and CLI binaries are missing")
+		}
+		foundWarn := false
+		for _, n := range notices {
+			if n.Component == "imagemagick" && n.Level == "warning" {
+				foundWarn = true
+			}
+		}
+		if !foundWarn {
+			t.Errorf("expected warning notice for missing imagemagick, got: %+v", notices)
+		}
+	}
+}

@@ -94,40 +94,52 @@ func autoconfigWithNotices(conf *ironmaiden.Config, logger ocfllogger.OCFLLogger
 	}
 
 	if conf.ImageMagick.Enabled {
-		var missing []string
-		if convertpath, ok := detectprg.CheckProgram(detectprg.ProgramMagickConvert, conf.ImageMagick.Convert); ok {
-			conf.ImageMagick.Convert = convertpath
-		} else {
-			conf.ImageMagick.Enabled = false
-			missing = append(missing, "convert")
-		}
-		if identifypath, ok := detectprg.CheckProgram(detectprg.ProgramMagickIdentify, conf.ImageMagick.Identify); ok {
-			conf.ImageMagick.Identify = identifypath
-		} else {
-			conf.ImageMagick.Enabled = false
-			missing = append(missing, "identify")
-		}
-		if !conf.ImageMagick.Enabled {
+		if hasGoVips {
 			if logger != nil {
-				logger.Info().Msg("ImageMagick disabled - tool not found")
-			}
-			hint := "install ImageMagick or configure indexer.imagemagick.convert and indexer.imagemagick.identify"
-			if len(missing) > 0 {
-				hint = "missing: " + missing[0]
-				for _, m := range missing[1:] {
-					hint += ", " + m
-				}
+				logger.Info().Msg("govips enabled - skipping ImageMagick CLI probe for identify")
 			}
 			notices = append(notices, extensiontypes.ConfigNotice{
-				Level:     extensiontypes.NoticeWarning,
+				Level:     extensiontypes.NoticeInfo,
 				Component: "imagemagick",
-				Message:   "ImageMagick disabled - tool not found",
-				Hint:      hint,
+				Message:   "identify action uses in-process govips backend - skipping ImageMagick CLI probe",
 			})
+			miniConfig["imagemagick.enabled"] = conf.ImageMagick.Enabled
+		} else {
+			var missing []string
+			if convertpath, ok := detectprg.CheckProgram(detectprg.ProgramMagickConvert, conf.ImageMagick.Convert); ok {
+				conf.ImageMagick.Convert = convertpath
+			} else {
+				conf.ImageMagick.Enabled = false
+				missing = append(missing, "convert")
+			}
+			if identifypath, ok := detectprg.CheckProgram(detectprg.ProgramMagickIdentify, conf.ImageMagick.Identify); ok {
+				conf.ImageMagick.Identify = identifypath
+			} else {
+				conf.ImageMagick.Enabled = false
+				missing = append(missing, "identify")
+			}
+			if !conf.ImageMagick.Enabled {
+				if logger != nil {
+					logger.Info().Msg("ImageMagick disabled - tool not found")
+				}
+				hint := "install ImageMagick or configure indexer.imagemagick.convert and indexer.imagemagick.identify"
+				if len(missing) > 0 {
+					hint = "missing: " + missing[0]
+					for _, m := range missing[1:] {
+						hint += ", " + m
+					}
+				}
+				notices = append(notices, extensiontypes.ConfigNotice{
+					Level:     extensiontypes.NoticeWarning,
+					Component: "imagemagick",
+					Message:   "ImageMagick disabled - tool not found",
+					Hint:      hint,
+				})
+			}
+			miniConfig["imagemagick.enabled"] = conf.ImageMagick.Enabled
+			miniConfig["imagemagick.identify"] = conf.ImageMagick.Identify
+			miniConfig["imagemagick.convert"] = conf.ImageMagick.Convert
 		}
-		miniConfig["imagemagick.enabled"] = conf.ImageMagick.Enabled
-		miniConfig["imagemagick.identify"] = conf.ImageMagick.Identify
-		miniConfig["imagemagick.convert"] = conf.ImageMagick.Convert
 	}
 
 	if conf.Tika.Enabled {

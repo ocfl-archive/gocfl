@@ -90,7 +90,7 @@ The extension's object configuration must include:
 The application must also import the optional provider:
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/yarax"
+import _ "github.com/ocfl-archive/indexer/yarax/v3"
 ```
 
 Then compile with CGO enabled and the `yarax` build tag:

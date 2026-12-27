@@ -39,6 +39,34 @@ func formatScriptCommand(goos, script, scriptPath, fnCommand string) string {
 	return "bash -c " + quoteShellArg(quoteShellArg(scriptPath)+args)
 }
 
+func usesGoVips() bool {
+	return hasGoVips || registeredImageThumbnailProvider() != nil
+}
+
+func removeImageMagickFunctions(conf *ConfigThumbnail, logger zLogger.ZLogger) []extensiontypes.ConfigNotice {
+	if !usesGoVips() || conf == nil {
+		return nil
+	}
+	var removed []string
+	for key := range conf.Function {
+		if strings.EqualFold(key, "Images") || strings.EqualFold(key, "CR2") {
+			delete(conf.Function, key)
+			removed = append(removed, key)
+		}
+	}
+	if len(removed) == 0 {
+		return nil
+	}
+	if logger != nil {
+		logger.Info().Msg("govips enabled - skipping ImageMagick-based image thumbnail functions")
+	}
+	return []extensiontypes.ConfigNotice{{
+		Level:     extensiontypes.NoticeInfo,
+		Component: "govips",
+		Message:   "govips enabled - skipping ImageMagick-based image thumbnail functions",
+	}}
+}
+
 // Autoconfig decodes the embedded thumbnail.toml definition and filters configured functions
 // against the software detected on the host. It does not extract scripts to disk.
 func Autoconfig(conf *ConfigThumbnail, scripts map[string]string, logger zLogger.ZLogger) (types.MiniConfig, error) {
@@ -63,6 +91,7 @@ func autoconfigWithNotices(conf *ConfigThumbnail, scripts map[string]string, log
 	if _, err := toml.Decode(thumbnaildata.ThumbnailConfigString, conf); err != nil {
 		logger.Fatal().Err(err).Msg("cannot decode internal:thumbnail/thumbnail.toml")
 	}
+	notices = append(notices, removeImageMagickFunctions(conf, logger)...)
 	for key, fn := range conf.Function {
 		if !SWAvailable(fn.Command, prgs, logger) {
 			logger.Info().Msgf("removing function %s", key)
@@ -129,6 +158,7 @@ func initConfigWithNotices(conf *ConfigThumbnail, scriptFolder string, logger zL
 			Hint:      err.Error(),
 		})
 	}
+	notices = append(notices, removeImageMagickFunctions(conf, logger)...)
 	/*
 		for key, fn := range newConf.Function {
 			conf.Function[key] = fn

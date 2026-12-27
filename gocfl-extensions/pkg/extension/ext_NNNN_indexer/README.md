@@ -30,7 +30,7 @@ YARA-X is optional. The standard build, including Windows builds, does not need 
 To enable scanning, configure rules in the indexer service and add `yarax` to the `actions` list in the `NNNN-indexer` object configuration. The application must also import the optional provider for side effects:
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/yarax"
+import _ "github.com/ocfl-archive/indexer/yarax/v3"
 ```
 
 Then compile with CGO and the `yarax` build tag, and make the native `yara_x_capi` library available through `pkg-config`:
@@ -45,7 +45,7 @@ See the [Indexer YARA-X action documentation](https://github.com/ocfl-archive/in
 
 ### Optional `govips` (`libvips`) Support
 
-The `identify` action uses the ImageMagick CLI (`engine: "imagemagick"`) by default. An optional in-process implementation backed by [`govips`](https://github.com/davidbyttow/govips) (`libvips`, `engine: "govips"`) is provided by the separate Go module `github.com/ocfl-archive/indexer/v3/govips`. Standard builds do not require `libvips`, CGO, or the optional module.
+The `identify` action uses the ImageMagick CLI (`engine: "imagemagick"`) by default. An optional in-process implementation backed by [`govips`](https://github.com/davidbyttow/govips) (`libvips`, `engine: "govips"`) is provided by the separate Go module `github.com/ocfl-archive/indexer/govips/v3`. Standard builds do not require `libvips`, CGO, or the optional module.
 
 #### 1. Native Prerequisites
 
@@ -67,16 +67,16 @@ pkg-config --modversion vips
 Add matching versions of the core indexer module and the optional `govips` module:
 
 ```bash
-go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
-go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
+go get github.com/ocfl-archive/indexer/v3@v3.0.55
+go get github.com/ocfl-archive/indexer/govips/v3@v3.0.55
 ```
 
-The core indexer module and the nested `govips` module are versioned separately. The `v3.0.54` tag currently referenced in `gocfl-extensions/go.mod` does not yet include the `govips` module, and no `govips/*` release tag was found when this documentation was updated. Use a matching published version when available, or include the module from a local workspace (`go work use ...` / `replace`).
+The core indexer module and the nested `govips` module are versioned separately (matching releases are available starting with `v3.0.55`).
 
 Import the optional provider for side effects in your application's `main` package (or the package that initializes the indexer) so its `init()` function registers it via `indexer.RegisterImageMagickActionProvider`:
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/govips"
+import _ "github.com/ocfl-archive/indexer/govips/v3"
 ```
 
 Then compile with CGO enabled and the `govips` build tag:
@@ -117,7 +117,7 @@ online = true
 | `govips` imported, with `CGO_ENABLED=1`, `-tags=govips`, and `libvips` | Skipped | Uses in-process `govips`/`libvips` (`engine: "govips"`) |
 
 - **Silent fallback:** Unlike `yarax` (which returns `ErrYaraXCgoRequired` when enabled without a registered provider), a missing `govips` provider does **not** return an error. If the blank import, `CGO_ENABLED=1`, or `-tags=govips` is missing, `NewActionIdentifyV2` silently falls back to the ImageMagick CLI backend. Confirm activation by checking `metadata.identify.engine == "govips"` in the output.
-- **`Autoconfig` / `OptimizeConfig`:** When `conf.ImageMagick.Enabled` is `true`, `ext_NNNN_indexer.Autoconfig` still probes for the `convert` and `identify` executables and sets `ImageMagick.Enabled = false` if either binary is missing. Do not rely on `Autoconfig` (or the deprecated `util.OptimizeConfig` in the indexer module) when running with `govips` without ImageMagick installed.
+- **`Autoconfig` / `OptimizeConfig`:** When built with `cgo && govips`, `ext_NNNN_indexer.Autoconfig` skips probing for the `convert` and `identify` executables, keeps `ImageMagick.Enabled = true`, and emits an informational `ConfigNotice`. Without those build tags, `Autoconfig` probes for `convert` and `identify` and disables `ImageMagick` if either binary is missing.
 - **Metadata output:** `ResultV2.Metadata["identify"]` stores the shared `indexer.IdentifyMetadata` struct (aliased as `govips.IdentifyMetadata`) with `engine: "govips"`.
 
 See the [Indexer `identify` / `govips` action documentation](https://github.com/ocfl-archive/indexer/blob/main/docs/actions/identify.md) for the full configuration reference and metadata fields.

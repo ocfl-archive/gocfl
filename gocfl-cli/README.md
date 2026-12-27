@@ -14,7 +14,7 @@ Go OCFL implementation.
 * run `go mod tidy` to update local dependencies.
 * run `go build -o gocfl` to create a locally compiled `gocfl` binary.
 
-> Standard release builds use `CGO_ENABLED=0`. Optional build tags `imagick` and `vips` are available if the corresponding C libraries are installed.
+> Standard release builds use `CGO_ENABLED=0`. Optional build tags `imagick` and `govips` are available if the corresponding C libraries are installed.
 
 ### Configuration
 

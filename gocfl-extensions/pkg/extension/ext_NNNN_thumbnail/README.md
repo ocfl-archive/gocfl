@@ -33,7 +33,7 @@ Import the optional provider for side effects in your application's `main` packa
 import _ "github.com/ocfl-archive/gocfl/gocfl-extensions/govips"
 ```
 
-Then compile with CGO enabled and the `govips` build tag (identical to `github.com/ocfl-archive/indexer/v3/govips`):
+Then compile with CGO enabled and the `govips` build tag (identical to `github.com/ocfl-archive/indexer/govips/v3`):
 
 ```bash
 CGO_ENABLED=1 go build -tags=govips ...

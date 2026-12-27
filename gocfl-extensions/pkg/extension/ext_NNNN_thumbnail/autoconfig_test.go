@@ -1,9 +1,12 @@
 package ext_NNNN_thumbnail
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 func TestThumbnailAutoconfig(t *testing.T) {
@@ -61,5 +64,46 @@ func TestFormatScriptCommand(t *testing.T) {
 	expectedWin := `powershell -File "C:/tmp/my scripts/pdf2thumb.ps1" -Source {source} -Destination {destination}`
 	if winCmd != expectedWin {
 		t.Fatalf("unexpected windows command:\ngot:  %s\nwant: %s", winCmd, expectedWin)
+	}
+}
+
+func TestThumbnailAutoconfigWithGoVipsProvider(t *testing.T) {
+	imageThumbnailProviderMu.Lock()
+	orig := imageThumbnailProvider
+	imageThumbnailProvider = &ImageThumbnailProvider{
+		ID: "test-govips",
+		Thumbnail: func(io.Reader, string, uint64, uint64, ocfllogger.OCFLLogger) ([]byte, error) {
+			return []byte("thumb"), nil
+		},
+	}
+	imageThumbnailProviderMu.Unlock()
+	t.Cleanup(func() {
+		imageThumbnailProviderMu.Lock()
+		imageThumbnailProvider = orig
+		imageThumbnailProviderMu.Unlock()
+	})
+
+	conf := &ConfigThumbnail{}
+	_, notices, err := autoconfigWithNotices(conf, map[string]string{}, nil)
+	if err != nil {
+		t.Fatalf("autoconfigWithNotices failed: %v", err)
+	}
+	if _, ok := conf.Function["Images"]; ok {
+		t.Errorf("expected Images function to be removed when govips provider is active")
+	}
+	if _, ok := conf.Function["CR2"]; ok {
+		t.Errorf("expected CR2 function to be removed when govips provider is active")
+	}
+	foundInfo := false
+	for _, n := range notices {
+		if n.Component == "govips" && n.Level == "info" {
+			foundInfo = true
+		}
+		if (n.Component == "function.images" || n.Component == "function.cr2") && n.Level == "warning" {
+			t.Errorf("unexpected warning notice for %s when govips is active: %+v", n.Component, n)
+		}
+	}
+	if !foundInfo {
+		t.Errorf("expected info notice for govips, got: %+v", notices)
 	}
 }

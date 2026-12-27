@@ -258,9 +258,9 @@ build-vips-zip version="" include_modules="true":
   mkdir -p "$stage/lib"; \
   echo "=== Building gocfl (${ver}, ${os}/${arch}, vips) ==="; \
   if [ "$os" = "linux" ]; then \
-    (cd gocfl-cli && CGO_ENABLED=1 go build -tags=vips -ldflags='-s -w -extldflags "-Wl,-rpath,$ORIGIN/lib"' -o "../${stage}/gocfl" ./gocfl); \
+    (cd gocfl-cli && CGO_ENABLED=1 go build -tags=govips -ldflags='-s -w -extldflags "-Wl,-rpath,$ORIGIN/lib"' -o "../${stage}/gocfl" ./gocfl); \
   else \
-    (cd gocfl-cli && CGO_ENABLED=1 go build -tags=vips -ldflags='-s -w' -o "../${stage}/gocfl" ./gocfl); \
+    (cd gocfl-cli && CGO_ENABLED=1 go build -tags=govips -ldflags='-s -w' -o "../${stage}/gocfl" ./gocfl); \
   fi; \
   collect_targets=("${stage}/gocfl"); \
   if [ "{{include_modules}}" = "true" ]; then \
@@ -323,7 +323,7 @@ build-vips-zip version="" include_modules="true":
   $exePath = Join-Path (Resolve-Path $stage).Path 'gocfl.exe'; \
   Push-Location gocfl-cli; \
   try { \
-    go build -tags=vips '-ldflags=-s -w' -o $exePath ./gocfl; \
+    go build -tags=govips '-ldflags=-s -w' -o $exePath ./gocfl; \
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; \
   } finally { \
     Pop-Location; \

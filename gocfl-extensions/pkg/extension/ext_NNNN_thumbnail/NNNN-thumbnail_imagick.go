@@ -1,4 +1,4 @@
-//go:build imagick && !vips && cgo
+//go:build imagick && !govips && cgo
 
 package ext_NNNN_thumbnail
 

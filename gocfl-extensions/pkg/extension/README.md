@@ -70,9 +70,9 @@ The indexer extension extracts metadata from files and stores it in a search ind
 ext_NNNN_indexer.Init(addr, &conf.Indexer, localCache, logger)
 ```
 
-> **Note:** YARA-X is optional. To activate it, import the optional indexer module for side effects (`_ "github.com/ocfl-archive/indexer/v3/yarax"`) and build with CGO enabled and the `yarax` tag (`CGO_ENABLED=1 go build -tags yarax ...`). Without that import, the extension builds without YARA-X or its native library.
+> **Note:** YARA-X is optional. To activate it, import the optional indexer module for side effects (`_ "github.com/ocfl-archive/indexer/yarax/v3"`) and build with CGO enabled and the `yarax` tag (`CGO_ENABLED=1 go build -tags yarax ...`). Without that import, the extension builds without YARA-X or its native library.
 >
-> **Note:** `govips` (`libvips`) for the `identify` action is also optional. To activate it, import `_ "github.com/ocfl-archive/indexer/v3/govips"`, keep `[Indexer.ImageMagick].enabled = true` (CLI-only fields are ignored; avoid `Autoconfig` if ImageMagick is not installed), and build with `CGO_ENABLED=1 go build -tags=govips ...` with `libvips` 8.14+ installed. Without the import, CGO, or tag, `identify` silently falls back to the ImageMagick CLI backend. See [ext_NNNN_indexer/README.md](ext_NNNN_indexer/README.md#optional-govips-libvips-support) for details.
+> **Note:** `govips` (`libvips`) for the `identify` action is also optional. To activate it, import `_ "github.com/ocfl-archive/indexer/govips/v3"`, keep `[Indexer.ImageMagick].enabled = true` (CLI-only fields are ignored; `Autoconfig` skips ImageMagick CLI probing when built with `cgo && govips`), and build with `CGO_ENABLED=1 go build -tags=govips ...` with `libvips` 8.14+ installed. Without the import, CGO, or tag, `identify` silently falls back to the ImageMagick CLI backend. See [ext_NNNN_indexer/README.md](ext_NNNN_indexer/README.md#optional-govips-libvips-support) for details.
 >
 > **Note:** The `exif` action extracts EXIF metadata from JPEG, TIFF, PNG, and WebP images in pure Go (no CGO or build tag required). Enable `[Indexer.Exif].enabled = true` and add `"exif"` to `actions`. See [ext_NNNN_indexer/README.md](ext_NNNN_indexer/README.md#exif-action) for details.
 

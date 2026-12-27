@@ -2,7 +2,7 @@
   <configuration default="false" name="build gocfl-cli (vips)" type="GoApplicationRunConfiguration" factoryName="Go Application">
     <module name="gocfl" />
     <working_directory value="$PROJECT_DIR$/gocfl-cli" />
-    <go_parameters value="-tags=vips" />
+    <go_parameters value="-tags=govips" />
     <envs>
       <env name="CGO_ENABLED" value="1" />
     </envs>

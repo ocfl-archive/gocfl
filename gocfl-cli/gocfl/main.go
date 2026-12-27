@@ -1,4 +1,4 @@
-//go:build !imagick && !vips
+//go:build !imagick && !(cgo && govips)
 
 package main
 

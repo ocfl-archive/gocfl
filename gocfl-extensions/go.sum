@@ -107,8 +107,8 @@ github.com/ocfl-archive/error v1.0.5 h1:nPidx9HBSiViSDZHfVY8nIabBeOSO5vLFOcUMgt7
 github.com/ocfl-archive/error v1.0.5/go.mod h1:vOwIAdG34QlD9ExXUXu8QSywUKIIMN31ykQ2U0LvOMs=
 github.com/ocfl-archive/filesystem v1.0.23 h1:gNUtzftJxdKBiZqlhSqz5z0CYfdQuNWHmCe5Jmf9WcY=
 github.com/ocfl-archive/filesystem v1.0.23/go.mod h1:9SFBjy9WORCqCeDYauumoi6inWLPOirkaO7Wl0V3ffw=
-github.com/ocfl-archive/indexer/v3 v3.0.54 h1:hrNWoFe1XWTY533yMo6gfCIun7z9pUne2f8n5cv0leQ=
-github.com/ocfl-archive/indexer/v3 v3.0.54/go.mod h1:v1a8ELT52/0IpGArJKKR/G2tEEhwA2A+xrzFFupC6/M=
+github.com/ocfl-archive/indexer/v3 v3.0.55 h1:g3eTwn4tOzUGzKi/Rac4tjFiJ3G8OvDNv/yEhDZlh5U=
+github.com/ocfl-archive/indexer/v3 v3.0.55/go.mod h1:v1a8ELT52/0IpGArJKKR/G2tEEhwA2A+xrzFFupC6/M=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7 h1:lDH9UUVJtmYCjyT0CI4q8xvlXPxeZ0gYCVvWbmPlp88=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7/go.mod h1:HzydrMdWErDVzsI23lYNej1Htcns9BCg93Dk0bBINWk=
 github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58 h1:onHthvaw9LFnH4t2DcNVpwGmV9E1BkGknEliJkfwQj0=

@@ -18,7 +18,9 @@ require (
 	github.com/ocfl-archive/filesystem v1.0.23
 	github.com/ocfl-archive/gocfl/gocfl-core v0.0.2
 	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.2
-	github.com/ocfl-archive/indexer/v3 v3.0.53
+	github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.2
+	github.com/ocfl-archive/indexer/govips/v3 v3.0.55
+	github.com/ocfl-archive/indexer/v3 v3.0.55
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/spf13/cobra v1.10.2
@@ -45,6 +47,7 @@ require (
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
+	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/dgraph-io/badger/v4 v4.9.6 // indirect
 	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
 	github.com/digitorus/pkcs7 v0.0.0-20261207145846-7cfcfa4eef35 // indirect
@@ -76,6 +79,7 @@ require (
 	github.com/je4/goffmpeg v0.0.0-20220114092308-33ab9986404d // indirect
 	github.com/je4/trustutil/v2 v2.0.32 // indirect
 	github.com/je4/trustutil/v3 v3.0.4 // indirect
+	github.com/jotadrilo/exif v0.1.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
@@ -159,4 +163,5 @@ require (
 replace (
 	github.com/ocfl-archive/gocfl/gocfl-core => ../gocfl-core
 	github.com/ocfl-archive/gocfl/gocfl-extensions => ../gocfl-extensions
+	github.com/ocfl-archive/gocfl/gocfl-extensions/govips => ../gocfl-extensions/govips
 )

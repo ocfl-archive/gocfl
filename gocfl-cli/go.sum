@@ -43,8 +43,9 @@ github.com/cloudwego/base64x v0.1.7 h1:NppS+Fgzg5ovhn4NkUXaDT3x9jldgH5ToMCqzBSi2
 github.com/cloudwego/base64x v0.1.7/go.mod h1:Cu1PV9zfrSf7ET2tIbWbbEy7jO7HHJ13q4X2SQ8aWYg=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
-github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
+github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davidbyttow/govips/v2 v2.20.0 h1:sftLOcLeI+sMPVrBiw/ulWHuMm0kKyTQ2hfnoIYSxwc=
 github.com/davidbyttow/govips/v2 v2.20.0/go.mod h1:QK5liLrx7YaHC7xPcYnm4KaQIYvu9xSGrBt9goXrfgo=
 github.com/dgraph-io/badger/v4 v4.9.6 h1:IQqMPVGLNCQr1b4Mu8lHkYm/xyqFRsyKaFEtyLi9CCQ=
@@ -132,6 +133,8 @@ github.com/je4/trustutil/v3 v3.0.4 h1:bIEqH+fCAsnZI8uSgSP2PtupqK/+XaBCn16qUfCVJG
 github.com/je4/trustutil/v3 v3.0.4/go.mod h1:dzh12Pu/fzZCqX+KNs9SL0GBd1x87Zg2uWWnibvaUxI=
 github.com/je4/utils/v2 v2.0.74 h1:6lvNpC1miV8L9BvUt6KVnIsX4rDzrdT8roZ/Llo0Ito=
 github.com/je4/utils/v2 v2.0.74/go.mod h1:nH5CsstA2tSiFxEZ4FDErZflpP4mUoNTnqAqp6sMt2I=
+github.com/jotadrilo/exif v0.1.0 h1:dYX1V3afvHwoyCF1ZbwTZRNctapFl/Clf/mu+lAMmV8=
+github.com/jotadrilo/exif v0.1.0/go.mod h1:BoACnDMDNLy8VTjuo6ShEOXfVd0rWeOskl02tFFZ2ZI=
 github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnrnM=
 github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
 github.com/klauspost/compress v1.21.0 h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=
@@ -177,8 +180,10 @@ github.com/ocfl-archive/error v1.0.5 h1:nPidx9HBSiViSDZHfVY8nIabBeOSO5vLFOcUMgt7
 github.com/ocfl-archive/error v1.0.5/go.mod h1:vOwIAdG34QlD9ExXUXu8QSywUKIIMN31ykQ2U0LvOMs=
 github.com/ocfl-archive/filesystem v1.0.23 h1:gNUtzftJxdKBiZqlhSqz5z0CYfdQuNWHmCe5Jmf9WcY=
 github.com/ocfl-archive/filesystem v1.0.23/go.mod h1:9SFBjy9WORCqCeDYauumoi6inWLPOirkaO7Wl0V3ffw=
-github.com/ocfl-archive/indexer/v3 v3.0.53 h1:xM0FV9/WG7W7uYnAFsWUy5WnKfvpQBDrWD2UEaDw2Fo=
-github.com/ocfl-archive/indexer/v3 v3.0.53/go.mod h1:KFeqJ+e4B6A20swLjx4PmdmO9LYasOw7xKss/iLYbrg=
+github.com/ocfl-archive/indexer/govips/v3 v3.0.55 h1:7cUnApuldJWMWc4gYzPZ4mDI+z+bU4AApZtNvWRizF4=
+github.com/ocfl-archive/indexer/govips/v3 v3.0.55/go.mod h1:02FAFFmiU+/cCw3D9q/bDxPJQ5TTEZNLQCgsDk2nEvg=
+github.com/ocfl-archive/indexer/v3 v3.0.55 h1:g3eTwn4tOzUGzKi/Rac4tjFiJ3G8OvDNv/yEhDZlh5U=
+github.com/ocfl-archive/indexer/v3 v3.0.55/go.mod h1:v1a8ELT52/0IpGArJKKR/G2tEEhwA2A+xrzFFupC6/M=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7 h1:lDH9UUVJtmYCjyT0CI4q8xvlXPxeZ0gYCVvWbmPlp88=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7/go.mod h1:HzydrMdWErDVzsI23lYNej1Htcns9BCg93Dk0bBINWk=
 github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58 h1:onHthvaw9LFnH4t2DcNVpwGmV9E1BkGknEliJkfwQj0=
