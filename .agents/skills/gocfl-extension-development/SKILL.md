@@ -59,8 +59,8 @@ import (
     "emperror.dev/errors"
     "github.com/ocfl-archive/filesystem/pkg/appendfs"
     "github.com/ocfl-archive/filesystem/pkg/writefs"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 const ExtensionName = "NNNN-my-extension"
@@ -134,7 +134,7 @@ package myextension
 
 import (
     _ "embed"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
 )
 
 //go:embed README.md
@@ -170,7 +170,7 @@ The `ExtensionManager` checks which hook interfaces an extension implements via 
 Used to determine object directory layout within an OCFL Storage Root.
 
 ```go
-import "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
+import "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
 
 // Implements storageroot.ExtensionStorageRootPath
 func (e *MyExtension) BuildStorageRootPath(sr storageroot.StorageRoot, id string) (string, error) {
@@ -322,9 +322,9 @@ import (
     "emperror.dev/errors"
     "github.com/ocfl-archive/filesystem/pkg/appendfs"
     "github.com/ocfl-archive/filesystem/pkg/writefs"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 const ExtensionName = "NNNN-metadata-indexer"

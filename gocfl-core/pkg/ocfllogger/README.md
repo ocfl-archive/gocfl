@@ -16,10 +16,10 @@ package main
 
 import (
 	"context"
-	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/validation"
+	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/validation"
 )
 
 func main() {

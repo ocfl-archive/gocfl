@@ -31,7 +31,7 @@ High-level operations are typically performed via the `ocfl` package.
 
 ```go
 import (
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
 )
 
 // Load an object (recommended)

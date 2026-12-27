@@ -48,11 +48,11 @@ Initialize a new OCFL Storage Root in a given filesystem.
 ```go
 import (
     "context"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension/extensionimpl"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension/extensionimpl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
     "github.com/je4/utils/v2/pkg/checksum"
 )
 
@@ -143,7 +143,7 @@ if err != nil {
 For a simplified, developer-friendly experience inspired by `ocfl-java` (`OcflRepository`), you can use the optional `Repository` facade. It encapsulates storage layout mapping, versioning, multi-file updates, and reading:
 
 ```go
-import "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+import "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
 
 // Load repository facade directly from a storage root filesystem
 repo, err := ocfl.NewRepositoryFromFS(ctx, fsys, nil, logger)

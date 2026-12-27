@@ -13,7 +13,7 @@ the [releases page](https://github.com/ocfl-archive/gocfl/releases/latest).
 Alternatively, you can install the latest version with `go install`:
 
 ```bash
-go install github.com/ocfl-archive/gocfl/v2/gocfl@latest
+go install github.com/ocfl-archive/gocfl/gocfl-cli/gocfl@latest
 ```
 
 ## Initializing a new storage root

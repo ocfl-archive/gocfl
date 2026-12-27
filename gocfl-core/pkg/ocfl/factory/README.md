@@ -40,8 +40,8 @@ Use the `ocfl` package to create a factory for a specific OCFL version:
 
 ```go
 import (
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
 )
 
 // Create a unified factory for OCFL 1.1 objects
@@ -55,7 +55,7 @@ obj := f.NewObject(ctx)
 Both `FactoryObject` and `FactoryStorageRoot` support a `WithConfig` method. This allows passing a configuration map to the factory, which will be used when creating components (like loaders, initializers, etc.).
 
 ```go
-import "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
+import "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
 
 conf := map[object.ConfigName]any{
     object.LoaderName: &objectimpl.LoaderConfig{},

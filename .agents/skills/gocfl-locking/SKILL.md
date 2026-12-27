@@ -65,7 +65,7 @@ type ObjectLock interface {
 High-performance read-write lock manager using weighted semaphores striped by object ID. Automatically reclaims memory when an object ID's reference count drops to zero.
 
 ```go
-import "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
+import "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
 
 // Create in-memory lock
 memLock := lock.NewInMemoryObjectLock()
@@ -93,8 +93,8 @@ import (
     "time"
 
     _ "github.com/lib/pq" // or pgx / mysql / sqlite3
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 db, err := sql.Open("postgres", "postgres://user:pass@localhost:5432/ocfl_db?sslmode=disable")
@@ -122,7 +122,7 @@ Distributed locking using Redis key leases with exponential backoff retry and au
 import (
     "time"
 
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
     "github.com/redis/go-redis/v9"
 )
 
@@ -157,8 +157,8 @@ Pass the configured `ObjectLock` into `ocfl.NewRepository` or `ocfl.NewRepositor
 ```go
 import (
     "context"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
 )
 
 ctx := context.Background()
@@ -205,8 +205,8 @@ import (
     "time"
 
     "emperror.dev/errors"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/lock"
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
 )
 
 type CustomObjectLock struct {

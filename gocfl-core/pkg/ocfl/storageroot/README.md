@@ -29,7 +29,7 @@ Common high-level operations like loading a storage root are typically performed
 
 ```go
 import (
-    "github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
 )
 
 // Example: Loading a storage root (recommended way)
