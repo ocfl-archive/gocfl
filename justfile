@@ -95,6 +95,23 @@ update:
     } finally { Pop-Location }; \
   }
 
+# show latest git tags for all submodules
+[unix]
+gettag:
+  @for mod in gocfl-core gocfl-extensions gocfl-cli; do \
+    t=$(git tag -l "${mod}/v*" --sort=-v:refname | head -n1 | sed "s|^${mod}/||"); \
+    echo "${mod}: ${t:-none}"; \
+  done
+
+# show latest git tags for all submodules
+[windows]
+gettag:
+  @foreach ($mod in @('gocfl-core', 'gocfl-extensions', 'gocfl-cli')) { \
+    $t = git tag -l "$mod/v*" --sort=-v:refname | Select-Object -First 1; \
+    if ($t) { $t = $t -replace "^$mod/", '' } else { $t = 'none' }; \
+    Write-Host "${mod}: $t"; \
+  }
+
 # sync internal deps and tag submodules in order (core -> extensions -> cli); use 'x' to skip
 [unix]
 tag core extensions cli:
