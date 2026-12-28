@@ -17,7 +17,7 @@ require (
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.23
 	github.com/ocfl-archive/gocfl/gocfl-core v0.0.4
-	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.8
+	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.9
 	github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.4
 	github.com/ocfl-archive/indexer/govips/v3 v3.0.55
 	github.com/ocfl-archive/indexer/v3 v3.0.56
