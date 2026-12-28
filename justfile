@@ -154,7 +154,12 @@ tag core="" extensions="" govips="" cli="":
     echo "Nothing to release (all arguments are x)."; exit 0; \
   fi; \
   dirty="$(git status --porcelain --untracked-files=no)"; \
-  if [ -n "$dirty" ]; then echo "Working tree has uncommitted changes to tracked files:" >&2; echo "$dirty" >&2; exit 1; fi; \
+  if [ -n "$dirty" ]; then \
+    echo "Error: Working tree has uncommitted changes to tracked files:" >&2; \
+    printf '  %s\n' "$dirty" | sed '2,$s/^/  /' >&2; \
+    echo "Please commit or stash these changes before running 'just tag'." >&2; \
+    exit 1; \
+  fi; \
   tags=(); committed=0; \
   if [[ ! "{{core}}" =~ ^[xX]$ ]]; then \
     t="gocfl-core/{{core}}"; echo "=== Tagging $t ==="; \
@@ -235,11 +240,12 @@ tag core="" extensions="" govips="" cli="":
   @$ErrorActionPreference = 'Stop'; \
   $c = '{{core}}'; $e = '{{extensions}}'; $g = '{{govips}}'; $l = '{{cli}}'; \
   if (-not $c -and -not $e -and -not $g -and -not $l) { just gettag; exit $LASTEXITCODE }; \
+  function Fail($msg) { [Console]::Error.WriteLine("Error: $msg"); exit 1 }; \
   function Check($name, $val, $mod) { \
     if ($val -eq 'x' -or $val -eq 'X') { return }; \
-    if (-not $val.StartsWith('v')) { Write-Error "Invalid version '$val' for $name. Use v* (e.g. v0.0.2) or 'x'."; exit 1 }; \
+    if (-not $val.StartsWith('v')) { Fail "Invalid version '$val' for $name. Use v* (e.g. v0.0.2) or 'x'." }; \
     git rev-parse -q --verify "refs/tags/$mod/$val" *> $null; \
-    if ($LASTEXITCODE -eq 0) { Write-Error "Tag '$mod/$val' already exists."; exit 1 }; \
+    if ($LASTEXITCODE -eq 0) { Fail "Tag '$mod/$val' already exists." }; \
   }; \
   function Latest($mod) { $t = git tag -l "$mod/v*" --sort=-v:refname | Select-Object -First 1; if ($t) { return ($t -replace "^$mod/", '') }; return '' }; \
   function Require($dir, $path, $ver) { Push-Location $dir; try { go mod edit "-require=$path@$ver"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } finally { Pop-Location } }; \
@@ -247,7 +253,12 @@ tag core="" extensions="" govips="" cli="":
   Check 'core' $c 'gocfl-core'; Check 'extensions' $e 'gocfl-extensions'; Check 'govips' $g 'gocfl-extensions/govips'; Check 'cli' $l 'gocfl-cli'; \
   if ($c -in @('x','X') -and $e -in @('x','X') -and $g -in @('x','X') -and $l -in @('x','X')) { Write-Host 'Nothing to release (all arguments are x).'; exit 0 }; \
   $dirty = git status --porcelain --untracked-files=no; \
-  if ($dirty) { Write-Error "Working tree has uncommitted changes to tracked files:`n$dirty"; exit 1 }; \
+  if ($dirty) { \
+    [Console]::Error.WriteLine('Error: Working tree has uncommitted changes to tracked files:'); \
+    foreach ($line in @($dirty)) { [Console]::Error.WriteLine("  $line") }; \
+    [Console]::Error.WriteLine("Please commit or stash these changes before running 'just tag'."); \
+    exit 1; \
+  }; \
   $tags = @(); $committed = $false; \
   if ($c -notin @('x','X')) { \
     $t = "gocfl-core/$c"; Write-Host "=== Tagging $t ==="; \
