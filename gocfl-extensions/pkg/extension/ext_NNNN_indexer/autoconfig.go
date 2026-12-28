@@ -18,6 +18,7 @@ package ext_NNNN_indexer
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"image"
@@ -45,7 +46,8 @@ import (
 //   - FFMPEG: verifies that ffprobe is executable via detectprg; disables FFMPEG if missing.
 //   - ImageMagick: verifies both convert and identify; disables ImageMagick if either is missing.
 //   - Tika: sends a 10x10 PNG via HTTP PUT (3s timeout) to AddressMeta (defaulting to
-//     http://localhost:9998/meta) and expects HTTP 200 with JSON Width=="10" and Height=="10";
+//     http://localhost:9998/meta) and expects HTTP 200 with JSON width/height equal to "10"
+//     (supporting width/height, Width/Height, img:width/img:height, and tiff:ImageWidth/tiff:ImageLength);
 //     disables Tika on any connection, status, or payload failure.
 //
 // The returned MiniConfig always sets "optimize" to false.
@@ -195,16 +197,24 @@ func autoconfigWithNotices(conf *ironmaiden.Config, logger ocfllogger.OCFLLogger
 			if err != nil {
 				return errors.Wrapf(err, "cannot read tika response - %v", conf.Tika.AddressMeta)
 			}
-			var meta = &struct {
-				Width  string
-				Height string
-			}{}
-			if err := json.Unmarshal(bodyData, meta); err != nil {
+			var meta struct {
+				Width           string `json:"width"`
+				Height          string `json:"height"`
+				UpperWidth      string `json:"Width"`
+				UpperHeight     string `json:"Height"`
+				ImgWidth        string `json:"img:width"`
+				ImgHeight       string `json:"img:height"`
+				TiffImageWidth  string `json:"tiff:ImageWidth"`
+				TiffImageLength string `json:"tiff:ImageLength"`
+			}
+			if err := json.Unmarshal(bodyData, &meta); err != nil {
 				conf.Tika.Enabled = false
 				tikaReason = "invalid JSON response from " + conf.Tika.AddressMeta
 				return nil
 			}
-			if meta.Width != "10" || meta.Height != "10" {
+			width := cmp.Or(meta.Width, meta.UpperWidth, meta.ImgWidth, meta.TiffImageWidth)
+			height := cmp.Or(meta.Height, meta.UpperHeight, meta.ImgHeight, meta.TiffImageLength)
+			if width != "10" || height != "10" {
 				conf.Tika.Enabled = false
 				tikaReason = "unexpected metadata response from " + conf.Tika.AddressMeta
 				return nil

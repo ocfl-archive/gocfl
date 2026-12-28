@@ -15,7 +15,10 @@
 package ext_NNNN_indexer
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/detectprg"
@@ -150,5 +153,101 @@ func TestIndexerAutoconfigGoVips(t *testing.T) {
 		if !foundWarn {
 			t.Errorf("expected warning notice for missing imagemagick, got: %+v", notices)
 		}
+	}
+}
+
+func TestIndexerAutoconfigTikaMetadata(t *testing.T) {
+	tests := []struct {
+		name        string
+		body        string
+		wantEnabled bool
+		wantHint    string
+	}{
+		{
+			name:        "legacy lowercase keys",
+			body:        `{"width":"10","height":"10"}`,
+			wantEnabled: true,
+		},
+		{
+			name:        "legacy uppercase keys",
+			body:        `{"Width":"10","Height":"10"}`,
+			wantEnabled: true,
+		},
+		{
+			name:        "tika img prefix keys",
+			body:        `{"img:width":"10","img:height":"10","Content-Type":"image/png","X-TIKA:Parsed-By":["org.apache.tika.parser.image.ImageParser"]}`,
+			wantEnabled: true,
+		},
+		{
+			name:        "tika tiff prefix keys",
+			body:        `{"tiff:ImageWidth":"10","tiff:ImageLength":"10"}`,
+			wantEnabled: true,
+		},
+		{
+			name:        "tika img and tiff keys together",
+			body:        `{"img:width":"10","img:height":"10","tiff:ImageWidth":"10","tiff:ImageLength":"10"}`,
+			wantEnabled: true,
+		},
+		{
+			name:        "unexpected dimensions",
+			body:        `{"img:width":"20","img:height":"10"}`,
+			wantEnabled: false,
+			wantHint:    "unexpected metadata response from ",
+		},
+		{
+			name:        "missing dimension keys",
+			body:        `{"Content-Type":"image/png"}`,
+			wantEnabled: false,
+			wantHint:    "unexpected metadata response from ",
+		},
+		{
+			name:        "invalid json",
+			body:        `{not json`,
+			wantEnabled: false,
+			wantHint:    "invalid JSON response from ",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPut {
+					t.Errorf("expected PUT request, got %s", r.Method)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			defer srv.Close()
+
+			conf := &ironmaiden.Config{
+				Tika: ironmaiden.ConfigTika{
+					Enabled:     true,
+					AddressMeta: srv.URL,
+				},
+			}
+
+			mini, notices, err := autoconfigWithNotices(conf, nil)
+			if err != nil {
+				t.Fatalf("autoconfigWithNotices failed: %v", err)
+			}
+			if conf.Tika.Enabled != tc.wantEnabled {
+				t.Errorf("conf.Tika.Enabled = %v, want %v (notices: %+v)", conf.Tika.Enabled, tc.wantEnabled, notices)
+			}
+			if mini["tika.enabled"] != tc.wantEnabled {
+				t.Errorf("mini[tika.enabled] = %v, want %v", mini["tika.enabled"], tc.wantEnabled)
+			}
+			if !tc.wantEnabled {
+				found := false
+				for _, n := range notices {
+					if n.Component == "tika" && n.Level == "warning" && strings.HasPrefix(n.Hint, tc.wantHint) {
+						found = true
+					}
+				}
+				if !found {
+					t.Errorf("expected tika warning notice with hint prefix %q, got: %+v", tc.wantHint, notices)
+				}
+			}
+		})
 	}
 }
