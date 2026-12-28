@@ -6,7 +6,7 @@ require (
 	emperror.dev/errors v0.8.1
 	github.com/davidbyttow/govips/v2 v2.20.0
 	github.com/ocfl-archive/gocfl/gocfl-core v0.0.4
-	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.8
+	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.10
 	github.com/stretchr/testify v1.12.1
 )
 
@@ -40,7 +40,7 @@ require (
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646 // indirect
 	github.com/ocfl-archive/error v1.0.5 // indirect
 	github.com/ocfl-archive/filesystem v1.0.23 // indirect
-	github.com/ocfl-archive/indexer/v3 v3.0.55 // indirect
+	github.com/ocfl-archive/indexer/v3 v3.0.56 // indirect
 	github.com/op/go-logging v0.0.0-20160315200505-970db520ece7 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pkg/sftp v1.13.13 // indirect
