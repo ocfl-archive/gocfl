@@ -130,10 +130,14 @@ gettag:
     Write-Host "${mod}: $t"; \
   }
 
-# sync internal deps and tag submodules in order (core -> extensions -> govips -> cli); use 'x' to skip
+# sync internal deps and tag submodules in order (core -> extensions -> govips -> cli); use 'x' to skip; no args behaves like gettag
 [unix]
-tag core extensions govips cli:
+tag core="" extensions="" govips="" cli="":
   @set -euo pipefail; \
+  if [ -z "{{core}}" ] && [ -z "{{extensions}}" ] && [ -z "{{govips}}" ] && [ -z "{{cli}}" ]; then \
+    just gettag; \
+    exit 0; \
+  fi; \
   check() { \
     local name="$1" val="$2" mod="$3"; \
     [[ "$val" =~ ^[xX]$ ]] && return 0; \
@@ -225,10 +229,12 @@ tag core extensions govips cli:
   echo ""; echo "Created tags: ${tags[*]}"; \
   if [ "$committed" -eq 1 ]; then echo "Push with: git push origin HEAD ${tags[*]}"; else echo "Push with: git push origin ${tags[*]}"; fi
 
-# sync internal deps and tag submodules in order (core -> extensions -> govips -> cli); use 'x' to skip
+# sync internal deps and tag submodules in order (core -> extensions -> govips -> cli); use 'x' to skip; no args behaves like gettag
 [windows]
-tag core extensions govips cli:
+tag core="" extensions="" govips="" cli="":
   @$ErrorActionPreference = 'Stop'; \
+  $c = '{{core}}'; $e = '{{extensions}}'; $g = '{{govips}}'; $l = '{{cli}}'; \
+  if (-not $c -and -not $e -and -not $g -and -not $l) { just gettag; exit $LASTEXITCODE }; \
   function Check($name, $val, $mod) { \
     if ($val -eq 'x' -or $val -eq 'X') { return }; \
     if (-not $val.StartsWith('v')) { Write-Error "Invalid version '$val' for $name. Use v* (e.g. v0.0.2) or 'x'."; exit 1 }; \
@@ -238,7 +244,6 @@ tag core extensions govips cli:
   function Latest($mod) { $t = git tag -l "$mod/v*" --sort=-v:refname | Select-Object -First 1; if ($t) { return ($t -replace "^$mod/", '') }; return '' }; \
   function Require($dir, $path, $ver) { Push-Location $dir; try { go mod edit "-require=$path@$ver"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } finally { Pop-Location } }; \
   function GitOk { & git @args; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; \
-  $c = '{{core}}'; $e = '{{extensions}}'; $g = '{{govips}}'; $l = '{{cli}}'; \
   Check 'core' $c 'gocfl-core'; Check 'extensions' $e 'gocfl-extensions'; Check 'govips' $g 'gocfl-extensions/govips'; Check 'cli' $l 'gocfl-cli'; \
   if ($c -in @('x','X') -and $e -in @('x','X') -and $g -in @('x','X') -and $l -in @('x','X')) { Write-Host 'Nothing to release (all arguments are x).'; exit 0 }; \
   $dirty = git status --porcelain --untracked-files=no; \
