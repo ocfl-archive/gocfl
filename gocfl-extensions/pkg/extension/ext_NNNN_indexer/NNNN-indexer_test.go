@@ -140,6 +140,25 @@ func TestIndexerLoad_YaraXAction(t *testing.T) {
 	require.Equal(t, []string{"yarax"}, indexer.Actions)
 }
 
+func TestIndexerLoad_ExifAction(t *testing.T) {
+	indexer := NewIndexer(&ironmaiden.Config{}, false)
+	err := indexer.Load(jsontext.Value(`{"actions":["exif"]}`), nil)
+	require.NoError(t, err)
+	require.Equal(t, []string{"exif"}, indexer.Actions)
+}
+
+func TestIndexer_ExifInitialization(t *testing.T) {
+	conf := &ironmaiden.Config{}
+	conf.Exif.Enabled = true
+	indexer := NewIndexer(conf, false)
+	logger := ocfl.NewOCFLLogger(t.Context(), new(zerolog.New(io.Discard)), nil, "1.1", nil)
+	indexer.WithLogger(logger)
+
+	require.NoError(t, indexer.indexerInitError)
+	require.NotNil(t, indexer.indexerActions)
+	require.Contains(t, indexer.availableActions, ironmaiden.NameExif)
+}
+
 func TestIndexer_YaraXInitializationError(t *testing.T) {
 	conf := &ironmaiden.Config{}
 	conf.YaraX.Enabled = true

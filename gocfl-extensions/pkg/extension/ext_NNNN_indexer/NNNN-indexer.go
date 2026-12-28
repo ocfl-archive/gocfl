@@ -94,7 +94,7 @@ type indexerLine struct {
 	Indexer *ironmaiden.ResultV2 `json:"indexer"`
 }
 
-var actions = []string{"siegfried", "ffprobe", "identify", "tika", "fulltext", "xml", "json", "checksum", "yarax"}
+var actions = []string{"siegfried", "ffprobe", "identify", "exif", "tika", "fulltext", "xml", "json", "checksum", "yarax"}
 var compress = []string{"brotli", "gzip", "none"}
 
 func GetIndexerParams() ([]*extension.ExternalParam, error) {

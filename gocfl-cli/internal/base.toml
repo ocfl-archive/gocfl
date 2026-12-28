@@ -140,6 +140,9 @@ optimize=true
 enabled=true
 digest=["sha512"]
 
+[indexer.exif]
+enabled=true
+
 #
 # Thumbnail
 #

@@ -19,5 +19,8 @@ optimize = false
 [indexer.checksum]
 enabled = false
 
+[indexer.exif]
+enabled = false
+
 [thumbnail]
 enabled = false

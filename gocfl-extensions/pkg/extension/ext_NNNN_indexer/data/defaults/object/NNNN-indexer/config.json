@@ -2,6 +2,6 @@
   "extensionName": "NNNN-indexer",
   "storageType": "extension",
   "storageName": "metadata",
-  "actions": ["siegfried", "xml", "json", "checksum"],
+  "actions": ["siegfried", "xml", "json", "checksum", "exif"],
   "compress": "gzip"
 }
