@@ -92,10 +92,10 @@ github.com/ocfl-archive/error v1.0.5 h1:nPidx9HBSiViSDZHfVY8nIabBeOSO5vLFOcUMgt7
 github.com/ocfl-archive/error v1.0.5/go.mod h1:vOwIAdG34QlD9ExXUXu8QSywUKIIMN31ykQ2U0LvOMs=
 github.com/ocfl-archive/filesystem v1.0.23 h1:gNUtzftJxdKBiZqlhSqz5z0CYfdQuNWHmCe5Jmf9WcY=
 github.com/ocfl-archive/filesystem v1.0.23/go.mod h1:9SFBjy9WORCqCeDYauumoi6inWLPOirkaO7Wl0V3ffw=
-github.com/ocfl-archive/gocfl/gocfl-core v0.0.4 h1:u7rqEF5+CXSjIw91UYgvaYtqNhIuEev/u5wxrsuv31E=
-github.com/ocfl-archive/gocfl/gocfl-core v0.0.4/go.mod h1:+Jlqqteh0WnkPXdilE+9vu+wU+LACqX/lg9AWpabBSg=
-github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.10 h1:dlXbqhtn2/COzrYYT6LvMtgTAbXY1i/MShXB8uImxs8=
-github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.10/go.mod h1:4ZAZ19fXCgNNVnKR6ZZt5jBF58Q+oAhubxGa0ACsGak=
+github.com/ocfl-archive/gocfl/gocfl-core/v4 v4.0.0 h1:KJfimHEFd3KBRUj4jf1caAao4LWfN5d4x7A7dvfd3jU=
+github.com/ocfl-archive/gocfl/gocfl-core/v4 v4.0.0/go.mod h1:ocrJuuYhIoptvYw4JEGfDCwOcSuakAbqLAJv1LEqOz8=
+github.com/ocfl-archive/gocfl/gocfl-extensions/v4 v4.0.0 h1:7rXfOJkk0otsNlKeQLJUs7lFobSQ23rPuaWIfrSmSjc=
+github.com/ocfl-archive/gocfl/gocfl-extensions/v4 v4.0.0/go.mod h1:96yG4YYZxy/ygYZMq4gE/qfZoePUlcL3rZR2QgSZO9E=
 github.com/ocfl-archive/indexer/v3 v3.0.56 h1:oLAXphgPFk3iQDVqQ7KWTBtKFj5fch/Bq02JGf8SnoQ=
 github.com/ocfl-archive/indexer/v3 v3.0.56/go.mod h1:0Vd53N0lC7zcJE6NqaRYvWpMJTcfOL61s6ebS7msb6E=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7 h1:lDH9UUVJtmYCjyT0CI4q8xvlXPxeZ0gYCVvWbmPlp88=
