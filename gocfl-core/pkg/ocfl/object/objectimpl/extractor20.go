@@ -18,9 +18,9 @@ import (
 	"context"
 
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/factory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/factory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 type Extractor20Config struct{}

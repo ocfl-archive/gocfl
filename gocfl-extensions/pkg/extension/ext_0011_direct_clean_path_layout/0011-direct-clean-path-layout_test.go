@@ -21,11 +21,11 @@ import (
 	"testing"
 
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension/extensionimpl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/test"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension/extensionimpl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/test"
 	"github.com/stretchr/testify/require"
 )
 

@@ -31,7 +31,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
 	"github.com/stretchr/testify/require"
 )
 

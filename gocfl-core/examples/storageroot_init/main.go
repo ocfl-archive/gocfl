@@ -26,8 +26,8 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 	"github.com/rs/zerolog"
 )
 

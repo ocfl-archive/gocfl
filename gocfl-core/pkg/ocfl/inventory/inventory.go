@@ -16,7 +16,7 @@ package inventory
 
 import (
 	"github.com/je4/utils/v2/pkg/checksum"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 )
 
 // StateFileCallback is a function type for iterating over state files.

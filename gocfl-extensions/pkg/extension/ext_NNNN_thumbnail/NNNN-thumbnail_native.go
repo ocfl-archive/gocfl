@@ -29,7 +29,7 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/nfnt/resize"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/tiff"
 	_ "golang.org/x/image/vp8"

@@ -40,7 +40,7 @@ package cache
 
 import (
     "context"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
 )
 
 type InventoryCache interface {
@@ -90,8 +90,8 @@ High-performance, lock-free/low-contention in-memory cache powered by `github.co
 ```go
 import (
     "time"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 // Initialize in-memory cache with options
@@ -116,8 +116,8 @@ Distributed JSON-serialized inventory cache backed by Redis (`github.com/redis/g
 import (
     "time"
     "github.com/redis/go-redis/v9"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 // 1. Connect Redis client
@@ -147,7 +147,7 @@ defer redisCache.Close()
 A stateless, zero-allocation implementation of `InventoryCache` that always reports cache misses and ignores stores. Useful when caching is explicitly disabled or during lightweight testing.
 
 ```go
-import "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
+import "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
 
 nopCache := cache.NewNoOpCache()
 ```
@@ -170,10 +170,10 @@ import (
     "log"
     "time"
 
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 func main() {
@@ -253,8 +253,8 @@ import (
     "context"
     "sync"
 
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
 )
 
 type CustomInventoryCache struct {

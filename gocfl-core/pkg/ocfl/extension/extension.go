@@ -22,7 +22,7 @@ import (
 	"strings"
 
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 // Config represents the base configuration for any OCFL extension,

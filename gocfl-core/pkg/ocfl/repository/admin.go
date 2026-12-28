@@ -27,12 +27,12 @@ import (
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/metadata"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/util"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/metadata"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/util"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 )
 
 // UpgradeObject explicitly migrates an existing object to a newer OCFL specification version (e.g. 1.0 -> 1.1).

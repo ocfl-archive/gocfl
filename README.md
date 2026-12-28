@@ -56,9 +56,9 @@ flowchart TB
 
 | Part | Directory | Module Path | Responsibility |
 | --- | --- | --- | --- |
-| **Core Library** | [`gocfl-core/`](./gocfl-core/README.md) | `github.com/ocfl-archive/gocfl/gocfl-core` | Core OCFL engine: Storage Roots, Objects, Inventories, Versions, Validation, high-level `Repository` facade, locking, caching, and the extension API/manager. No CGO required. |
-| **Extensions** | [`gocfl-extensions/`](./gocfl-extensions/README.md) | `github.com/ocfl-archive/gocfl/gocfl-extensions` | Modular OCFL extension implementations: 10 officially registered community extensions and 12 local/experimental extensions (storage layouts, digest algorithms, indexer, migration, thumbnails, METS/PREMIS, RO-Crate, etc.). |
-| **CLI** | [`gocfl-cli/`](./gocfl-cli/README.md) | `github.com/ocfl-archive/gocfl/gocfl-cli` | Standalone `gocfl` binary (Cobra-based) for creating, updating, validating, inspecting, displaying, and extracting OCFL repositories. |
+| **Core Library** | [`gocfl-core/`](./gocfl-core/README.md) | `github.com/ocfl-archive/gocfl/gocfl-core/v4` | Core OCFL engine: Storage Roots, Objects, Inventories, Versions, Validation, high-level `Repository` facade, locking, caching, and the extension API/manager. No CGO required. |
+| **Extensions** | [`gocfl-extensions/`](./gocfl-extensions/README.md) | `github.com/ocfl-archive/gocfl/gocfl-extensions/v4` | Modular OCFL extension implementations: 10 officially registered community extensions and 12 local/experimental extensions (storage layouts, digest algorithms, indexer, migration, thumbnails, METS/PREMIS, RO-Crate, etc.). |
+| **CLI** | [`gocfl-cli/`](./gocfl-cli/README.md) | `github.com/ocfl-archive/gocfl/gocfl-cli/v4` | Standalone `gocfl` binary (Cobra-based) for creating, updating, validating, inspecting, displaying, and extracting OCFL repositories. |
 
 ---
 
@@ -156,17 +156,17 @@ flowchart LR
 
 ### Core Library
 ```bash
-go get github.com/ocfl-archive/gocfl/gocfl-core
+go get github.com/ocfl-archive/gocfl/gocfl-core/v4
 ```
 
 ### Extensions
 ```bash
-go get github.com/ocfl-archive/gocfl/gocfl-extensions
+go get github.com/ocfl-archive/gocfl/gocfl-extensions/v4
 ```
 
 ### CLI
 ```bash
-go install github.com/ocfl-archive/gocfl/gocfl-cli/gocfl@latest
+go install github.com/ocfl-archive/gocfl/gocfl-cli/v4/gocfl@latest
 ```
 
 Pre-built CLI binaries are also available on the [GitHub releases page](https://github.com/ocfl-archive/gocfl/releases/latest). For full CLI setup and first steps, see the **[CLI Quickstart Guide](./gocfl-cli/docs/quickstart.md)**.
@@ -195,11 +195,12 @@ Common repository tasks are also defined in [`justfile`](./justfile) (e.g. `just
 
 ## Versioning & Tags
 
-Each module is versioned independently with a module-prefixed Git tag, released in dependency order (`gocfl-core` → `gocfl-extensions` → `gocfl-cli`):
+All modules share a common lockstep release version with module-prefixed Git tags, released in dependency order (`gocfl-core` → `gocfl-extensions` → `gocfl-extensions/govips` → `gocfl-cli`):
 
-- `gocfl-core/v0.x.y`
-- `gocfl-extensions/v0.x.y`
-- `gocfl-cli/v0.x.y`
+- `gocfl-core/v4.x.y`
+- `gocfl-extensions/v4.x.y`
+- `gocfl-extensions/govips/v4.x.y`
+- `gocfl-cli/v4.x.y`
 
 ## Former Standalone Repositories
 

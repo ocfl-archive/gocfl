@@ -6,7 +6,7 @@ Go OCFL implementation.
 
 ### Via go ecosystem
 
-`go install github.com/ocfl-archive/gocfl/gocfl-cli/gocfl@latest`
+`go install github.com/ocfl-archive/gocfl/gocfl-cli/v4/gocfl@latest`
 
 ### Via GitHub repository
 

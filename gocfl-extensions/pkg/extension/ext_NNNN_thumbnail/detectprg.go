@@ -16,7 +16,7 @@ package ext_NNNN_thumbnail
 
 import (
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/detectprg"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/detectprg"
 )
 
 // Program is an alias to detectprg.Program for backward compatibility.

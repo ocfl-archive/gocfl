@@ -25,8 +25,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 	"github.com/je4/utils/v2/pkg/zLogger"
-	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	thumbnaildata "github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail/data"
+	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	thumbnaildata "github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_thumbnail/data"
 	"github.com/rs/zerolog"
 	"go.ub.unibas.ch/config/pkg/types"
 )

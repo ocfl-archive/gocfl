@@ -38,24 +38,24 @@ sync-deps:
   CORE_TAG=$(git tag -l 'gocfl-core/v*' --sort=-v:refname | head -n1 | sed 's|^gocfl-core/||'); \
   if [ -n "$CORE_TAG" ]; then \
     echo "gocfl-core -> $CORE_TAG"; \
-    (cd gocfl-extensions && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${CORE_TAG}"); \
-    (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${CORE_TAG}"); \
-    (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${CORE_TAG}"); \
+    (cd gocfl-extensions && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core/v4@${CORE_TAG}"); \
+    (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core/v4@${CORE_TAG}"); \
+    (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core/v4@${CORE_TAG}"); \
   else \
     echo "gocfl-core: no tag found (skipped)"; \
   fi; \
   EXT_TAG=$(git tag -l 'gocfl-extensions/v*' --sort=-v:refname | head -n1 | sed 's|^gocfl-extensions/||'); \
   if [ -n "$EXT_TAG" ]; then \
     echo "gocfl-extensions -> $EXT_TAG"; \
-    (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions@${EXT_TAG}"); \
-    (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions@${EXT_TAG}"); \
+    (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/v4@${EXT_TAG}"); \
+    (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/v4@${EXT_TAG}"); \
   else \
     echo "gocfl-extensions: no tag found (skipped)"; \
   fi; \
   GOVIPS_TAG=$(git tag -l 'gocfl-extensions/govips/v*' --sort=-v:refname | head -n1 | sed 's|^gocfl-extensions/govips/||'); \
   if [ -n "$GOVIPS_TAG" ]; then \
     echo "gocfl-extensions/govips -> $GOVIPS_TAG"; \
-    (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/govips@${GOVIPS_TAG}"); \
+    (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4@${GOVIPS_TAG}"); \
   else \
     echo "gocfl-extensions/govips: no tag found (skipped)"; \
   fi
@@ -67,24 +67,24 @@ sync-deps:
   $coreTag = (git tag -l 'gocfl-core/v*' --sort=-v:refname | Select-Object -First 1) -replace '^gocfl-core/', ''; \
   if ($coreTag) { \
     Write-Host "gocfl-core -> $coreTag"; \
-    Push-Location gocfl-extensions; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-core@$coreTag" } finally { Pop-Location }; \
-    Push-Location gocfl-extensions/govips; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-core@$coreTag" } finally { Pop-Location }; \
-    Push-Location gocfl-cli; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-core@$coreTag" } finally { Pop-Location }; \
+    Push-Location gocfl-extensions; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-core/v4@$coreTag" } finally { Pop-Location }; \
+    Push-Location gocfl-extensions/govips; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-core/v4@$coreTag" } finally { Pop-Location }; \
+    Push-Location gocfl-cli; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-core/v4@$coreTag" } finally { Pop-Location }; \
   } else { \
     Write-Host 'gocfl-core: no tag found (skipped)'; \
   }; \
   $extTag = (git tag -l 'gocfl-extensions/v*' --sort=-v:refname | Select-Object -First 1) -replace '^gocfl-extensions/', ''; \
   if ($extTag) { \
     Write-Host "gocfl-extensions -> $extTag"; \
-    Push-Location gocfl-extensions/govips; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-extensions@$extTag" } finally { Pop-Location }; \
-    Push-Location gocfl-cli; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-extensions@$extTag" } finally { Pop-Location }; \
+    Push-Location gocfl-extensions/govips; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-extensions/v4@$extTag" } finally { Pop-Location }; \
+    Push-Location gocfl-cli; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-extensions/v4@$extTag" } finally { Pop-Location }; \
   } else { \
     Write-Host 'gocfl-extensions: no tag found (skipped)'; \
   }; \
   $govipsTag = (git tag -l 'gocfl-extensions/govips/v*' --sort=-v:refname | Select-Object -First 1) -replace '^gocfl-extensions/govips/', ''; \
   if ($govipsTag) { \
     Write-Host "gocfl-extensions/govips -> $govipsTag"; \
-    Push-Location gocfl-cli; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-extensions/govips@$govipsTag" } finally { Pop-Location }; \
+    Push-Location gocfl-cli; try { go mod edit "-require=github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4@$govipsTag" } finally { Pop-Location }; \
   } else { \
     Write-Host 'gocfl-extensions/govips: no tag found (skipped)'; \
   }
@@ -151,7 +151,7 @@ tag core="" extensions="" govips="" cli="":
     for dep in "$@"; do \
       local want="$(latest "$dep")"; \
       [ -z "$want" ] && continue; \
-      local have="$(grep -E "github\\.com/ocfl-archive/gocfl/${dep}[[:space:]]+" "${mod}/go.mod" | awk '{print $2}' | head -n1)"; \
+      local have="$(grep -E "github\\.com/ocfl-archive/gocfl/${dep}/v4[[:space:]]+" "${mod}/go.mod" | awk '{print $2}' | head -n1)"; \
       if [ -n "$have" ] && [ "$have" != "$want" ]; then \
         echo "Warning: ${mod}/go.mod requires ${dep} ${have}, latest tag is ${want} (skipped with 'x')." >&2; \
       fi; \
@@ -189,7 +189,7 @@ tag core="" extensions="" govips="" cli="":
     core_tag="$(latest gocfl-core)"; \
     if [ -n "$core_tag" ]; then \
       echo "gocfl-extensions: require gocfl-core $core_tag"; \
-      (cd gocfl-extensions && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${core_tag}"); \
+      (cd gocfl-extensions && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core/v4@${core_tag}"); \
       tidy_and_commit gocfl-extensions "chore(gocfl-extensions): require gocfl-core ${core_tag}"; \
     fi; \
     t="gocfl-extensions/{{extensions}}"; echo "=== Tagging $t ==="; \
@@ -202,13 +202,13 @@ tag core="" extensions="" govips="" cli="":
     core_tag="$(latest gocfl-core)"; \
     if [ -n "$core_tag" ]; then \
       echo "gocfl-extensions/govips: require gocfl-core $core_tag"; \
-      (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${core_tag}"); \
+      (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core/v4@${core_tag}"); \
       updates+=("gocfl-core ${core_tag}"); \
     fi; \
     ext_tag="$(latest gocfl-extensions)"; \
     if [ -n "$ext_tag" ]; then \
       echo "gocfl-extensions/govips: require gocfl-extensions $ext_tag"; \
-      (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions@${ext_tag}"); \
+      (cd gocfl-extensions/govips && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/v4@${ext_tag}"); \
       updates+=("gocfl-extensions ${ext_tag}"); \
     fi; \
     msg="$(printf '%s, ' "${updates[@]}")"; msg="${msg%, }"; \
@@ -223,19 +223,19 @@ tag core="" extensions="" govips="" cli="":
     core_tag="$(latest gocfl-core)"; \
     if [ -n "$core_tag" ]; then \
       echo "gocfl-cli: require gocfl-core $core_tag"; \
-      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core@${core_tag}"); \
+      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-core/v4@${core_tag}"); \
       updates+=("gocfl-core ${core_tag}"); \
     fi; \
     ext_tag="$(latest gocfl-extensions)"; \
     if [ -n "$ext_tag" ]; then \
       echo "gocfl-cli: require gocfl-extensions $ext_tag"; \
-      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions@${ext_tag}"); \
+      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/v4@${ext_tag}"); \
       updates+=("gocfl-extensions ${ext_tag}"); \
     fi; \
     govips_tag="$(latest gocfl-extensions/govips)"; \
     if [ -n "$govips_tag" ]; then \
       echo "gocfl-cli: require gocfl-extensions/govips $govips_tag"; \
-      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/govips@${govips_tag}"); \
+      (cd gocfl-cli && go mod edit -require="github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4@${govips_tag}"); \
       updates+=("gocfl-extensions/govips ${govips_tag}"); \
     fi; \
     msg="$(printf '%s, ' "${updates[@]}")"; msg="${msg%, }"; \
@@ -278,7 +278,7 @@ tag core="" extensions="" govips="" cli="":
     $lines = Get-Content -LiteralPath "$mod/go.mod"; \
     foreach ($dep in $deps) { \
       $want = Latest $dep; if (-not $want) { continue }; \
-      $pat = "github\.com/ocfl-archive/gocfl/$([regex]::Escape($dep))\s+(\S+)"; \
+      $pat = "github\.com/ocfl-archive/gocfl/$([regex]::Escape($dep))/v4\s+(\S+)"; \
       foreach ($line in $lines) { \
         if ($line -match $pat -and $Matches[1] -ne $want) { \
           [Console]::Error.WriteLine("Warning: $mod/go.mod requires $dep $($Matches[1]), latest tag is $want (skipped with 'x')."); \
@@ -306,7 +306,7 @@ tag core="" extensions="" govips="" cli="":
     $coreTag = Latest 'gocfl-core'; \
     if ($coreTag) { \
       Write-Host "gocfl-extensions: require gocfl-core $coreTag"; \
-      Require 'gocfl-extensions' 'github.com/ocfl-archive/gocfl/gocfl-core' $coreTag; \
+      Require 'gocfl-extensions' 'github.com/ocfl-archive/gocfl/gocfl-core/v4' $coreTag; \
       if (TidyAndCommit 'gocfl-extensions' "chore(gocfl-extensions): require gocfl-core $coreTag") { $committed = $true }; \
     }; \
     $t = "gocfl-extensions/$e"; Write-Host "=== Tagging $t ==="; \
@@ -315,9 +315,9 @@ tag core="" extensions="" govips="" cli="":
   if ($g -notin @('x','X')) { \
     $updates = @(); \
     $coreTag = Latest 'gocfl-core'; \
-    if ($coreTag) { Write-Host "gocfl-extensions/govips: require gocfl-core $coreTag"; Require 'gocfl-extensions/govips' 'github.com/ocfl-archive/gocfl/gocfl-core' $coreTag; $updates += "gocfl-core $coreTag" }; \
+    if ($coreTag) { Write-Host "gocfl-extensions/govips: require gocfl-core $coreTag"; Require 'gocfl-extensions/govips' 'github.com/ocfl-archive/gocfl/gocfl-core/v4' $coreTag; $updates += "gocfl-core $coreTag" }; \
     $extTag = Latest 'gocfl-extensions'; \
-    if ($extTag) { Write-Host "gocfl-extensions/govips: require gocfl-extensions $extTag"; Require 'gocfl-extensions/govips' 'github.com/ocfl-archive/gocfl/gocfl-extensions' $extTag; $updates += "gocfl-extensions $extTag" }; \
+    if ($extTag) { Write-Host "gocfl-extensions/govips: require gocfl-extensions $extTag"; Require 'gocfl-extensions/govips' 'github.com/ocfl-archive/gocfl/gocfl-extensions/v4' $extTag; $updates += "gocfl-extensions $extTag" }; \
     $msg = $updates -join ', '; \
     if (TidyAndCommit 'gocfl-extensions/govips' "chore(gocfl-extensions/govips): require $msg") { $committed = $true }; \
     $t = "gocfl-extensions/govips/$g"; Write-Host "=== Tagging $t ==="; \
@@ -326,11 +326,11 @@ tag core="" extensions="" govips="" cli="":
   if ($l -notin @('x','X')) { \
     $updates = @(); \
     $coreTag = Latest 'gocfl-core'; \
-    if ($coreTag) { Write-Host "gocfl-cli: require gocfl-core $coreTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-core' $coreTag; $updates += "gocfl-core $coreTag" }; \
+    if ($coreTag) { Write-Host "gocfl-cli: require gocfl-core $coreTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-core/v4' $coreTag; $updates += "gocfl-core $coreTag" }; \
     $extTag = Latest 'gocfl-extensions'; \
-    if ($extTag) { Write-Host "gocfl-cli: require gocfl-extensions $extTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-extensions' $extTag; $updates += "gocfl-extensions $extTag" }; \
+    if ($extTag) { Write-Host "gocfl-cli: require gocfl-extensions $extTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-extensions/v4' $extTag; $updates += "gocfl-extensions $extTag" }; \
     $govipsTag = Latest 'gocfl-extensions/govips'; \
-    if ($govipsTag) { Write-Host "gocfl-cli: require gocfl-extensions/govips $govipsTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-extensions/govips' $govipsTag; $updates += "gocfl-extensions/govips $govipsTag" }; \
+    if ($govipsTag) { Write-Host "gocfl-cli: require gocfl-extensions/govips $govipsTag"; Require 'gocfl-cli' 'github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4' $govipsTag; $updates += "gocfl-extensions/govips $govipsTag" }; \
     $msg = $updates -join ', '; \
     if (TidyAndCommit 'gocfl-cli' "chore(gocfl-cli): require $msg") { $committed = $true }; \
     Write-Host 'gocfl-cli: verifying build with GOWORK=off'; \
@@ -344,7 +344,7 @@ tag core="" extensions="" govips="" cli="":
   Write-Host ''; Write-Host "Created tags: $($tags -join ', ')"; \
   if ($committed) { Write-Host "Push with: git push origin HEAD $($tags -join ' ')" } else { Write-Host "Push with: git push origin $($tags -join ' ')" }
 
-# automatically bump patch tags for modules with new commits or outdated internal deps
+# automatically bump lockstep patch tag (v4.x.y) across all modules
 [windows]
 tag-auto:
   @powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/auto-tag.ps1

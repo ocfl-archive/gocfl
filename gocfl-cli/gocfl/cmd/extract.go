@@ -25,10 +25,10 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-	inventorytypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+	inventorytypes "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/storageroot"
 	"github.com/spf13/cobra"
 )
 

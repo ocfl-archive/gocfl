@@ -67,7 +67,7 @@ type ObjectLock interface {
 
 ```go
 import (
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
 )
 
 memLock := lock.NewInMemoryObjectLock()
@@ -89,7 +89,7 @@ import (
     "database/sql"
     "time"
 
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
     _ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -155,7 +155,7 @@ CREATE INDEX IF NOT EXISTS idx_ocfl_lock_expires ON ocfl_object_lock (expires_at
 import (
     "time"
 
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
     "github.com/redis/go-redis/v9"
 )
 

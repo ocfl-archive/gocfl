@@ -22,10 +22,10 @@ import (
 	"time"
 
 	"github.com/je4/utils/v2/pkg/checksum"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/factory/factoryimpl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger/ocflloggerimpl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/factory/factoryimpl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger/ocflloggerimpl"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

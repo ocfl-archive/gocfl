@@ -1,4 +1,4 @@
-module github.com/ocfl-archive/gocfl/gocfl-core
+module github.com/ocfl-archive/gocfl/gocfl-core/v4
 
 go 1.27
 

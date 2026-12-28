@@ -20,7 +20,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 func TestThumbnailAutoconfig(t *testing.T) {

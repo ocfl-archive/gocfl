@@ -26,10 +26,10 @@ import (
 
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 )
 
 // Initializer is the interface for creating a new OCFL storage root.

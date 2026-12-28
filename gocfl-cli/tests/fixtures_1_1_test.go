@@ -22,10 +22,10 @@ import (
 	"regexp"
 	"testing"
 
-	defaultextensions_object "github.com/ocfl-archive/gocfl/gocfl-cli/data/defaultextensions/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	defaultextensions_object "github.com/ocfl-archive/gocfl/gocfl-cli/v4/data/defaultextensions/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 	"github.com/rs/zerolog"
 )
 

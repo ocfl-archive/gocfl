@@ -14,7 +14,7 @@
 
 package storageroot
 
-import "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+import "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
 
 // ExtensionManager combines all extension interfaces relevant for OCFL storage roots.
 type ExtensionManager interface {

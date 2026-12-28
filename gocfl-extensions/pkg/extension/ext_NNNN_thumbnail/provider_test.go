@@ -18,7 +18,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 	"github.com/stretchr/testify/require"
 )
 

@@ -16,8 +16,8 @@ package ocfllogger
 
 import (
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/validation"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/validation"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 	"github.com/rs/zerolog"
 )
 

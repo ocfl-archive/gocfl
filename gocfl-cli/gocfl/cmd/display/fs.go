@@ -22,8 +22,8 @@ import (
 	"time"
 
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
 	"golang.org/x/exp/slices"
 )
 

@@ -17,13 +17,13 @@ package factoryimpl
 import (
 	"context"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/factory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object/objectimpl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/factory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object/objectimpl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 func NewFactoryObject20(extensionFactory extension.Factory[object.ExtensionManager], logger ocfllogger.OCFLLogger) factory.Object {

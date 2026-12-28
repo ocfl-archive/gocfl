@@ -13,5 +13,5 @@ For more details on the specification, see [initial.md](initial.md).
 This extension is typically used to define which extension manager or functional extension should be applied first.
 
 ```go
-import "github.com/ocfl-archive/gocfl/gocfl-core/pkg/extensions/ext_initial"
+import "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/extensions/ext_initial"
 ```

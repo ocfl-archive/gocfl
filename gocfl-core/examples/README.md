@@ -34,19 +34,19 @@ Each example is a self-contained Go program that uses the local filesystem. You 
 
 ```bash
 # 1. Initialize a Storage Root
-go run github.com/ocfl-archive/gocfl/gocfl-core/examples/storageroot_init@latest -path ./my-storage-root
+go run github.com/ocfl-archive/gocfl/gocfl-core/v4/examples/storageroot_init@latest -path ./my-storage-root
 
 # 2. Create an Object
-go run github.com/ocfl-archive/gocfl/gocfl-core/examples/object_add@latest -path ./my-storage-root -id my-object-1
+go run github.com/ocfl-archive/gocfl/gocfl-core/v4/examples/object_add@latest -path ./my-storage-root -id my-object-1
 
 # 3. Add and Update Content
-go run github.com/ocfl-archive/gocfl/gocfl-core/examples/object_upd@latest -path ./my-storage-root -id my-object-1
+go run github.com/ocfl-archive/gocfl/gocfl-core/v4/examples/object_upd@latest -path ./my-storage-root -id my-object-1
 
 # 4. Validate an Object
-go run github.com/ocfl-archive/gocfl/gocfl-core/examples/object_validate@latest -path ./my-storage-root -id my-object-1
+go run github.com/ocfl-archive/gocfl/gocfl-core/v4/examples/object_validate@latest -path ./my-storage-root -id my-object-1
 
 # 5. Extract an Object
-go run github.com/ocfl-archive/gocfl/gocfl-core/examples/object_extract@latest -path ./my-storage-root -id my-object-1 -dest ./extraction-dir
+go run github.com/ocfl-archive/gocfl/gocfl-core/v4/examples/object_extract@latest -path ./my-storage-root -id my-object-1 -dest ./extraction-dir
 ```
 
 ## Parameters

@@ -16,7 +16,7 @@ package storageroot
 
 import (
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
-	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
+	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
 )
 
 // ExtensionStorageRootPath is an interface for extensions that can build storage root paths (layouts).

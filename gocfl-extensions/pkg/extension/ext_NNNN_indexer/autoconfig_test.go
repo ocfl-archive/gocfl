@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/detectprg"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/detectprg"
 	ironmaiden "github.com/ocfl-archive/indexer/v3/pkg/indexer"
 )
 

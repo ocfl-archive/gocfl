@@ -28,8 +28,8 @@ import (
     "log"
 
     "github.com/ocfl-archive/filesystem/pkg/osfsrw"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/repository"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/repository"
 )
 
 func main() {

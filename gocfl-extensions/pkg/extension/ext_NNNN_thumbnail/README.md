@@ -25,12 +25,12 @@ ext_NNNN_thumbnail.Init(&conf.Thumbnail, sourceFS, logger)
 
 ### Optional `govips` (`libvips`) Support
 
-Image thumbnail generation during streaming uses Go's native `image` package by default (`id: "internal"`). An optional in-process implementation backed by [`govips`](https://github.com/davidbyttow/govips) (`libvips`, `id: "internal govips"`) is provided by the separate Go module `github.com/ocfl-archive/gocfl/gocfl-extensions/govips`. Standard builds do not require `libvips`, CGO, or the optional module.
+Image thumbnail generation during streaming uses Go's native `image` package by default (`id: "internal"`). An optional in-process implementation backed by [`govips`](https://github.com/davidbyttow/govips) (`libvips`, `id: "internal govips"`) is provided by the separate Go module `github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4`. Standard builds do not require `libvips`, CGO, or the optional module.
 
 Import the optional provider for side effects in your application's `main` package (or the package that initializes the extension) so its `init()` function registers it via `ext_NNNN_thumbnail.RegisterImageThumbnailProvider`:
 
 ```go
-import _ "github.com/ocfl-archive/gocfl/gocfl-extensions/govips"
+import _ "github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4"
 ```
 
 Then compile with CGO enabled and the `govips` build tag (identical to `github.com/ocfl-archive/indexer/govips/v3`):

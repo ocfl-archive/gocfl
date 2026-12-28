@@ -22,12 +22,12 @@ import (
 	"strconv"
 
 	"emperror.dev/errors"
-	_ "github.com/ocfl-archive/gocfl/gocfl-core/pkg/extensions/ext_NNNN_gocfl_extension_manager"
-	_ "github.com/ocfl-archive/gocfl/gocfl-core/pkg/extensions/ext_initial"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/validation"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/util"
+	_ "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/extensions/ext_NNNN_gocfl_extension_manager"
+	_ "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/extensions/ext_initial"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/validation"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/util"
 )
 
 func NewFactory[T extension.ManagerCore[T]](extensionParams map[string]string, logger ocfllogger.OCFLLogger) (extension.Factory[T], error) {

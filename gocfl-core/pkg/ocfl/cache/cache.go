@@ -34,7 +34,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
 )
 
 var (

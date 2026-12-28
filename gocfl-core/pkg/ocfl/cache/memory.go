@@ -22,8 +22,8 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/maypok86/otter/v2"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 	"golang.org/x/sync/singleflight"
 )
 

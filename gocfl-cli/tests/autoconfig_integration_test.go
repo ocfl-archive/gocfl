@@ -26,7 +26,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-cli/gocfl/cmd"
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/gocfl/cmd"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -19,11 +19,11 @@ import (
 	"sync"
 
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 // ImageThumbnailProvider contains the optional in-process image thumbnail
-// generator supplied by an optional module (such as github.com/ocfl-archive/gocfl/gocfl-extensions/govips).
+// generator supplied by an optional module (such as github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4).
 type ImageThumbnailProvider struct {
 	ID        string
 	Thumbnail func(reader io.Reader, targetExt string, width, height uint64, logger ocfllogger.OCFLLogger) ([]byte, error)

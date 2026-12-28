@@ -26,11 +26,11 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/util"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/util"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_indexer"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_thumbnail"
 	"github.com/spf13/cobra"
 	"go.ub.unibas.ch/config/pkg/types"
 )

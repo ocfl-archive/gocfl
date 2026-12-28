@@ -33,11 +33,11 @@ import (
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_0002_flat_direct_storage_layout"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	extensiontypes "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_0002_flat_direct_storage_layout"
 )
 
 const StorageLayoutPairTreeName = "NNNN-pairtree-storage-layout"

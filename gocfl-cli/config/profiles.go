@@ -22,7 +22,7 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
-	"github.com/ocfl-archive/gocfl/gocfl-cli/internal"
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/internal"
 )
 
 const profilesDir = "profiles"

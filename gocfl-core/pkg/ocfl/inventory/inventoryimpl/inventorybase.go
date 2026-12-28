@@ -26,11 +26,11 @@ import (
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/je4/utils/v2/pkg/uri"
-	factorytypes "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/factory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/validation"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	factorytypes "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/factory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/validation"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 func NewInventoryBase(ctx context.Context, f factorytypes.Object, version version.OCFLVersion, spec inventory.Spec, logger ocfllogger.OCFLLogger) *InventoryBase {

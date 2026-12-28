@@ -24,13 +24,13 @@ import (
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/ocflerrors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/util"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/validation"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/ocflerrors"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/util"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/validation"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 // LoadStorageRoot detects the OCFL version of the storage root at fsys,

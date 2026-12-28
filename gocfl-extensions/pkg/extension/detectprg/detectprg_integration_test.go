@@ -30,12 +30,12 @@ import (
 	"time"
 
 	"github.com/je4/utils/v2/pkg/zLogger"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/detectprg"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/detectprg"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_indexer"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_thumbnail"
 	ironmaiden "github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	"github.com/rs/zerolog"
 )

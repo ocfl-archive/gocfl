@@ -23,8 +23,8 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/davidbyttow/govips/v2/vips"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_thumbnail"
 )
 
 var (

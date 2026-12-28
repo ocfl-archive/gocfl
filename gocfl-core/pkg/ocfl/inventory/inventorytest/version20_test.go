@@ -17,7 +17,7 @@ package inventorytest
 import (
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 )
 
 func Test_VersionJSONMarshal20(t *testing.T) {

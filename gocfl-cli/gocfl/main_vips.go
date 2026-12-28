@@ -21,8 +21,8 @@ import (
 	"os"
 
 	"github.com/davidbyttow/govips/v2/vips"
-	"github.com/ocfl-archive/gocfl/gocfl-cli/gocfl/cmd"
-	_ "github.com/ocfl-archive/gocfl/gocfl-extensions/govips"
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/gocfl/cmd"
+	_ "github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4"
 	_ "github.com/ocfl-archive/indexer/govips/v3"
 )
 

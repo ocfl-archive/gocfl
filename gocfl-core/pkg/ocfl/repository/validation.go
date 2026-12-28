@@ -20,7 +20,7 @@ import (
 	"runtime"
 
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
 	"golang.org/x/sync/errgroup"
 )
 

@@ -19,7 +19,7 @@ import (
 	"runtime/debug"
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-cli/info"
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/info"
 	"github.com/stretchr/testify/require"
 )
 
@@ -109,7 +109,7 @@ func TestVersionCommand(t *testing.T) {
 	require.Contains(t, output, "module ")
 	require.Contains(t, output, "go go")
 	require.Contains(t, output, "require (")
-	require.Contains(t, output, "\tgithub.com/ocfl-archive/gocfl/gocfl-core ")
+	require.Contains(t, output, "\tgithub.com/ocfl-archive/gocfl/gocfl-core/v4 ")
 	require.Contains(t, output, "\tgithub.com/spf13/cobra ")
 	require.NotContains(t, output, "// indirect")
 	require.NotContains(t, output, "Duration:")

@@ -19,13 +19,13 @@ import (
 	"io/fs"
 
 	"emperror.dev/errors"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/metadata"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/storageroot"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/metadata"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/storageroot"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 // defaultRepository is the standard implementation of the [Repository] facade.

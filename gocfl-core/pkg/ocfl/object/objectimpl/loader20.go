@@ -17,9 +17,9 @@ package objectimpl
 import (
 	"context"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/factory"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/factory"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 func NewLoader20(ctx context.Context, factory factory.Object, config any, logger ocfllogger.OCFLLogger) *Loader20 {

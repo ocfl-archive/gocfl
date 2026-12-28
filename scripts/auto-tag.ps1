@@ -1,4 +1,5 @@
 param(
+    [string]$Version = '',
     [switch]$Push
 )
 
@@ -36,13 +37,19 @@ function Get-NextPatchVersion($ver) {
 
 function Get-ModuleRequire($mod, $dep) {
     $goModPath = Join-Path $mod 'go.mod'
-    $pat = "github\.com/ocfl-archive/gocfl/$([regex]::Escape($dep))\s+(\S+)"
+    $pat = "github\.com/ocfl-archive/gocfl/$([regex]::Escape($dep))/v4\s+(\S+)"
     foreach ($line in (Get-Content -LiteralPath $goModPath)) {
         if ($line -match $pat) {
             return $Matches[1]
         }
     }
     return ''
+}
+
+function Compare-SemVer($a, $b) {
+    $va = [version]($a -replace '^v', '')
+    $vb = [version]($b -replace '^v', '')
+    return $va.CompareTo($vb)
 }
 
 function Has-ModuleCommits($mod, $tag, $excludes) {
@@ -128,53 +135,77 @@ $unpushedTags = @()
 $committed = $false
 $unpushedCommit = $false
 
+$highestTag = ''
+$needsRelease = [bool]$Version
 foreach ($m in $modules) {
-    $mod = $m.Name
-    $currentTag = Get-LatestTag $mod
-    $hasCommits = Has-ModuleCommits $mod $currentTag $m.Excludes
-
-    $outdatedDeps = @()
+    $currentTag = Get-LatestTag $m.Name
+    if ($currentTag -and $currentTag -match '^v4\.\d+\.\d+$') {
+        if (-not $highestTag -or (Compare-SemVer $currentTag $highestTag) -gt 0) {
+            $highestTag = $currentTag
+        }
+    }
+    if (Has-ModuleCommits $m.Name $currentTag $m.Excludes) {
+        $needsRelease = $true
+    }
     foreach ($dep in $m.Deps) {
         $want = Get-LatestTag $dep
         if (-not $want) { continue }
-        $have = Get-ModuleRequire $mod $dep
+        $have = Get-ModuleRequire $m.Name $dep
         if ($have -and $have -ne $want) {
-            $outdatedDeps += @{ Dep = $dep; Have = $have; Want = $want }
+            $needsRelease = $true
         }
     }
+}
 
-    if (-not $hasCommits -and $outdatedDeps.Count -eq 0) {
-        Write-Host "${mod}: up to date ($currentTag)"
+if (-not $needsRelease) {
+    Write-Host "Everything up to date ($highestTag). No new tags created."
+    exit 0
+}
+
+if ($Version) {
+    if ($Version -notmatch '^v4\.\d+\.\d+$') {
+        Fail "Invalid version '$Version'. Expected format v4.Y.Z."
+    }
+    $targetTag = $Version
+} elseif ($highestTag) {
+    $targetTag = Get-NextPatchVersion $highestTag
+} else {
+    $targetTag = 'v4.0.0'
+}
+
+Write-Host "Lockstep release version: $targetTag"
+
+foreach ($m in $modules) {
+    $mod = $m.Name
+    $currentTag = Get-LatestTag $mod
+    $fullTag = "$mod/$targetTag"
+
+    git rev-parse -q --verify "refs/tags/$fullTag" *> $null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "${mod}: tag $fullTag already exists (skipped)"
         continue
     }
 
-    $nextTag = Get-NextPatchVersion $currentTag
-    $reasons = @()
-    if ($hasCommits) { $reasons += "commits since $currentTag" }
-    if ($outdatedDeps.Count -gt 0) {
-        $depList = ($outdatedDeps | ForEach-Object { "$($_.Dep) $($_.Have)->$($_.Want)" }) -join ', '
-        $reasons += "deps outdated ($depList)"
-    }
-    Write-Host "=== ${mod}: $currentTag -> $nextTag [$($reasons -join '; ')] ==="
+    Write-Host "=== ${mod}: $currentTag -> $targetTag ==="
 
     $needsUnpushedDep = $false
-    if ($outdatedDeps.Count -gt 0) {
+    if ($m.Deps.Count -gt 0) {
         $updates = @()
-        foreach ($d in $outdatedDeps) {
-            $depFullTag = "$($d.Dep)/$($d.Want)"
+        foreach ($dep in $m.Deps) {
+            $depFullTag = "$dep/$targetTag"
             if ($unpushedTags -contains $depFullTag) {
                 $needsUnpushedDep = $true
             }
-            $depPath = "github.com/ocfl-archive/gocfl/$($d.Dep)"
-            Write-Host "  ${mod}: require $($d.Dep) $($d.Want)"
+            $depPath = "github.com/ocfl-archive/gocfl/$dep/v4"
+            Write-Host "  ${mod}: require $dep $targetTag"
             Push-Location $mod
             try {
-                go mod edit "-require=$depPath@$($d.Want)"
+                go mod edit "-require=$depPath@$targetTag"
                 if ($LASTEXITCODE -ne 0) { Fail "go mod edit failed in $mod" }
             } finally {
                 Pop-Location
             }
-            $updates += "$($d.Dep) $($d.Want)"
+            $updates += "$dep $targetTag"
         }
 
         if ($needsUnpushedDep) {
@@ -206,9 +237,8 @@ foreach ($m in $modules) {
         }
     }
 
-    $fullTag = "$mod/$nextTag"
     Write-Host "  Tagging $fullTag"
-    Invoke-Git tag -a $fullTag -m "$mod $nextTag"
+    Invoke-Git tag -a $fullTag -m "$mod $targetTag"
     $createdTags += $fullTag
 
     if ($Push) {

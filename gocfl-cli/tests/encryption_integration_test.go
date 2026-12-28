@@ -28,7 +28,7 @@ import (
 	statickms "github.com/je4/utils/v2/pkg/StaticKMS"
 	"github.com/je4/utils/v2/pkg/encrypt"
 	"github.com/je4/utils/v2/pkg/keepass2kms"
-	"github.com/ocfl-archive/gocfl/gocfl-cli/gocfl/cmd"
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/gocfl/cmd"
 	"github.com/stretchr/testify/require"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	"github.com/tink-crypto/tink-go/v2/streamingaead"

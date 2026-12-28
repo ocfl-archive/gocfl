@@ -17,8 +17,8 @@ package cmd
 import (
 	"fmt"
 
-	gocflcli "github.com/ocfl-archive/gocfl/gocfl-cli"
-	"github.com/ocfl-archive/gocfl/gocfl-cli/info"
+	gocflcli "github.com/ocfl-archive/gocfl/gocfl-cli/v4"
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/info"
 	"github.com/spf13/cobra"
 )
 

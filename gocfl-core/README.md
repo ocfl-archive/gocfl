@@ -30,7 +30,7 @@
 ## Installation
 
 ```bash
-go get github.com/ocfl-archive/gocfl/gocfl-core
+go get github.com/ocfl-archive/gocfl/gocfl-core/v4
 ```
 
 ## Basic Usage
@@ -42,9 +42,9 @@ The library provides convenient functions in the `ocfl` package for common tasks
 ```go
 import (
     "context"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
     "github.com/je4/utils/v2/pkg/checksum"
 )
 
@@ -92,8 +92,8 @@ err = writer.Close()
 
 ```go
 import (
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
 )
 
 // Validate an object

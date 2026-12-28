@@ -25,7 +25,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 )
 
 // ErrorCode represents an OCFL validation error or warning code (e.g., "E001", "W001").

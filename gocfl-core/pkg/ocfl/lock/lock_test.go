@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

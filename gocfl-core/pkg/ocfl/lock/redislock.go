@@ -22,7 +22,7 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/bsm/redislock"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 	"github.com/redis/go-redis/v9"
 )
 

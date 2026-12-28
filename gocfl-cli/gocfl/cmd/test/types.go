@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 )
 
 type Category string

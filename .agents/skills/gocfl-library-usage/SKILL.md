@@ -12,19 +12,19 @@ The `gocfl` library is a high-performance Go implementation of the [Oxford Commo
 ## 1. Installation & Imports
 
 ```bash
-go get github.com/ocfl-archive/gocfl/gocfl-core
+go get github.com/ocfl-archive/gocfl/gocfl-core/v4
 ```
 
 Common package imports:
 ```go
 import (
     "context"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/inventory"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/inventory"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
     "github.com/je4/utils/v2/pkg/checksum"
 )
 ```
@@ -198,8 +198,8 @@ When you require direct control over low-level inventory building, custom extens
 
 ```go
 import (
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
     "github.com/je4/utils/v2/pkg/checksum"
 )
 

@@ -25,9 +25,9 @@ import (
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	extcontent "github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_content_subpath"
-	"github.com/ocfl-archive/gocfl/gocfl-extensions/test"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	extcontent "github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_content_subpath"
+	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/test"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )

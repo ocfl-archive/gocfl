@@ -17,8 +17,8 @@ package extensionimpl
 import (
 	"testing"
 
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/extension"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/object"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/object"
 )
 
 func TestEffectiveExtensionParamsDoesNotForwardRegistryConfiguration(t *testing.T) {

@@ -212,8 +212,8 @@ import (
     "context"
     "log"
 
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfllogger"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 )
 
 func main() {
@@ -382,8 +382,8 @@ In multi-threaded or distributed environments, pass an `ObjectLock` implementati
 
 ```go
 import (
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
 )
 
 // In-process memory lock

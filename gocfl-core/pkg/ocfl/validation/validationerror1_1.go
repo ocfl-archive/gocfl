@@ -18,7 +18,7 @@ import (
 	"fmt"
 
 	"github.com/je4/utils/v2/pkg/errorDetails"
-	"github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
 )
 
 // OCFLValidationErrorMapping11 maps specific error codes to their base codes for OCFL 1.1.

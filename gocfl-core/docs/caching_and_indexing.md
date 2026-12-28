@@ -75,7 +75,7 @@ type InventoryCache interface {
 ```go
 import (
     "time"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
 )
 
 // Create an in-memory cache holding up to 50,000 inventories with a 1-hour TTL:
@@ -96,7 +96,7 @@ defer invCache.Close()
 ```go
 import (
     "time"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
     "github.com/redis/go-redis/v9"
 )
 
@@ -152,7 +152,7 @@ type ObjectMetadata struct {
 ```go
 import (
     "database/sql"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/metadata"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/metadata"
     _ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -234,11 +234,11 @@ import (
     "time"
 
     "github.com/ocfl-archive/filesystem/pkg/osfsrw"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/cache"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/lock"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/metadata"
-    "github.com/ocfl-archive/gocfl/gocfl-core/pkg/ocfl/version"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/cache"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/lock"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/metadata"
+    "github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
     "github.com/rs/zerolog"
 )
 

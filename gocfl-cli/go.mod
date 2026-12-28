@@ -1,4 +1,4 @@
-module github.com/ocfl-archive/gocfl/gocfl-cli
+module github.com/ocfl-archive/gocfl/gocfl-cli/v4
 
 go 1.27.4
 
@@ -16,9 +16,9 @@ require (
 	github.com/je4/utils/v2 v2.0.74
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.23
-	github.com/ocfl-archive/gocfl/gocfl-core v0.0.4
-	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.10
-	github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.5
+	github.com/ocfl-archive/gocfl/gocfl-core/v4 v4.0.0
+	github.com/ocfl-archive/gocfl/gocfl-extensions/v4 v4.0.0
+	github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4 v4.0.0
 	github.com/ocfl-archive/indexer/govips/v3 v3.0.56
 	github.com/ocfl-archive/indexer/v3 v3.0.56
 	github.com/rs/zerolog v1.35.1

@@ -17,7 +17,7 @@
       </ENTRIES>
     </EXTENSION>
     <kind value="PACKAGE" />
-    <package value="github.com/ocfl-archive/gocfl/gocfl-cli/gocfl" />
+    <package value="github.com/ocfl-archive/gocfl/gocfl-cli/v4/gocfl" />
     <directory value="$PROJECT_DIR$" />
     <output_directory value="$PROJECT_DIR$/dist" />
     <method v="2" />

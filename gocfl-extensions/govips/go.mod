@@ -1,12 +1,12 @@
-module github.com/ocfl-archive/gocfl/gocfl-extensions/govips
+module github.com/ocfl-archive/gocfl/gocfl-extensions/govips/v4
 
 go 1.27.4
 
 require (
 	emperror.dev/errors v0.8.1
 	github.com/davidbyttow/govips/v2 v2.20.0
-	github.com/ocfl-archive/gocfl/gocfl-core v0.0.4
-	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.10
+	github.com/ocfl-archive/gocfl/gocfl-core/v4 v4.0.0
+	github.com/ocfl-archive/gocfl/gocfl-extensions/v4 v4.0.0
 	github.com/stretchr/testify v1.12.1
 )
 
