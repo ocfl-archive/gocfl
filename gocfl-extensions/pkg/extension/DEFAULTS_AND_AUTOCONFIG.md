@@ -90,7 +90,7 @@ flowchart TD
     FILTER{"SWAvailable for script?"}
     WRITE["SWDoReplace placeholders\nWrite script (0755) to scriptFolder"]
     SKIP["Skip script\nAdd NoticeInfo/NoticeWarning"]
-    REWRITE["formatScriptCommand():\nWindows: powershell -File \"<path>\" ...\nUnix: bash -c '<path> ...'"]
+    REWRITE["formatScriptCommand():\nWindows: powershell -File #quot;#lt;path#gt;#quot; ...\nUnix: bash -c '#lt;path#gt; ...'"]
 
     FN{"For each function:\nSWAvailable?"}
     DEL["Delete function\nAdd NoticeWarning (function.<key>)"]
