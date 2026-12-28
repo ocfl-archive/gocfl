@@ -63,8 +63,16 @@ function Invoke-GoNoWork {
         [string]$Dir,
         [string[]]$GoArgs
     )
-    $old = $env:GOWORK
+    $oldWork = $env:GOWORK
+    $oldPrivate = $env:GOPRIVATE
     $env:GOWORK = 'off'
+    if ($oldPrivate) {
+        if ($oldPrivate -notmatch 'github\.com/ocfl-archive/gocfl') {
+            $env:GOPRIVATE = "$oldPrivate,github.com/ocfl-archive/gocfl"
+        }
+    } else {
+        $env:GOPRIVATE = 'github.com/ocfl-archive/gocfl'
+    }
     Push-Location $Dir
     try {
         & go @GoArgs
@@ -73,10 +81,15 @@ function Invoke-GoNoWork {
         }
     } finally {
         Pop-Location
-        if ($null -eq $old) {
+        if ($null -eq $oldWork) {
             Remove-Item Env:GOWORK -ErrorAction SilentlyContinue
         } else {
-            $env:GOWORK = $old
+            $env:GOWORK = $oldWork
+        }
+        if ($null -eq $oldPrivate) {
+            Remove-Item Env:GOPRIVATE -ErrorAction SilentlyContinue
+        } else {
+            $env:GOPRIVATE = $oldPrivate
         }
     }
 }
@@ -104,8 +117,16 @@ $modules = @(
     @{ Name = 'gocfl-cli'; Deps = @('gocfl-core', 'gocfl-extensions', 'gocfl-extensions/govips'); Excludes = @() }
 )
 
+$upstream = (git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>$null)
+$pushRef = 'HEAD'
+if ($LASTEXITCODE -eq 0 -and $upstream -and $upstream.Trim().StartsWith('origin/')) {
+    $pushRef = "HEAD:$($upstream.Trim() -replace '^origin/', '')"
+}
+
 $createdTags = @()
+$unpushedTags = @()
 $committed = $false
+$unpushedCommit = $false
 
 foreach ($m in $modules) {
     $mod = $m.Name
@@ -136,9 +157,14 @@ foreach ($m in $modules) {
     }
     Write-Host "=== ${mod}: $currentTag -> $nextTag [$($reasons -join '; ')] ==="
 
+    $needsUnpushedDep = $false
     if ($outdatedDeps.Count -gt 0) {
         $updates = @()
         foreach ($d in $outdatedDeps) {
+            $depFullTag = "$($d.Dep)/$($d.Want)"
+            if ($unpushedTags -contains $depFullTag) {
+                $needsUnpushedDep = $true
+            }
             $depPath = "github.com/ocfl-archive/gocfl/$($d.Dep)"
             Write-Host "  ${mod}: require $($d.Dep) $($d.Want)"
             Push-Location $mod
@@ -151,8 +177,12 @@ foreach ($m in $modules) {
             $updates += "$($d.Dep) $($d.Want)"
         }
 
-        Write-Host "  ${mod}: running go mod tidy (GOWORK=off)"
-        Invoke-GoNoWork -Dir $mod -GoArgs @('mod', 'tidy')
+        if ($needsUnpushedDep) {
+            Write-Host "  ${mod}: skipping go mod tidy (upstream tag not pushed yet; re-run with -Push to resolve and tidy)"
+        } else {
+            Write-Host "  ${mod}: running go mod tidy (GOWORK=off)"
+            Invoke-GoNoWork -Dir $mod -GoArgs @('mod', 'tidy')
+        }
 
         git diff --quiet -- "$mod/go.mod" "$mod/go.sum"
         if ($LASTEXITCODE -ne 0) {
@@ -160,10 +190,11 @@ foreach ($m in $modules) {
             Invoke-Git add "$mod/go.mod" "$mod/go.sum"
             Invoke-Git commit -m $msg
             $committed = $true
+            $unpushedCommit = $true
         }
     }
 
-    if ($mod -eq 'gocfl-cli') {
+    if ($mod -eq 'gocfl-cli' -and -not $needsUnpushedDep) {
         Write-Host '  gocfl-cli: verifying build with GOWORK=off'
         $tmp = [System.IO.Path]::GetTempFileName()
         try {
@@ -179,6 +210,17 @@ foreach ($m in $modules) {
     Write-Host "  Tagging $fullTag"
     Invoke-Git tag -a $fullTag -m "$mod $nextTag"
     $createdTags += $fullTag
+
+    if ($Push) {
+        $stepTargets = @()
+        if ($unpushedCommit) { $stepTargets += $pushRef }
+        $stepTargets += $fullTag
+        Write-Host "  Pushing: git push origin $($stepTargets -join ' ')"
+        Invoke-Git push origin @stepTargets
+        $unpushedCommit = $false
+    } else {
+        $unpushedTags += $fullTag
+    }
 }
 
 Write-Host ''
@@ -188,18 +230,9 @@ if ($createdTags.Count -eq 0) {
 }
 
 Write-Host "Created tags: $($createdTags -join ', ')"
-$upstream = (git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>$null)
-$pushRef = 'HEAD'
-if ($LASTEXITCODE -eq 0 -and $upstream -and $upstream.Trim().StartsWith('origin/')) {
-    $pushRef = "HEAD:$($upstream.Trim() -replace '^origin/', '')"
-}
-$pushTargets = @()
-if ($committed) { $pushTargets += $pushRef }
-$pushTargets += $createdTags
-
-if ($Push) {
-    Write-Host "Pushing: git push origin $($pushTargets -join ' ')"
-    Invoke-Git push origin @pushTargets
-} else {
+if (-not $Push) {
+    $pushTargets = @()
+    if ($committed) { $pushTargets += $pushRef }
+    $pushTargets += $createdTags
     Write-Host "Push with: git push origin $($pushTargets -join ' ')"
 }
