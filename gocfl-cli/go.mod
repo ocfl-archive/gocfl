@@ -19,7 +19,7 @@ require (
 	github.com/ocfl-archive/gocfl/gocfl-core v0.0.4
 	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.9
 	github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.4
-	github.com/ocfl-archive/indexer/govips/v3 v3.0.55
+	github.com/ocfl-archive/indexer/govips/v3 v3.0.56
 	github.com/ocfl-archive/indexer/v3 v3.0.56
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
@@ -50,8 +50,8 @@ require (
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/dgraph-io/badger/v4 v4.9.6 // indirect
 	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
-	github.com/digitorus/pkcs7 v0.0.0-20261207145846-7cfcfa4eef35 // indirect
-	github.com/digitorus/timestamp v0.0.0-20260914073129-b4b58b92aa51 // indirect
+	github.com/digitorus/pkcs7 v0.0.0-20261228112323-89cf63bcfe98 // indirect
+	github.com/digitorus/timestamp v0.0.0-20261228112630-e02b325e7186 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.17 // indirect
 	github.com/gin-contrib/sse v1.2.1 // indirect
