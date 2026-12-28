@@ -182,10 +182,10 @@ github.com/ocfl-archive/filesystem v1.0.23 h1:gNUtzftJxdKBiZqlhSqz5z0CYfdQuNWHmC
 github.com/ocfl-archive/filesystem v1.0.23/go.mod h1:9SFBjy9WORCqCeDYauumoi6inWLPOirkaO7Wl0V3ffw=
 github.com/ocfl-archive/gocfl/gocfl-core v0.0.4 h1:u7rqEF5+CXSjIw91UYgvaYtqNhIuEev/u5wxrsuv31E=
 github.com/ocfl-archive/gocfl/gocfl-core v0.0.4/go.mod h1:+Jlqqteh0WnkPXdilE+9vu+wU+LACqX/lg9AWpabBSg=
-github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.9 h1:T49KIgIpccH5ZhPD+RMJz2ZvL7TEyz2a3BpMlWJhAkw=
-github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.9/go.mod h1:4ZAZ19fXCgNNVnKR6ZZt5jBF58Q+oAhubxGa0ACsGak=
-github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.4 h1:HqE4DI/S+qYDTuD8SkiGlZnEY3sqltghakWUOeF/qVk=
-github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.4/go.mod h1:YD7Oeg3hudFpl9r2UC1CfA6JcKEDG0+CBUJOzPFa9XU=
+github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.10 h1:dlXbqhtn2/COzrYYT6LvMtgTAbXY1i/MShXB8uImxs8=
+github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.10/go.mod h1:4ZAZ19fXCgNNVnKR6ZZt5jBF58Q+oAhubxGa0ACsGak=
+github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.5 h1:ZPcTbJAvoAc86BMG13TQQRb9WkoLwS/Y1NZFzqOT62U=
+github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.5/go.mod h1:yIxevnjHtUzk0Dv86SMLSxBXTn7aLXUHbWur8FBzqx8=
 github.com/ocfl-archive/indexer/govips/v3 v3.0.56 h1:oQeORkyJjWUw+YPEd/SDgf1oZo+PQ9P59JQNmNDO4G8=
 github.com/ocfl-archive/indexer/govips/v3 v3.0.56/go.mod h1:02FAFFmiU+/cCw3D9q/bDxPJQ5TTEZNLQCgsDk2nEvg=
 github.com/ocfl-archive/indexer/v3 v3.0.56 h1:oLAXphgPFk3iQDVqQ7KWTBtKFj5fch/Bq02JGf8SnoQ=
