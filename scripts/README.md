@@ -13,3 +13,11 @@ This directory contains utility scripts for maintaining the `gocfl` codebase.
   ```powershell
   .\scripts\check-license-headers.ps1
   ```
+
+## Installation
+
+- **`install.ps1`**: Checks/installs Go, MSYS2/UCRT64, and `libvips` (via `winget` and `pacman`), then installs `gocfl` with `govips` support using `go install` (`CGO_ENABLED=1`, `-tags=govips`).
+  ```powershell
+  .\scripts\install.ps1
+  ```
+  Optional parameters: `-Version <tag|latest>`, `-Msys2Root <path>` (default `C:\msys64`), `-SkipDeps`.
