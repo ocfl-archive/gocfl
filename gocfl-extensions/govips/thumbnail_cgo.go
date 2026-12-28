@@ -13,12 +13,19 @@ import (
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
 )
 
-var vipsStartupOnce sync.Once
+var (
+	vipsStartupOnce sync.Once
+	vipsStartupErr  error
+)
 
-func ensureVipsStarted() {
+func ensureVipsStarted() error {
 	vipsStartupOnce.Do(func() {
-		vips.Startup(nil)
+		vipsStartupErr = vips.Startup(nil)
 	})
+	if vipsStartupErr != nil {
+		return errors.Wrap(vipsStartupErr, "govips failed to start libvips")
+	}
+	return nil
 }
 
 // GenerateThumbnail creates a resized PNG or JPEG thumbnail from reader using libvips via govips.
@@ -38,7 +45,9 @@ func GenerateThumbnail(reader io.Reader, targetExt string, width, height uint64,
 		return nil, errors.Wrap(err, "cannot read image stream")
 	}
 
-	ensureVipsStarted()
+	if err := ensureVipsStarted(); err != nil {
+		return nil, err
+	}
 	img, err := vips.NewImageFromBuffer(data)
 	if err != nil {
 		return nil, errors.Wrap(err, "govips failed to load image stream")
