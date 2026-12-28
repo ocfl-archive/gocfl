@@ -70,11 +70,11 @@ func TestLoadGOCFLConfigWithProfile_Minimal(t *testing.T) {
 	require.NotNil(t, conf)
 	require.Equal(t, []string{
 		"initial",
+		"0009-digest-algorithms",
 		"NNNN-gocfl-extension-manager",
-		"0011-direct-clean-path-layout",
 	}, conf.DefaultExtensions.Object)
 	require.False(t, conf.Indexer.Enabled)
-	require.False(t, conf.Indexer.Optimize)
+	require.False(t, conf.Autoconfig)
 	require.False(t, conf.Thumbnail.Enabled)
 	// Values not specified in the profile keep base.toml settings.
 	require.Equal(t, "content", conf.DefaultArea)
@@ -85,10 +85,18 @@ func TestLoadGOCFLConfigWithProfile_Full(t *testing.T) {
 	conf, err := LoadGOCFLConfigWithProfile("", "full")
 	require.NoError(t, err)
 	require.NotNil(t, conf)
-	require.Contains(t, conf.DefaultExtensions.Object, "NNNN-mets")
-	require.Contains(t, conf.DefaultExtensions.Object, "NNNN-metafile")
-	require.Contains(t, conf.DefaultExtensions.Object, "NNNN-timestamp")
+	require.Equal(t, []string{
+		"initial",
+		"0009-digest-algorithms",
+		"0011-direct-clean-path-layout",
+		"NNNN-gocfl-extension-manager",
+		"NNNN-content-subpath",
+		"NNNN-filesystem",
+		"NNNN-indexer",
+		"NNNN-thumbnail",
+	}, conf.DefaultExtensions.Object)
 	require.True(t, conf.Indexer.Enabled)
+	require.True(t, conf.Autoconfig)
 	require.True(t, conf.Thumbnail.Enabled)
 }
 
