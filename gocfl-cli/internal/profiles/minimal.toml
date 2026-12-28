@@ -14,7 +14,6 @@ object = [
 
 [indexer]
 enabled = false
-optimize = false
 
 [indexer.checksum]
 enabled = false

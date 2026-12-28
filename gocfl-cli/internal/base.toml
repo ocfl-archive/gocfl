@@ -134,7 +134,6 @@ descriptive-metadata="other:metadata:info.json"
 #
 [indexer]
 enabled=true
-optimize=true
 
 [indexer.checksum]
 enabled=true

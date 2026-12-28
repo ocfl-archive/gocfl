@@ -273,30 +273,50 @@ func logAutoconfigNotices(extName string, notices []extension.ConfigNotice, log 
 	}
 }
 
+// runIndexerAutoconfigStep executes Autoconfig for the indexer extension directly on
+// conf.Indexer without triggering InitIndexer first, so InitIndexer subsequently sees
+// the probed and updated configuration exactly once.
+func runIndexerAutoconfigStep(target types.MiniConfig, log ocfllogger.OCFLLogger) error {
+	indexer := ext_NNNN_indexer.NewIndexer(conf.Indexer, false)
+	res, err := indexer.Autoconfig(log)
+	if err != nil {
+		return errors.Wrapf(err, "cannot autoconfig extension %s", ext_NNNN_indexer.IndexerName)
+	}
+	if res == nil {
+		return nil
+	}
+	logAutoconfigNotices(ext_NNNN_indexer.IndexerName, res.Notices, log)
+	if len(res.Values) == 0 {
+		return nil
+	}
+	prefix := extensionConfigPrefix(ext_NNNN_indexer.IndexerName)
+	applyExtensionMiniConfig(prefix, res.Values, target)
+	return nil
+}
+
 // runExtensionsAutoconfig iterates all registered extensions and invokes
 // Autoconfigurable.Autoconfig for enabled extensions without extracting scripts
 // or default config.json files.
 func runExtensionsAutoconfig(target types.MiniConfig, log ocfllogger.OCFLLogger) error {
-	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Optimize
+	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Enabled && conf.Autoconfig
 	if runIndexerAutoconfig {
-		// Prevent older indexer/v3 releases (e.g. v3.0.52) from running OptimizeConfig inside
-		// InitIndexer before Autoconfig probes services. Safe to remove once indexer is bumped.
-		conf.Indexer.Optimize = false
+		if err := runIndexerAutoconfigStep(target, log); err != nil {
+			return err
+		}
 		ext_NNNN_indexer.Init(conf.Indexer, false, log)
 	}
 	for reg, err := range extension.GetRegisteredExtensions(log) {
 		if err != nil {
 			return errors.Wrap(err, "cannot get registered extensions")
 		}
+		if reg.Name == ext_NNNN_indexer.IndexerName {
+			continue
+		}
 		ac, ok := reg.Extension.(extension.Autoconfigurable)
 		if !ok {
 			continue
 		}
-		shouldRun := conf.Autoconfig
-		if reg.Name == ext_NNNN_indexer.IndexerName {
-			shouldRun = runIndexerAutoconfig
-		}
-		if !shouldRun {
+		if !conf.Autoconfig {
 			continue
 		}
 		res, err := ac.Autoconfig(log)
@@ -321,11 +341,13 @@ func runExtensionsAutoconfig(target types.MiniConfig, log ocfllogger.OCFLLogger)
 // and falls back to Autoconfigurable.Autoconfig(log) otherwise. Results are logged
 // via logAutoconfigNotices and merged into target (and conf.Thumbnail for --fullconfig).
 func runExtensionsInitConfig(scriptFolder string, initScripts bool, target types.MiniConfig, log ocfllogger.OCFLLogger) error {
-	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Optimize
-	if conf.Indexer != nil {
-		// Prevent older indexer/v3 releases (e.g. v3.0.52) from running OptimizeConfig inside
-		// InitIndexer before Autoconfig probes services. Safe to remove once indexer is bumped.
-		conf.Indexer.Optimize = false
+	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Enabled && conf.Autoconfig
+	if conf.Indexer != nil && conf.Indexer.Enabled {
+		if runIndexerAutoconfig {
+			if err := runIndexerAutoconfigStep(target, log); err != nil {
+				return err
+			}
+		}
 		ext_NNNN_indexer.Init(conf.Indexer, false, log)
 	}
 	for reg, err := range extension.GetRegisteredExtensions(log) {
@@ -349,7 +371,7 @@ func runExtensionsInitConfig(scriptFolder string, initScripts bool, target types
 			shouldRun := conf.Autoconfig
 			switch reg.Name {
 			case ext_NNNN_indexer.IndexerName:
-				shouldRun = runIndexerAutoconfig
+				shouldRun = false
 			case ext_NNNN_thumbnail.ThumbnailName:
 				shouldRun = conf.Autoconfig || !initScripts
 			}

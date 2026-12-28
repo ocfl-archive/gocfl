@@ -16,12 +16,21 @@ package cmd
 
 import (
 	"bytes"
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/config"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl"
+	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/version"
+	ironmaiden "github.com/ocfl-archive/indexer/v3/pkg/indexer"
+	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
+	"go.ub.unibas.ch/config/pkg/types"
 )
 
 func TestPromptConfigFolder(t *testing.T) {
@@ -144,5 +153,91 @@ func TestInitConfigCommand(t *testing.T) {
 		require.NoError(t, root.Execute())
 		require.FileExists(t, filepath.Join(targetDir, "gocfl.toml"))
 		require.Contains(t, out.String(), "No config folder specified.")
+	})
+}
+
+func TestRunExtensionsAutoconfigOrder(t *testing.T) {
+	t.Run("unreachable tika is disabled before InitIndexer", func(t *testing.T) {
+		origConf := conf
+		t.Cleanup(func() { conf = origConf })
+
+		conf = &config.GOCFLConfig{
+			Autoconfig: true,
+			Indexer: &ironmaiden.Config{
+				Enabled: true,
+				Tika: ironmaiden.ConfigTika{
+					Enabled:     true,
+					AddressMeta: "http://127.0.0.1:59999/unreachable",
+				},
+			},
+		}
+
+		var buf bytes.Buffer
+		zl := zerolog.New(&buf)
+		ol := ocfl.NewOCFLLogger(context.Background(), &zl, nil, version.Default, nil)
+		target := types.MiniConfig{}
+
+		require.NoError(t, runExtensionsAutoconfig(target, ol))
+		require.False(t, conf.Indexer.Tika.Enabled)
+		require.Equal(t, false, target["indexer.tika.enabled"])
+		require.NotContains(t, buf.String(), "indexer action tika added")
+	})
+
+	t.Run("reachable tika is added by InitIndexer", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"width":"10","height":"10"}`))
+		}))
+		defer srv.Close()
+
+		origConf := conf
+		t.Cleanup(func() { conf = origConf })
+
+		conf = &config.GOCFLConfig{
+			Autoconfig: true,
+			Indexer: &ironmaiden.Config{
+				Enabled: true,
+				Tika: ironmaiden.ConfigTika{
+					Enabled:     true,
+					AddressMeta: srv.URL,
+				},
+			},
+		}
+
+		var buf bytes.Buffer
+		zl := zerolog.New(&buf)
+		ol := ocfl.NewOCFLLogger(context.Background(), &zl, nil, version.Default, nil)
+		target := types.MiniConfig{}
+
+		require.NoError(t, runExtensionsAutoconfig(target, ol))
+		require.True(t, conf.Indexer.Tika.Enabled)
+		require.Equal(t, true, target["indexer.tika.enabled"])
+		require.Contains(t, buf.String(), "indexer action tika added")
+	})
+
+	t.Run("disabled indexer skips autoconfig even when autoconfig is true", func(t *testing.T) {
+		origConf := conf
+		t.Cleanup(func() { conf = origConf })
+
+		conf = &config.GOCFLConfig{
+			Autoconfig: true,
+			Indexer: &ironmaiden.Config{
+				Enabled: false,
+				Tika: ironmaiden.ConfigTika{
+					Enabled:     true,
+					AddressMeta: "http://127.0.0.1:59999/unreachable",
+				},
+			},
+		}
+
+		var buf bytes.Buffer
+		zl := zerolog.New(&buf)
+		ol := ocfl.NewOCFLLogger(context.Background(), &zl, nil, version.Default, nil)
+		target := types.MiniConfig{}
+
+		require.NoError(t, runExtensionsAutoconfig(target, ol))
+		require.True(t, conf.Indexer.Tika.Enabled)
+		require.NotContains(t, target, "indexer.tika.enabled")
+		require.NotContains(t, buf.String(), "indexer action tika added")
 	})
 }

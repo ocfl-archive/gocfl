@@ -239,6 +239,5 @@ func autoconfigWithNotices(conf *ironmaiden.Config, logger ocfllogger.OCFLLogger
 		miniConfig["tika.addressmeta"] = conf.Tika.AddressMeta
 	}
 	miniConfig["enabled"] = conf.Enabled
-	miniConfig["optimize"] = false
 	return miniConfig, notices, nil
 }

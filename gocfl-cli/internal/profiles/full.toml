@@ -1,4 +1,5 @@
 # Full profile enabling all common object extensions and parameters.
+autoconfig = true
 
 [defaultextensions]
 storageroot = [
@@ -20,7 +21,6 @@ object = [
 
 [indexer]
 enabled = true
-optimize = true
 
 [indexer.checksum]
 enabled = true

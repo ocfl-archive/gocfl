@@ -211,18 +211,14 @@ func initConfig() {
 		if persistenFlagS3SecretAccessKey != "" {
 			conf.S3.AccessKey = types.EnvString(persistenFlagS3SecretAccessKey)
 		}
-		//todo: we do not see, whether there's an active false flag at cmd
-		if persistentFlagAutoconfig {
-			conf.Autoconfig = true
-			if conf.Indexer != nil {
-				conf.Indexer.Optimize = true
-			}
+		if f := rootCmd.PersistentFlags().Lookup("autoconfig"); f != nil && f.Changed {
+			conf.Autoconfig = persistentFlagAutoconfig
 		}
 		if f := rootCmd.PersistentFlags().Lookup("lazy-extension-config"); f != nil && f.Changed {
 			conf.LazyExtensionConfig = persistentFlagLazyExtensionConfig
 		}
 
-		consoleLogger := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr})
+		consoleLogger := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr}).With().Timestamp().Logger()
 		ocflConsoleLogger := ocfl.NewOCFLLogger(context.Background(), &consoleLogger, nil, version.Default, nil)
 		if err := runExtensionsAutoconfig(miniConfig, ocflConsoleLogger); err != nil {
 			log.Fatal().Err(err).Msg("cannot autoconfig extensions")
