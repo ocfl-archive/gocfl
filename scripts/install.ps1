@@ -108,7 +108,15 @@ $pkg = "github.com/ocfl-archive/gocfl/gocfl-cli/v4/gocfl@$Version"
 Write-Host "=== Installiere $pkg (CGO_ENABLED=1, -tags=govips) ==="
 
 $oldCgo = $env:CGO_ENABLED
+$oldPrivate = $env:GOPRIVATE
 $env:CGO_ENABLED = '1'
+if ($oldPrivate) {
+    if ($oldPrivate -notmatch 'github\.com/ocfl-archive/gocfl') {
+        $env:GOPRIVATE = "$oldPrivate,github.com/ocfl-archive/gocfl"
+    }
+} else {
+    $env:GOPRIVATE = 'github.com/ocfl-archive/gocfl'
+}
 try {
     & go install -tags=govips '-ldflags=-s -w' $pkg
     if ($LASTEXITCODE -ne 0) {
@@ -119,6 +127,11 @@ try {
         Remove-Item Env:CGO_ENABLED -ErrorAction SilentlyContinue
     } else {
         $env:CGO_ENABLED = $oldCgo
+    }
+    if ($null -eq $oldPrivate) {
+        Remove-Item Env:GOPRIVATE -ErrorAction SilentlyContinue
+    } else {
+        $env:GOPRIVATE = $oldPrivate
     }
 }
 
