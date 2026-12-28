@@ -20,7 +20,7 @@ require (
 	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.6
 	github.com/ocfl-archive/gocfl/gocfl-extensions/govips v0.0.2
 	github.com/ocfl-archive/indexer/govips/v3 v3.0.55
-	github.com/ocfl-archive/indexer/v3 v3.0.55
+	github.com/ocfl-archive/indexer/v3 v3.0.56
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/spf13/cobra v1.10.2
