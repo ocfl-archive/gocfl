@@ -5,8 +5,8 @@ go 1.27.4
 require (
 	emperror.dev/errors v0.8.1
 	github.com/davidbyttow/govips/v2 v2.20.0
-	github.com/ocfl-archive/gocfl/gocfl-core v0.0.3
-	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.7
+	github.com/ocfl-archive/gocfl/gocfl-core v0.0.4
+	github.com/ocfl-archive/gocfl/gocfl-extensions v0.0.8
 	github.com/stretchr/testify v1.12.1
 )
 
