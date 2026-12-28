@@ -137,6 +137,10 @@ $unpushedCommit = $false
 
 $highestTag = ''
 $needsRelease = [bool]$Version
+$latestRootTag = (git tag -l 'v4.*' --sort=-v:refname | Select-Object -First 1)
+if ($latestRootTag -and $latestRootTag -match '^v4\.\d+\.\d+$') {
+    $highestTag = $latestRootTag
+}
 foreach ($m in $modules) {
     $currentTag = Get-LatestTag $m.Name
     if ($currentTag -and $currentTag -match '^v4\.\d+\.\d+$') {
@@ -250,6 +254,20 @@ foreach ($m in $modules) {
         $unpushedCommit = $false
     } else {
         $unpushedTags += $fullTag
+    }
+}
+
+git rev-parse -q --verify "refs/tags/$targetTag" *> $null
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "root: tag $targetTag already exists (skipped)"
+} else {
+    Write-Host "=== root: tagging $targetTag ==="
+    Invoke-Git tag -a $targetTag -m "gocfl $targetTag"
+    $createdTags += $targetTag
+
+    if ($Push) {
+        Write-Host "  Pushing: git push origin $targetTag"
+        Invoke-Git push origin $targetTag
     }
 }
 
