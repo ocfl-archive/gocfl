@@ -31,7 +31,7 @@ A sample configuration file can also be found at [gocfl2.toml][config-1].
 
 GOCFL is compiled with an embedded base configuration file located at
 `./internal/base.toml`. If no `--config` flag is given, GOCFL also checks
-`~/gocfl/gocfl.toml`, `/etc/gocfl.toml`, and `/opt/gocfl/gocfl.toml` in that
+`~/.gocfl/gocfl.toml`, `/etc/gocfl.toml`, and `/opt/gocfl/gocfl.toml` in that
 order. Optionally, you can supply your own configuration file, e.g. for an `add`
 command:
 
@@ -75,7 +75,7 @@ embedded `data/defaults/` directories of the registered Go extension packages
 (unless `--storageroot-extension-folder` or `--object-extension-folder` is set).
 
 If you pass `--profile` and an explicit (`--config`) or auto-discovered
-(`~/gocfl/gocfl.toml`, `/etc/gocfl.toml`, `/opt/gocfl/gocfl.toml`) TOML file
+(`~/.gocfl/gocfl.toml`, `/etc/gocfl.toml`, `/opt/gocfl/gocfl.toml`) TOML file
 defines any key that is also set by the selected profile (case-insensitive),
 `gocfl` aborts with an error listing the conflicting keys. Non-overlapping keys
 in the external TOML file continue to work normally.

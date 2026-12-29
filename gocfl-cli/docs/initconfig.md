@@ -12,7 +12,7 @@
 gocfl initconfig [path to config folder] [flags]
 ```
 
-If no path argument is supplied (and `InitConfig.ConfigFolder` is empty), an interactive prompt asks whether to use `~/gocfl`, the current directory, or a custom path.
+If no path argument is supplied (and `InitConfig.ConfigFolder` is empty), an interactive prompt asks whether to use `~/.gocfl`, the current directory, or a custom path.
 
 | Flag | Purpose |
 | --- | --- |

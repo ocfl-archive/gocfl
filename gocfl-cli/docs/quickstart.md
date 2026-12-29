@@ -104,7 +104,7 @@ gocfl add ./storage_root /temp/ocfltest2 -u 'Jane Doe' -a 'mailto:user@domain' -
 ```
 
 If an external TOML config file (via `--config` or auto-discovered at
-`~/gocfl/gocfl.toml`, `/etc/gocfl.toml`, `/opt/gocfl/gocfl.toml`) defines any
+`~/.gocfl/gocfl.toml`, `/etc/gocfl.toml`, `/opt/gocfl/gocfl.toml`) defines any
 key that overlaps with the selected profile, `gocfl` aborts with an error
 listing the conflicting keys.
 

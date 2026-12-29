@@ -40,7 +40,7 @@ var initConfigCmd = &cobra.Command{
 	Aliases: []string{},
 	Short:   "store configuration of gocfl in toml format",
 	//Long:    "an utterly useless command for testing",
-	Example: "gocfl initconfig ~/gocfl",
+	Example: "gocfl initconfig ~/.gocfl",
 	Args:    cobra.MaximumNArgs(1),
 	RunE:    doInitConfig,
 }

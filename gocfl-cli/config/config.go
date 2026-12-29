@@ -31,9 +31,9 @@ import (
 	"go.ub.unibas.ch/config/pkg/types"
 )
 
-//const DefaultPath = "~/gocfl/gocfl.toml"
+//const DefaultPath = "~/.gocfl/gocfl.toml"
 
-var DefaultPath = []string{"~/gocfl/gocfl.toml", "/etc/gocfl.toml", "/opt/gocfl/gocfl.toml"}
+var DefaultPath = []string{"~/.gocfl/gocfl.toml", "/etc/gocfl.toml", "/opt/gocfl/gocfl.toml"}
 
 type InitConfig struct {
 	OCFLVersion                string                   `toml:"ocflversion"`
