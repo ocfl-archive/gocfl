@@ -3,6 +3,7 @@
     <module name="gocfl" />
     <working_directory value="$PROJECT_DIR$/gocfl-cli" />
     <go_parameters value="-tags=govips" />
+    <parameters value="display ../ocfltest03.zip" />
     <envs>
       <env name="CGO_ENABLED" value="1" />
     </envs>
