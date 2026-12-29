@@ -16,7 +16,7 @@ require (
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
 	github.com/ocfl-archive/filesystem v1.0.23
 	github.com/ocfl-archive/gocfl/gocfl-core/v4 v4.0.3
-	github.com/ocfl-archive/indexer/v3 v3.0.56
+	github.com/ocfl-archive/indexer/v3 v3.0.57
 	github.com/rs/zerolog v1.35.1
 	github.com/santhosh-tekuri/jsonschema/v5 v5.3.1
 	github.com/spf13/afero v1.16.1

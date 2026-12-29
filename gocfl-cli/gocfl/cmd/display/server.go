@@ -499,7 +499,7 @@ func (s *Server) detail(c *gin.Context) {
 	extIndexerAny, _ := file.Extension[ext_NNNN_indexer.IndexerName]
 	var extIndexer *indexer.ResultV2
 	if extIndexerAny != nil {
-		extIndexer, _ = extIndexerAny.(*indexer.ResultV2)
+		extIndexer, _ = ext_NNNN_indexer.UnwrapResult(extIndexerAny)
 	}
 
 	if extIndexer != nil {
@@ -656,7 +656,7 @@ func (s *Server) manifest(c *gin.Context) {
 		extIndexerAny, _ := file.Extension[ext_NNNN_indexer.IndexerName]
 		var extIndexer *indexer.ResultV2
 		if extIndexerAny != nil {
-			extIndexer, _ = extIndexerAny.(*indexer.ResultV2)
+			extIndexer, _ = ext_NNNN_indexer.UnwrapResult(extIndexerAny)
 		}
 
 		for _, name := range file.InternalName {
@@ -767,7 +767,7 @@ func (s *Server) version(c *gin.Context) {
 		extIndexerAny, _ := file.Extension[ext_NNNN_indexer.IndexerName]
 		var extIndexer *indexer.ResultV2
 		if extIndexerAny != nil {
-			extIndexer, _ = extIndexerAny.(*indexer.ResultV2)
+			extIndexer, _ = ext_NNNN_indexer.UnwrapResult(extIndexerAny)
 		}
 		extFilesystemAny, _ := file.Extension[ext_NNNN_filesystem.FilesystemName]
 		var extFilesystem map[string][]*ext_NNNN_filesystem.FileSystemLine
@@ -1072,7 +1072,7 @@ func (s *Server) displayObject(c *gin.Context) {
 		}
 		var areas = extractFileAreas(v.Extension)
 		if _idx, ok := v.Extension[ext_NNNN_indexer.IndexerName]; ok {
-			if idx, ok = _idx.(*indexer.ResultV2); ok {
+			if idx, ok = ext_NNNN_indexer.UnwrapResult(_idx); ok {
 				fileSize += idx.Size
 				if idx.Size > 0 {
 					sizeDone = true
@@ -1372,7 +1372,7 @@ func (s *Server) report(c *gin.Context) {
 		}
 		var areas = extractFileAreas(v.Extension)
 		if _idx != nil {
-			if idx, ok = _idx.(*indexer.ResultV2); ok {
+			if idx, ok = ext_NNNN_indexer.UnwrapResult(_idx); ok {
 				fileSize += idx.Size
 				fileVideoSecs = idx.Duration
 				if idx.Size > 0 {

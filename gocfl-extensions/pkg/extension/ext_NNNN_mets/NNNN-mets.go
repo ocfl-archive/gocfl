@@ -51,7 +51,6 @@ import (
 	premis2 "github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_mets/dilcis/premis"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_mets/mets/specs"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_migration"
-	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 )
 
 const METSName = "NNNN-mets"
@@ -523,9 +522,9 @@ func (mets *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 				}
 				var mimeType string
 				if ext, ok := metaFile.Extension[ext_NNNN_indexer.IndexerName]; ok {
-					extIndexer, ok := ext.(*indexer.ResultV2)
+					extIndexer, ok := ext_NNNN_indexer.UnwrapResult(ext)
 					if !ok {
-						return errors.Wrapf(err, "invalid type: %v", ext)
+						return errors.Errorf("invalid type: %T", ext)
 					}
 					metsFile.FILECORE.MIMETYPEAttr = extIndexer.Mimetype
 					objectCharacter := &premis2.ObjectCharacteristicsComplexType{
@@ -983,9 +982,9 @@ func (mets *Mets) UpdateObjectAfter(obj object.VersionWriter) error {
 		var foundMimetype = "application/octet-stream"
 
 		if ext, ok := found.Extension[ext_NNNN_indexer.IndexerName]; ok {
-			extIndexer, ok := ext.(*indexer.ResultV2)
+			extIndexer, ok := ext_NNNN_indexer.UnwrapResult(ext)
 			if !ok {
-				return errors.Wrapf(err, "invalid type: %v", ext)
+				return errors.Errorf("invalid type: %T", ext)
 			}
 			foundMimetype = extIndexer.Mimetype
 		}

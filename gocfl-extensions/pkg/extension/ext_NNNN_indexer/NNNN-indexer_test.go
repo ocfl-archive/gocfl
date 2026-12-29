@@ -269,3 +269,37 @@ func TestIndexer_GetMetadata(t *testing.T) {
 		require.Empty(t, res.Errors)
 	}
 }
+
+func TestUnwrapResult(t *testing.T) {
+	inner := &ironmaiden.ResultV2{Mimetype: "video/mp4", Duration: 120}
+
+	got, ok := UnwrapResult(&Result{ResultV2: inner})
+	require.True(t, ok)
+	require.Same(t, inner, got)
+
+	got, ok = UnwrapResult(Result{ResultV2: inner})
+	require.True(t, ok)
+	require.Same(t, inner, got)
+
+	got, ok = UnwrapResult(inner)
+	require.True(t, ok)
+	require.Same(t, inner, got)
+
+	var nilWrapper *Result
+	got, ok = UnwrapResult(nilWrapper)
+	require.False(t, ok)
+	require.Nil(t, got)
+
+	got, ok = UnwrapResult(&Result{})
+	require.False(t, ok)
+	require.Nil(t, got)
+
+	var nilInner *ironmaiden.ResultV2
+	got, ok = UnwrapResult(nilInner)
+	require.False(t, ok)
+	require.Nil(t, got)
+
+	got, ok = UnwrapResult("invalid")
+	require.False(t, ok)
+	require.Nil(t, got)
+}

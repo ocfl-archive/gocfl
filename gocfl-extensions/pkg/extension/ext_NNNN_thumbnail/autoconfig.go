@@ -254,6 +254,7 @@ func initConfigWithNotices(conf *ConfigThumbnail, scriptFolder string, logger zL
 		miniConfig[fmt.Sprintf("function.%s.title", strings.ToLower(key))] = conf.Function[key].Title
 		miniConfig[fmt.Sprintf("function.%s.pronoms", strings.ToLower(key))] = conf.Function[key].Pronoms
 		miniConfig[fmt.Sprintf("function.%s.mime", strings.ToLower(key))] = conf.Function[key].Mime
+		miniConfig[fmt.Sprintf("function.%s.types", strings.ToLower(key))] = conf.Function[key].Types
 		miniConfig[fmt.Sprintf("function.%s.timeout", strings.ToLower(key))] = conf.Function[key].Timeout.String()
 
 	}

@@ -23,6 +23,7 @@ type ConfigThumbnailFunction struct {
 	Timeout types.Duration `toml:"timeout"`
 	Pronoms []string       `toml:"pronoms"`
 	Mime    []string       `toml:"mime"`
+	Types   []string       `toml:"types"`
 }
 
 type ConfigThumbnail struct {

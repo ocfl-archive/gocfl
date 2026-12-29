@@ -15,13 +15,83 @@
 package ext_NNNN_thumbnail
 
 import (
+	"os"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
+	"unicode"
 
 	"emperror.dev/errors"
 	"github.com/google/shlex"
 )
+
+// splitCommand splits a command string into executable and arguments.
+// On Windows it preserves backslashes in paths (instead of treating them as
+// POSIX escapes) and resolves unquoted executable paths containing spaces
+// (such as "C:\Program Files\ffmpeg\bin\ffmpeg.exe") when the path exists on disk.
+func splitCommand(command string) ([]string, error) {
+	if runtime.GOOS != "windows" {
+		return shlex.Split(command)
+	}
+	return splitWindowsCommand(command)
+}
+
+func splitWindowsCommand(command string) ([]string, error) {
+	var parts []string
+	var cur strings.Builder
+	inQuote := rune(0)
+	inToken := false
+
+	runes := []rune(command)
+	for i := 0; i < len(runes); i++ {
+		r := runes[i]
+		if inQuote != 0 {
+			if r == inQuote {
+				inQuote = 0
+				continue
+			}
+			cur.WriteRune(r)
+			continue
+		}
+		if r == '"' || r == '\'' {
+			inQuote = r
+			inToken = true
+			continue
+		}
+		if unicode.IsSpace(r) {
+			if inToken {
+				parts = append(parts, cur.String())
+				cur.Reset()
+				inToken = false
+			}
+			continue
+		}
+		cur.WriteRune(r)
+		inToken = true
+	}
+	if inQuote != 0 {
+		return nil, errors.Errorf("unterminated quote in command %q", command)
+	}
+	if inToken {
+		parts = append(parts, cur.String())
+	}
+	if len(parts) <= 1 {
+		return parts, nil
+	}
+	if _, err := os.Stat(parts[0]); err == nil {
+		return parts, nil
+	}
+	// Handle unquoted Windows executable paths containing spaces.
+	candidate := parts[0]
+	for i := 1; i < len(parts); i++ {
+		candidate += " " + parts[i]
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return append([]string{candidate}, parts[i+1:]...), nil
+		}
+	}
+	return parts, nil
+}
 
 func getThumbnails(conf *ConfigThumbnail) (*engine, error) {
 	if conf == nil {
@@ -33,7 +103,7 @@ func getThumbnails(conf *ConfigThumbnail) (*engine, error) {
 	}
 
 	for name, fn := range conf.Function {
-		parts, err := shlex.Split(fn.Command)
+		parts, err := splitCommand(fn.Command)
 		if err != nil {
 			return nil, errors.Wrapf(err, "cannot parse Thumbnail.Function.%s", name)
 		}
@@ -53,6 +123,12 @@ func getThumbnails(conf *ConfigThumbnail) (*engine, error) {
 		for _, pro := range fn.Pronoms {
 			pronoms = append(pronoms, strings.TrimSpace(pro))
 		}
+		var types []string
+		for _, t := range fn.Types {
+			if normalized := strings.ToLower(strings.TrimSpace(t)); normalized != "" {
+				types = append(types, normalized)
+			}
+		}
 		m.Functions[name] = &function{
 			thumb:   m,
 			title:   fn.Title,
@@ -62,6 +138,7 @@ func getThumbnails(conf *ConfigThumbnail) (*engine, error) {
 			timeout: time.Duration(timeout),
 			pronoms: pronoms,
 			mime:    mimeRes,
+			types:   types,
 		}
 	}
 	return m, nil

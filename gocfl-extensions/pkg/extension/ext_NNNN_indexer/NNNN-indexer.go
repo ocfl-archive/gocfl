@@ -89,6 +89,29 @@ func (r *Result) Obfuscate() error {
 	return nil
 }
 
+// UnwrapResult extracts the underlying ResultV2 from either *Result, Result, or *ironmaiden.ResultV2.
+func UnwrapResult(v any) (*ironmaiden.ResultV2, bool) {
+	switch r := v.(type) {
+	case *Result:
+		if r == nil || r.ResultV2 == nil {
+			return nil, false
+		}
+		return r.ResultV2, true
+	case Result:
+		if r.ResultV2 == nil {
+			return nil, false
+		}
+		return r.ResultV2, true
+	case *ironmaiden.ResultV2:
+		if r == nil {
+			return nil, false
+		}
+		return r, true
+	default:
+		return nil, false
+	}
+}
+
 type indexerLine struct {
 	Path    string               `json:"path"`
 	Indexer *ironmaiden.ResultV2 `json:"indexer"`

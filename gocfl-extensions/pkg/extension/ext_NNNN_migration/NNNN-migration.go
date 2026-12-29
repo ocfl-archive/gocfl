@@ -42,7 +42,6 @@ import (
 	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 	ext "github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_indexer"
-	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 )
 
 const MigrationName = "NNNN-migration"
@@ -234,7 +233,7 @@ func (mi *Migration) UpdateObjectAfter(obj object.VersionWriter) error {
 		if !ok {
 			continue
 		}
-		indexerMeta, ok := indexerMetaAny.(*indexer.ResultV2)
+		indexerMeta, ok := ext_NNNN_indexer.UnwrapResult(indexerMetaAny)
 		if !ok {
 			continue
 		}

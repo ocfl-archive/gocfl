@@ -14,6 +14,7 @@ Title = "Thumbnail from Image"
 Command = "%%CONVERT%% %%CONVERT_PARAMS%% '{source}' -resize {width}x{height} -auto-orient -background {background} -gravity Center -extent {width}x{height} '{destination}' "
 Timeout = "2m"
 Mime = ["image/.+"]
+Types = ["image"]
 
 [Function.Audio]
 ID = "Audio#01"
@@ -21,6 +22,7 @@ Title = "Spectrogram from Audio"
 Command = "%%FFMPEG%% %%FFMPEG_PARAMS%% -i {source} -lavfi showspectrumpic=s={width}x{height} {destination} "
 Timeout = "2m"
 Mime = ["audio/.+"]
+Types = ["audio"]
 
 [Function.PDF]
 ID = "PDF#01"
@@ -34,4 +36,5 @@ ID = "Video#01"
 Title = "Thumbnail from Video"
 Command = "video2thumb.ps1 -Source {source} -Destination {destination} -Background {background} -Width {width} -Height {height}"
 Timeout = "2m"
-Mime = ["video/.+"]
+Mime = ["video/.+", "application/mp4"]
+Types = ["video"]

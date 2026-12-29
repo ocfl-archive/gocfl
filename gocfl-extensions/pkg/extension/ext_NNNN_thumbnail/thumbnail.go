@@ -46,6 +46,7 @@ type function struct {
 	id      string
 	pronoms []string
 	mime    []*regexp.Regexp
+	types   []string
 }
 
 func (f *function) Thumbnail(source string, dest string, width uint64, height uint64, logger ocfllogger.OCFLLogger) error {
@@ -104,6 +105,19 @@ func (m *engine) GetFunctionByMimetype(mime string) (*function, error) {
 		}
 	}
 	return nil, errors.Errorf("Thumbnail.Source.%s does not exist", mime)
+}
+
+func (m *engine) GetFunctionByType(mediaType string) (*function, error) {
+	mediaType = strings.ToLower(strings.TrimSpace(mediaType))
+	if mediaType == "" {
+		return nil, errors.New("Thumbnail.Type is empty")
+	}
+	for _, f := range m.Functions {
+		if slices.Contains(f.types, mediaType) {
+			return f, nil
+		}
+	}
+	return nil, errors.Errorf("Thumbnail.Type.%s does not exist", mediaType)
 }
 
 func (m *engine) SetSourceFS(fs fs.FS) {

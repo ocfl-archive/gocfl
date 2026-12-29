@@ -49,7 +49,6 @@ import (
 	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
 	ext "github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension"
 	"github.com/ocfl-archive/gocfl/gocfl-extensions/v4/pkg/extension/ext_NNNN_indexer"
-	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/riff"
 	_ "golang.org/x/image/tiff"
@@ -372,7 +371,7 @@ func (thumb *Thumbnail) UpdateObjectAfter(obj object.VersionWriter) error {
 			if !ok {
 				continue
 			}
-			indexerMeta, ok := indexerMetaAny.(*indexer.ResultV2)
+			indexerMeta, ok := ext_NNNN_indexer.UnwrapResult(indexerMetaAny)
 			if !ok {
 				continue
 			}
@@ -380,7 +379,10 @@ func (thumb *Thumbnail) UpdateObjectAfter(obj object.VersionWriter) error {
 			if err != nil {
 				thumbnailFunction, err = thumb.thumbnail.GetFunctionByMimetype(indexerMeta.Mimetype)
 				if err != nil {
-					continue
+					thumbnailFunction, err = thumb.thumbnail.GetFunctionByType(indexerMeta.Type)
+					if err != nil {
+						continue
+					}
 				}
 			}
 
