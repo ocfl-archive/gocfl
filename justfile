@@ -93,6 +93,13 @@ sync-deps:
 [unix]
 update:
   @set -e; \
+  goprivate="$(go env GOPRIVATE)"; \
+  case ",${goprivate}," in \
+    *,github.com/ocfl-archive/gocfl,*) ;; \
+    *) goprivate="${goprivate:+${goprivate},}github.com/ocfl-archive/gocfl" ;; \
+  esac; \
+  export GOPRIVATE="$goprivate"; \
+  export GOWORK=off; \
   for mod in gocfl-core gocfl-extensions gocfl-extensions/govips gocfl-cli; do \
     echo "=== $mod ==="; \
     (cd "$mod" && go get -u ./... && go mod tidy); \
@@ -102,6 +109,16 @@ update:
 [windows]
 update:
   @$ErrorActionPreference = 'Stop'; \
+  $goprivate = (go env GOPRIVATE).Trim(); \
+  if ($goprivate) { \
+    if ($goprivate -notmatch '(^|,)github\.com/ocfl-archive/gocfl(,|$)') { \
+      $goprivate = "$goprivate,github.com/ocfl-archive/gocfl"; \
+    }; \
+  } else { \
+    $goprivate = 'github.com/ocfl-archive/gocfl'; \
+  }; \
+  $env:GOPRIVATE = $goprivate; \
+  $env:GOWORK = 'off'; \
   foreach ($mod in @('gocfl-core', 'gocfl-extensions', 'gocfl-extensions/govips', 'gocfl-cli')) { \
     Write-Host "=== $mod ==="; \
     Push-Location $mod; \
