@@ -33,6 +33,7 @@ var WebRoot embed.FS
 //go:embed templates/object.gohtml
 //go:embed templates/storageroot.gohtml
 //go:embed templates/manifest.gohtml
+//go:embed templates/external.gohtml
 //go:embed templates/version.gohtml
 //go:embed templates/detail.gohtml
 //go:embed templates/report.gohtml

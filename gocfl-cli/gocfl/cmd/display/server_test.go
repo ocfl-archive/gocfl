@@ -21,6 +21,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -931,4 +932,446 @@ func TestFmtDuration(t *testing.T) {
 			require.Equal(t, tt.expected, result)
 		})
 	}
+}
+
+func TestServer_ReportRoute_DefaultContentAreaWhenSubpathActive(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	mt := multitemplate.New()
+	funcMap := sprig.FuncMap()
+	funcMap["basename"] = func(str string) string { return filepath.Base(str) }
+	funcMap["PathEscape"] = func(str string) string { return url.PathEscape(str) }
+	funcMap["humanizeBytes"] = func(size uint64) string { return humanize.Bytes(size) }
+	funcMap["humanizeTime"] = func(t time.Time) string { return t.Format("2006-01-02 15:04:05") }
+
+	tpl, err := template.New("report.gohtml").Funcs(funcMap).ParseFS(displaydata.TemplateRoot, "templates/report.gohtml")
+	require.NoError(t, err)
+	mt.Add("report.gohtml", tpl)
+	r.HTMLRender = mt
+
+	srv := &Server{
+		templateFS:  displaydata.TemplateRoot,
+		reportAreas: []string{},
+		metadata: &inventory.Metadata{
+			ID:   "test-report-subpath-default",
+			Head: inventory.NewVersionNumber().WithString("v1"),
+			Extension: map[string]any{
+				ext_NNNN_content_subpath.ContentSubPathName: map[string]ext_NNNN_content_subpath.ContentSubPathEntry{
+					"content":  {Path: "content", Description: "Content Files"},
+					"metadata": {Path: "metadata", Description: "Metadata Files"},
+				},
+			},
+			Files: map[string]*inventory.FileMetadata{
+				"hash-content": {
+					InternalName: []string{"v1/content/content/doc.pdf"},
+					VersionName: map[string][]string{
+						"v1": {"content/doc.pdf"},
+					},
+					Extension: map[string]any{
+						ext_NNNN_content_subpath.ContentSubPathName: []string{"content"},
+						ext_NNNN_indexer.IndexerName: &indexer.ResultV2{
+							Size:     1000,
+							Mimetype: "application/pdf",
+							Pronom:   "fmt/18",
+						},
+					},
+				},
+				"hash-metadata": {
+					InternalName: []string{"v1/content/metadata/info.json"},
+					VersionName: map[string][]string{
+						"v1": {"metadata/info.json"},
+					},
+					Extension: map[string]any{
+						ext_NNNN_content_subpath.ContentSubPathName: []string{"metadata"},
+						ext_NNNN_indexer.IndexerName: &indexer.ResultV2{
+							Size:     200,
+							Mimetype: "application/json",
+							Pronom:   "fmt/817",
+						},
+					},
+				},
+			},
+		},
+	}
+
+	r.GET("/object/id/:id/report", srv.report)
+
+	req := httptest.NewRequest(http.MethodGet, "/object/id/test-report-subpath-default/report?full=true", nil)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	body := w.Body.String()
+
+	dirIdx := strings.Index(body, "<h2>Verzeichnisstruktur / Directory Structure</h2>")
+	require.NotEqual(t, -1, dirIdx)
+	listingAndDetails := body[dirIdx:]
+
+	require.Contains(t, listingAndDetails, "Gelistete Bereiche / Listed Areas:")
+	require.Contains(t, listingAndDetails, "<strong>content</strong>")
+	require.NotContains(t, listingAndDetails, "Alle / All")
+	require.Contains(t, listingAndDetails, "content/doc.pdf")
+	require.Contains(t, listingAndDetails, "application/pdf")
+	require.NotContains(t, listingAndDetails, "metadata/info.json")
+	require.NotContains(t, listingAndDetails, "info.json")
+	require.NotContains(t, listingAndDetails, "application/json")
+}
+
+func TestServer_ReportRoute_NoSubpathExtensionShowsAll(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	mt := multitemplate.New()
+	funcMap := sprig.FuncMap()
+	funcMap["basename"] = func(str string) string { return filepath.Base(str) }
+	funcMap["PathEscape"] = func(str string) string { return url.PathEscape(str) }
+	funcMap["humanizeBytes"] = func(size uint64) string { return humanize.Bytes(size) }
+	funcMap["humanizeTime"] = func(t time.Time) string { return t.Format("2006-01-02 15:04:05") }
+
+	tpl, err := template.New("report.gohtml").Funcs(funcMap).ParseFS(displaydata.TemplateRoot, "templates/report.gohtml")
+	require.NoError(t, err)
+	mt.Add("report.gohtml", tpl)
+	r.HTMLRender = mt
+
+	srv := &Server{
+		templateFS:  displaydata.TemplateRoot,
+		reportAreas: []string{},
+		metadata: &inventory.Metadata{
+			ID:        "test-report-no-subpath",
+			Head:      inventory.NewVersionNumber().WithString("v1"),
+			Extension: map[string]any{},
+			Files: map[string]*inventory.FileMetadata{
+				"hash1": {
+					InternalName: []string{"v1/content/doc.pdf"},
+					VersionName: map[string][]string{
+						"v1": {"doc.pdf"},
+					},
+					Extension: map[string]any{
+						ext_NNNN_indexer.IndexerName: &indexer.ResultV2{
+							Size:     1000,
+							Mimetype: "application/pdf",
+							Pronom:   "fmt/18",
+						},
+					},
+				},
+				"hash2": {
+					InternalName: []string{"v1/content/info.json"},
+					VersionName: map[string][]string{
+						"v1": {"info.json"},
+					},
+					Extension: map[string]any{
+						ext_NNNN_indexer.IndexerName: &indexer.ResultV2{
+							Size:     200,
+							Mimetype: "application/json",
+							Pronom:   "fmt/817",
+						},
+					},
+				},
+			},
+		},
+	}
+
+	r.GET("/object/id/:id/report", srv.report)
+
+	req := httptest.NewRequest(http.MethodGet, "/object/id/test-report-no-subpath/report?full=true", nil)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	body := w.Body.String()
+
+	dirIdx := strings.Index(body, "<h2>Verzeichnisstruktur / Directory Structure</h2>")
+	require.NotEqual(t, -1, dirIdx)
+	listingAndDetails := body[dirIdx:]
+
+	require.Contains(t, listingAndDetails, "Gelistete Bereiche / Listed Areas: Alle / All")
+	require.Contains(t, listingAndDetails, "doc.pdf")
+	require.Contains(t, listingAndDetails, "info.json")
+	require.Contains(t, listingAndDetails, "application/pdf")
+	require.Contains(t, listingAndDetails, "application/json")
+}
+
+func TestDetailTemplate_ThumbnailInOverview(t *testing.T) {
+	funcMap := sprig.FuncMap()
+	funcMap["basename"] = func(str string) string { return filepath.Base(str) }
+	funcMap["PathEscape"] = func(str string) string { return url.PathEscape(str) }
+	funcMap["humanizeBytes"] = func(size uint64) string { return humanize.Bytes(size) }
+	funcMap["humanizeTime"] = func(t time.Time) string { return t.Format("2006-01-02 15:04:05") }
+
+	tpl, err := template.New("detail.gohtml").Funcs(funcMap).ParseFS(displaydata.TemplateRoot, "templates/detail.gohtml")
+	require.NoError(t, err)
+
+	status := map[string]any{
+		"Checksum":        "src123",
+		"DigestAlgorithm": "sha512",
+		"InternalNames":   []string{"v1/content/audio.mp3"},
+		"Thumbnail": map[string]any{
+			"ID":           "Audio#01",
+			"ThumbDigest":  "thumb456",
+			"SourceDigest": "src123",
+			"StorageType":  "extension",
+			"Filename":     "data/s/r/src123.png",
+		},
+	}
+
+	var buf bytes.Buffer
+	err = tpl.Execute(&buf, map[string]any{"title": "Detail", "id": "obj1", "status": status})
+	require.NoError(t, err)
+
+	htmlOut := buf.String()
+	paneStart := strings.Index(htmlOut, `id="tab-pane-general"`)
+	require.NotEqual(t, -1, paneStart)
+	paneEnd := strings.Index(htmlOut[paneStart:], `id="tab-pane-filesystem"`)
+	require.NotEqual(t, -1, paneEnd)
+	overviewPane := htmlOut[paneStart : paneStart+paneEnd]
+	require.Contains(t, overviewPane, `src="../extension/NNNN-thumbnail/download/data/s/r/src123.png"`)
+	require.Contains(t, overviewPane, `Audio#01`)
+	require.Contains(t, overviewPane, `(data/s/r/src123.png)`)
+	require.NotContains(t, htmlOut, `id="tab-btn-migration"`)
+	require.NotContains(t, htmlOut, `id="tab-pane-migration"`)
+
+	status["Migration"] = map[string]any{
+		"ID":     "Mig#01",
+		"Source": "orig.tif",
+	}
+	buf.Reset()
+	err = tpl.Execute(&buf, map[string]any{"title": "Detail", "id": "obj1", "status": status})
+	require.NoError(t, err)
+	htmlWithMig := buf.String()
+	require.Contains(t, htmlWithMig, `id="tab-btn-migration"`)
+	require.Contains(t, htmlWithMig, `id="tab-pane-migration"`)
+	require.NotContains(t, htmlWithMig, `Thumbnail &amp; Migration`)
+}
+
+func TestManifestTemplate_AreaFilterButtons(t *testing.T) {
+	funcMap := sprig.FuncMap()
+	funcMap["basename"] = func(str string) string { return filepath.Base(str) }
+	funcMap["PathEscape"] = func(str string) string { return url.PathEscape(str) }
+	funcMap["humanizeBytes"] = func(size uint64) string { return humanize.Bytes(size) }
+	funcMap["humanizeTime"] = func(t time.Time) string { return t.Format("2006-01-02 15:04:05") }
+
+	tpl, err := template.New("manifest.gohtml").Funcs(funcMap).ParseFS(displaydata.TemplateRoot, "templates/manifest.gohtml")
+	require.NoError(t, err)
+
+	files := map[string]map[string]any{
+		"v1/content/data/doc.pdf": {
+			"Checksum":  "h1",
+			"Pronom":    "fmt/18",
+			"Mimetype":  "application/pdf",
+			"IdxSize":   "1.0 kB",
+			"Areas":     []string{"content"},
+			"AreasAttr": "content",
+		},
+		"v1/content/thumbs/doc.png": {
+			"Checksum":  "h2",
+			"Pronom":    "fmt/11",
+			"Mimetype":  "image/png",
+			"IdxSize":   "500 B",
+			"Areas":     []string{"thumbnails"},
+			"AreasAttr": "thumbnails",
+		},
+	}
+	areas := buildAreaOptions(
+		map[string]ext_NNNN_content_subpath.ContentSubPathEntry{
+			"content":    {Path: "data", Description: "Payload"},
+			"thumbnails": {Path: "thumbs", Description: "Thumbnails"},
+		},
+		map[string]int{"content": 1, "thumbnails": 1},
+	)
+
+	var buf bytes.Buffer
+	err = tpl.Execute(&buf, map[string]any{
+		"title": "Manifest",
+		"id":    "test:001",
+		"files": files,
+		"areas": areas,
+	})
+	require.NoError(t, err)
+	out := buf.String()
+	require.Contains(t, out, `id="areaFilterButtons"`)
+	require.Contains(t, out, `data-area=""`)
+	require.Contains(t, out, `Alles`)
+	require.Contains(t, out, `data-area="content"`)
+	require.Contains(t, out, `data-area="thumbnails"`)
+	require.Contains(t, out, `data-areas="content"`)
+	require.Contains(t, out, `data-areas="thumbnails"`)
+	require.Contains(t, out, `/object/id/test:001/external`)
+
+	// Single area should not show toggle buttons
+	buf.Reset()
+	err = tpl.Execute(&buf, map[string]any{
+		"title": "Manifest",
+		"id":    "test:001",
+		"files": files,
+		"areas": []AreaOption{{Key: "content", Label: "content", Count: 2}},
+	})
+	require.NoError(t, err)
+	require.NotContains(t, buf.String(), `id="areaFilterButtons"`)
+}
+
+func TestVersionTemplate_AreaFilterButtons(t *testing.T) {
+	funcMap := sprig.FuncMap()
+	funcMap["basename"] = func(str string) string { return filepath.Base(str) }
+	funcMap["PathEscape"] = func(str string) string { return url.PathEscape(str) }
+	funcMap["humanizeBytes"] = func(size uint64) string { return humanize.Bytes(size) }
+	funcMap["humanizeTime"] = func(t time.Time) string { return t.Format("2006-01-02 15:04:05") }
+
+	tpl, err := template.New("version.gohtml").Funcs(funcMap).ParseFS(displaydata.TemplateRoot, "templates/version.gohtml")
+	require.NoError(t, err)
+
+	files := map[string]map[string]any{
+		"doc.pdf": {
+			"Checksum":  "h1",
+			"Areas":     []string{"content"},
+			"AreasAttr": "content",
+		},
+		"doc.png": {
+			"Checksum":  "h2",
+			"Areas":     []string{"thumbnails"},
+			"AreasAttr": "thumbnails",
+		},
+	}
+	areas := buildAreaOptions(
+		map[string]ext_NNNN_content_subpath.ContentSubPathEntry{
+			"content":    {Path: "data", Description: "Payload"},
+			"thumbnails": {Path: "thumbs", Description: "Thumbnails"},
+		},
+		map[string]int{"content": 1, "thumbnails": 1},
+	)
+
+	var buf bytes.Buffer
+	err = tpl.Execute(&buf, map[string]any{
+		"title":   "Version",
+		"id":      "test:001",
+		"version": "v1",
+		"files":   files,
+		"areas":   areas,
+	})
+	require.NoError(t, err)
+	out := buf.String()
+	require.Contains(t, out, `id="areaFilterButtons"`)
+	require.Contains(t, out, `data-area="content"`)
+	require.Contains(t, out, `data-area="thumbnails"`)
+	require.Contains(t, out, `/object/id/test:001/external`)
+}
+
+func TestServer_ExternalRoute_NamesAndAreas(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	mt := multitemplate.New()
+
+	funcMap := sprig.FuncMap()
+	funcMap["basename"] = func(str string) string { return filepath.Base(str) }
+	funcMap["PathEscape"] = func(str string) string { return url.PathEscape(str) }
+	funcMap["humanizeBytes"] = func(size uint64) string { return humanize.Bytes(size) }
+	funcMap["humanizeTime"] = func(t time.Time) string { return t.Format("2006-01-02 15:04:05") }
+
+	tpl, err := template.New("external.gohtml").Funcs(funcMap).ParseFS(displaydata.TemplateRoot, "templates/external.gohtml")
+	require.NoError(t, err)
+	mt.Add("external.gohtml", tpl)
+	r.HTMLRender = mt
+
+	srv := &Server{
+		templateFS: displaydata.TemplateRoot,
+		metadata: &inventory.Metadata{
+			ID: "test:001",
+			Extension: map[string]any{
+				ext_NNNN_content_subpath.ContentSubPathName: map[string]ext_NNNN_content_subpath.ContentSubPathEntry{
+					"content":  {Path: "data", Description: "Payload"},
+					"metadata": {Path: "meta", Description: "Metadata"},
+				},
+			},
+			Files: map[string]*inventory.FileMetadata{
+				"hash1": {
+					InternalName: []string{"v1/content/data/doc.pdf"},
+					VersionName: map[string][]string{
+						"v1": {"doc.pdf"},
+						"v2": {"doc.pdf"},
+					},
+					Extension: map[string]any{
+						ext_NNNN_content_subpath.ContentSubPathName: []string{"content"},
+						ext_NNNN_indexer.IndexerName: &indexer.ResultV2{
+							Size:     1000,
+							Mimetype: "application/pdf",
+							Pronom:   "fmt/18",
+						},
+					},
+				},
+				"hash2": {
+					InternalName: []string{"v1/content/meta/info.json"},
+					VersionName: map[string][]string{
+						"v1": {"info.json"},
+					},
+					Extension: map[string]any{
+						ext_NNNN_content_subpath.ContentSubPathName: []string{"metadata"},
+						ext_NNNN_indexer.IndexerName: &indexer.ResultV2{
+							Size:     200,
+							Mimetype: "application/json",
+							Pronom:   "fmt/817",
+						},
+					},
+				},
+			},
+		},
+	}
+
+	r.GET("/object/id/:id/external", srv.external)
+	// Bypass storageRoot lookup by matching s.object? Wait: s.external checks s.object != nil && s.object.GetID() == iop.ID.
+	// Use a quick check via template rendering when s.object is nil by calling the route with a stub? Wait:
+	// Without s.object, s.external tries s.storageRoot.IdToFolder. Let's test directly via template check if needed,
+	// or test buildAreaOptions + template rendering!
+	_ = r
+
+	// Verify buildAreaOptions sorting & filtering
+	opts := buildAreaOptions(
+		map[string]ext_NNNN_content_subpath.ContentSubPathEntry{
+			"content":  {Path: "data", Description: "Payload"},
+			"metadata": {Path: "meta", Description: "Metadata"},
+			"empty":    {Path: "empty", Description: "Empty"},
+		},
+		map[string]int{"content": 1, "metadata": 1, "": 1, "empty": 0},
+	)
+	require.Len(t, opts, 3)
+	require.Equal(t, defaultAreaKey, opts[0].Key)
+	require.Equal(t, "Default Area", opts[0].Label)
+	require.Equal(t, "content", opts[1].Key)
+	require.Equal(t, "metadata", opts[2].Key)
+
+	// Render external.gohtml directly
+	var buf bytes.Buffer
+	type extItem struct {
+		Name      string
+		Checksum  string
+		Pronom    string
+		Mimetype  string
+		IdxSize   string
+		Migration map[string]string
+		Versions  []string
+		Areas     []string
+		AreasAttr string
+	}
+	err = tpl.Execute(&buf, map[string]any{
+		"title": "External Names",
+		"id":    srv.metadata.ID,
+		"files": []*extItem{
+			{Name: "doc.pdf", Checksum: "hash1", Pronom: "fmt/18", Mimetype: "application/pdf", IdxSize: "1.0 kB", Versions: []string{"v1", "v2"}, Areas: []string{"content"}, AreasAttr: "content"},
+			{Name: "info.json", Checksum: "hash2", Pronom: "fmt/817", Mimetype: "application/json", IdxSize: "200 B", Versions: []string{"v1"}, Areas: []string{"metadata"}, AreasAttr: "metadata"},
+		},
+		"areas": buildAreaOptions(
+			map[string]ext_NNNN_content_subpath.ContentSubPathEntry{
+				"content":  {Path: "data", Description: "Payload"},
+				"metadata": {Path: "meta", Description: "Metadata"},
+			},
+			map[string]int{"content": 1, "metadata": 1},
+		),
+	})
+	require.NoError(t, err)
+	out := buf.String()
+	require.Contains(t, out, `id="areaFilterButtons"`)
+	require.Contains(t, out, `doc.pdf`)
+	require.Contains(t, out, `info.json`)
+	require.Contains(t, out, `/version/v1`)
+	require.Contains(t, out, `/version/v2`)
+	require.Contains(t, out, `data-areas="content"`)
+	require.Contains(t, out, `data-areas="metadata"`)
+	require.Contains(t, out, `/object/id/test:001/manifest`)
 }

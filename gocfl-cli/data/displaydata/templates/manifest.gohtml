@@ -12,6 +12,32 @@
     <link rel="stylesheet" href="../../../static/css/daisyui-themes.min.css">
     <!-- HTMX 4 -->
     <script src="../../../static/js/htmx-4.0.js"></script>
+    <style>
+        #detailModal .modal-box {
+            width: 92vw;
+            max-width: 72rem;
+            height: 85vh;
+            max-height: 90vh;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #detailModal .modal-header {
+            flex: 0 0 auto;
+        }
+        #detailModal .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+        }
+        #detailIframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-base-200/50 flex flex-col justify-between selection:bg-primary selection:text-primary-content p-3 sm:p-5 lg:p-6 font-sans">
     <div class="max-w-7xl mx-auto w-full flex-grow space-y-6">
@@ -63,10 +89,14 @@
                             {{ .id }}
                         </h1>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <a href="../../../object/id/{{ .id | PathEscape }}" class="btn btn-outline btn-sm gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                             Object Overview
+                        </a>
+                        <a href="../../../object/id/{{ .id | PathEscape }}/external" class="btn btn-outline btn-sm gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                            External Names
                         </a>
                         <a target="_blank" href="../../../object/id/{{ .id | PathEscape }}/report?full" class="btn btn-primary btn-sm gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -88,6 +118,22 @@
                         Filter zurücksetzen
                     </button>
                 </div>
+
+                {{ if and .areas (gt (len .areas) 1) }}
+                <!-- Area Filter Buttons -->
+                <div class="flex flex-wrap items-center gap-2" id="areaFilterButtons" role="group" aria-label="Bereiche filtern">
+                    <button type="button" class="area-filter-btn btn btn-xs sm:btn-sm btn-primary" data-area="" aria-pressed="true">
+                        <span>Alles</span>
+                        <span class="badge badge-xs badge-ghost">{{ len .files }}</span>
+                    </button>
+                    {{ range $area := .areas }}
+                    <button type="button" class="area-filter-btn btn btn-xs sm:btn-sm btn-outline" data-area="{{ $area.Key }}" aria-pressed="false"{{ if $area.Description }} title="{{ $area.Description }}"{{ end }}>
+                        <span>{{ $area.Label }}</span>
+                        <span class="badge badge-xs badge-ghost">{{ $area.Count }}</span>
+                    </button>
+                    {{ end }}
+                </div>
+                {{ end }}
             </div>
         </div>
 
@@ -104,7 +150,8 @@
                         data-name="{{ $name }}"
                         data-checksum="{{ $file.Checksum }}"
                         data-pronom="{{ $file.Pronom }}"
-                        data-mime="{{ $file.Mimetype }}">
+                        data-mime="{{ $file.Mimetype }}"
+                        data-areas="{{ $file.AreasAttr }}">
                         <div class="flex items-start gap-2.5 min-w-0 flex-grow">
                             <button type="button"
                                     class="file-btn text-left font-mono text-xs sm:text-sm text-primary hover:underline break-all flex items-start gap-2 cursor-pointer"
@@ -117,6 +164,11 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1.5 self-end lg:self-center flex-shrink-0">
+                            {{ if and $root.areas (gt (len $root.areas) 1) }}
+                            {{ range $area := $file.Areas }}
+                            <span class="badge badge-outline badge-xs font-mono">{{ $area }}</span>
+                            {{ end }}
+                            {{ end }}
                             {{ if $file.IdxSize }}
                             <span class="badge badge-ghost badge-xs font-mono">{{ $file.IdxSize }}</span>
                             {{ end }}
@@ -152,8 +204,8 @@
 
         <!-- Detail Dialog Modal -->
         <dialog id="detailModal" class="modal modal-bottom sm:modal-middle">
-            <div class="modal-box w-11/12 max-w-5xl h-[85vh] p-0 flex flex-col overflow-hidden bg-base-100 rounded-2xl border border-base-200 shadow-2xl">
-                <div class="flex items-center justify-between px-5 py-3 border-b border-base-200 bg-base-200/40">
+            <div class="modal-box p-0 flex flex-col overflow-hidden bg-base-100 rounded-2xl border border-base-200 shadow-2xl">
+                <div class="modal-header flex items-center justify-between px-5 py-3 border-b border-base-200 bg-base-200/40">
                     <div class="flex items-center gap-2 min-w-0 pr-4">
                         <span class="badge badge-primary badge-xs font-semibold">File Details</span>
                         <h3 id="modalTitle" class="text-xs sm:text-sm font-mono font-bold truncate text-base-content">Laden...</h3>
@@ -162,7 +214,7 @@
                         <button class="btn btn-sm btn-circle btn-ghost" aria-label="Schließen">✕</button>
                     </form>
                 </div>
-                <div class="flex-grow p-0 overflow-hidden bg-base-100">
+                <div class="modal-body flex-grow p-0 overflow-hidden bg-base-100">
                     <iframe id="detailIframe"
                             src=""
                             class="w-full h-full border-0"
@@ -198,7 +250,23 @@
         const noMatch = document.getElementById('noMatchManifest');
         const countText = document.getElementById('visibleCountText');
         const resetBtn = document.getElementById('resetFilters');
+        const areaButtons = document.querySelectorAll('.area-filter-btn');
         const totalCount = fileItems.length;
+        let activeArea = '';
+
+        function updateAreaButtons() {
+            areaButtons.forEach(btn => {
+                const isActive = (btn.getAttribute('data-area') || '') === activeArea;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                if (isActive) {
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('btn-outline');
+                } else {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-outline');
+                }
+            });
+        }
 
         function applyFilter() {
             const term = (searchInput ? searchInput.value : '').toLowerCase().trim();
@@ -208,8 +276,13 @@
                 const checksum = (item.getAttribute('data-checksum') || '').toLowerCase();
                 const pronom = (item.getAttribute('data-pronom') || '').toLowerCase();
                 const mime = (item.getAttribute('data-mime') || '').toLowerCase();
+                const areasAttr = item.getAttribute('data-areas') || '';
+                const areas = areasAttr ? areasAttr.split(',') : [];
 
-                if (!term || name.includes(term) || checksum.includes(term) || pronom.includes(term) || mime.includes(term)) {
+                const matchesTerm = !term || name.includes(term) || checksum.includes(term) || pronom.includes(term) || mime.includes(term);
+                const matchesArea = !activeArea || areas.includes(activeArea);
+
+                if (matchesTerm && matchesArea) {
                     item.classList.remove('hidden');
                     visibleCount++;
                 } else {
@@ -226,13 +299,21 @@
             }
 
             if (countText) {
-                if (term) {
+                if (term || activeArea) {
                     countText.textContent = `${visibleCount} von ${totalCount} Dateien angezeigt`;
                 } else {
                     countText.textContent = `Alle ${totalCount} Dateien angezeigt`;
                 }
             }
         }
+
+        areaButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                activeArea = btn.getAttribute('data-area') || '';
+                updateAreaButtons();
+                applyFilter();
+            });
+        });
 
         if (searchInput) {
             searchInput.addEventListener('input', applyFilter);
@@ -241,6 +322,8 @@
         if (resetBtn) {
             resetBtn.addEventListener('click', function() {
                 if (searchInput) searchInput.value = '';
+                activeArea = '';
+                updateAreaButtons();
                 applyFilter();
             });
         }

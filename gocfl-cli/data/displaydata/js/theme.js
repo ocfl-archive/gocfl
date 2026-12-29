@@ -1,16 +1,30 @@
 // Display Controller - Theme Controller (Light / Dark / Auto)
 
 (function() {
+    const getCookie = (name) => {
+        const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+        return match ? decodeURIComponent(match[1]) : null;
+    };
+
+    const normalizeMode = (mode) => {
+        if (mode === 'dark' || mode === 'darkmode') return 'dark';
+        if (mode === 'light' || mode === 'lightmode') return 'light';
+        return 'auto';
+    };
+
     const setupThemeController = () => {
         const modeIndicator = document.getElementById('theme-mode-indicator');
         const switches = document.querySelectorAll('input[name="theme-mode-switch"]');
+        const themeButtons = document.querySelectorAll('button.theme-btn[data-set-theme], [data-set-theme]');
 
         const getSavedMode = () => {
             try {
-                return localStorage.getItem('theme_mode') || localStorage.getItem('rfid_theme_mode') || 'auto';
-            } catch (e) {
-                return 'auto';
-            }
+                const stored = localStorage.getItem('theme_mode') || localStorage.getItem('rfid_theme_mode');
+                if (stored) return normalizeMode(stored);
+            } catch (e) {}
+            const fromCookie = getCookie('theme_mode') || getCookie('rfid_theme_mode');
+            if (fromCookie) return normalizeMode(fromCookie);
+            return 'auto';
         };
 
         const saveMode = (mode) => {
@@ -20,12 +34,7 @@
             } catch (e) {}
         };
 
-        const applyTheme = (mode) => {
-            const isDark = (mode === 'dark' || mode === 'darkmode') || 
-                           (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            const activeTheme = isDark ? 'dark' : 'light';
-            const doc = document.documentElement;
-
+        const applyToDocument = (doc, mode, activeTheme, isDark) => {
             doc.setAttribute('data-theme', activeTheme);
             doc.setAttribute('data-theme-mode', mode);
 
@@ -36,21 +45,70 @@
                 doc.classList.add('light');
                 doc.classList.remove('dark');
             }
+        };
+
+        const applyTheme = (rawMode) => {
+            const mode = normalizeMode(rawMode);
+            const isDark = (mode === 'dark') ||
+                           (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const activeTheme = isDark ? 'dark' : 'light';
+
+            applyToDocument(document.documentElement, mode, activeTheme, isDark);
+
+            const detailIframe = document.getElementById('detailIframe');
+            if (detailIframe) {
+                try {
+                    if (detailIframe.contentDocument && detailIframe.contentDocument.documentElement) {
+                        applyToDocument(detailIframe.contentDocument.documentElement, mode, activeTheme, isDark);
+                    }
+                } catch (e) {}
+            }
 
             if (modeIndicator) {
                 modeIndicator.textContent = mode;
             }
 
             switches.forEach((radio) => {
-                radio.checked = (radio.value === mode);
+                radio.checked = (normalizeMode(radio.value) === mode);
             });
+
+            themeButtons.forEach((btn) => {
+                const btnMode = normalizeMode(btn.getAttribute('data-set-theme'));
+                if (btnMode === mode) {
+                    btn.classList.add('active', 'menu-active');
+                    btn.setAttribute('aria-pressed', 'true');
+                } else {
+                    btn.classList.remove('active', 'menu-active');
+                    btn.setAttribute('aria-pressed', 'false');
+                }
+            });
+        };
+
+        const setMode = (mode) => {
+            const normalized = normalizeMode(mode);
+            saveMode(normalized);
+            applyTheme(normalized);
+
+            const elem = document.activeElement;
+            if (elem && typeof elem.blur === 'function') {
+                elem.blur();
+            }
         };
 
         const currentMode = getSavedMode();
         applyTheme(currentMode);
 
+        themeButtons.forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const newMode = btn.getAttribute('data-set-theme');
+                if (newMode) {
+                    setMode(newMode);
+                }
+            });
+        });
+
         switches.forEach((radio) => {
-            // Also handle label clicks
             const label = radio.closest('label');
             if (label) {
                 label.addEventListener('click', () => {
@@ -61,18 +119,15 @@
 
             radio.addEventListener('change', (e) => {
                 if (e.target.checked) {
-                    const newMode = e.target.value;
-                    saveMode(newMode);
-                    applyTheme(newMode);
-
-                    // Close dropdown if open
-                    const dropdown = document.getElementById('theme-mode-dropdown');
-                    if (dropdown) {
-                        const elem = document.activeElement;
-                        if (elem && elem.blur) elem.blur();
-                    }
+                    setMode(e.target.value);
                 }
             });
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'theme_mode' || e.key === 'rfid_theme_mode') {
+                applyTheme(e.newValue || 'auto');
+            }
         });
 
         if (window.matchMedia) {

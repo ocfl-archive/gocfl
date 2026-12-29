@@ -134,6 +134,7 @@ func (s *Server) ListenAndServe(cert, key string) (err error) {
 		"storageroot.gohtml",
 		"object.gohtml",
 		"manifest.gohtml",
+		"external.gohtml",
 		"version.gohtml",
 		"detail.gohtml",
 		"report.gohtml",
@@ -166,6 +167,7 @@ func (s *Server) ListenAndServe(cert, key string) (err error) {
 	//	route.GET("/:id", s.dashboard)
 	route.GET("/object/id/:id", s.loadObjectID)
 	route.GET("/object/id/:id/manifest", s.manifest)
+	route.GET("/object/id/:id/external", s.external)
 	route.GET("/object/id/:id/version/:version", s.version)
 	route.GET("/object/id/:id/detail/:checksum", s.detail)
 	route.GET("/object/id/:id/report", s.report)
@@ -643,9 +645,13 @@ func (s *Server) manifest(c *gin.Context) {
 		Mimetype  string
 		IdxSize   string
 		Migration map[string]string
+		Areas     []string
+		AreasAttr string
 	}
 	var files = map[string]*fEntry{}
 	var filenames []string
+	subPaths := extractSubPaths(s.metadata.Extension)
+	areaCounts := make(map[string]int)
 
 	for cs, file := range s.metadata.Files {
 		extMigrationAny, _ := file.Extension[ext_NNNN_migration.MigrationName]
@@ -658,11 +664,15 @@ func (s *Server) manifest(c *gin.Context) {
 		if extIndexerAny != nil {
 			extIndexer, _ = ext_NNNN_indexer.UnwrapResult(extIndexerAny)
 		}
+		fileAreas := uniqueAreas(extractFileAreas(file.Extension))
+		areasAttr := joinAreaKeys(fileAreas)
 
 		for _, name := range file.InternalName {
 			fe := &fEntry{
 				Checksum:  cs,
 				Migration: map[string]string{},
+				Areas:     areaLabels(fileAreas),
+				AreasAttr: areasAttr,
 			}
 			if extIndexer != nil {
 				fe.Pronom = extIndexer.Pronom
@@ -674,6 +684,9 @@ func (s *Server) manifest(c *gin.Context) {
 			}
 			files[name] = fe
 			filenames = append(filenames, name)
+			for _, a := range fileAreas {
+				areaCounts[a]++
+			}
 		}
 	}
 
@@ -683,10 +696,161 @@ func (s *Server) manifest(c *gin.Context) {
 		"versions":  s.metadata.Versions,
 		"files":     files,
 		"filenames": filenames,
+		"areas":     buildAreaOptions(subPaths, areaCounts),
 	}
 
 	c.HTML(http.StatusOK, "manifest.gohtml", gin.H(params))
 
+}
+
+func (s *Server) external(c *gin.Context) {
+	var err error
+	type idParam struct {
+		ID string `uri:"id" binding:"required"`
+	}
+	var iop idParam
+	if err = c.ShouldBindUri(&iop); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	iop.ID, err = url.PathUnescape(iop.ID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": errors.Wrapf(err, "cannot unescape '%s'", iop.ID).Error()})
+		return
+	}
+
+	if s.object != nil && s.object.GetID() == iop.ID {
+		if s.metadata == nil {
+			extractor := s.object.GetExtractor()
+			s.metadata, err = extractor.GetMetadata()
+			_ = extractor.Close()
+			if err != nil {
+				c.JSON(http.StatusBadRequest, gin.H{"error": errors.Wrapf(err, "cannot get metadata for object %s", s.object.GetID()).Error()})
+				return
+			}
+		}
+	} else {
+		folder, err := s.storageRoot.IdToFolder(iop.ID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": errors.Wrapf(err, "cannot get folder for object %s", iop.ID).Error()})
+			return
+		}
+		objectFS, err := writefs.Sub(s.storageRoot.GetReadFS(), folder)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": errors.Wrapf(err, "cannot create subfs for %v / %s", s.storageRoot.GetReadFS(), folder)})
+			return
+		}
+		s.objectFS = objectFS
+		s.object, err = ocfl.LoadObject(context.Background(), objectFS, nil, s.log)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		defer func() {
+			_ = s.object.Close()
+		}()
+		extractor := s.object.GetExtractor()
+		s.metadata, err = extractor.GetMetadata()
+		_ = extractor.Close()
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": errors.Wrapf(err, "cannot get metadata for object %s", s.object.GetID()).Error()})
+			return
+		}
+	}
+
+	type fEntry struct {
+		Name      string
+		Checksum  string
+		Pronom    string
+		Mimetype  string
+		IdxSize   string
+		Migration map[string]string
+		Versions  []string
+		Areas     []string
+		AreasAttr string
+	}
+	entriesByKey := map[string]*fEntry{}
+	subPaths := extractSubPaths(s.metadata.Extension)
+
+	for cs, file := range s.metadata.Files {
+		extMigrationAny, _ := file.Extension[ext_NNNN_migration.MigrationName]
+		var extMigration *ext_NNNN_migration.MigrationResult
+		if extMigrationAny != nil {
+			extMigration = extMigrationAny.(*ext_NNNN_migration.MigrationResult)
+		}
+		extIndexerAny, _ := file.Extension[ext_NNNN_indexer.IndexerName]
+		var extIndexer *indexer.ResultV2
+		if extIndexerAny != nil {
+			extIndexer, _ = ext_NNNN_indexer.UnwrapResult(extIndexerAny)
+		}
+		fileAreas := uniqueAreas(extractFileAreas(file.Extension))
+		areasAttr := joinAreaKeys(fileAreas)
+		labels := areaLabels(fileAreas)
+
+		for ver, vNames := range file.VersionName {
+			for _, name := range vNames {
+				key := name + "\x00" + cs
+				fe, ok := entriesByKey[key]
+				if !ok {
+					fe = &fEntry{
+						Name:      name,
+						Checksum:  cs,
+						Migration: map[string]string{},
+						Areas:     labels,
+						AreasAttr: areasAttr,
+					}
+					if extIndexer != nil {
+						fe.Pronom = extIndexer.Pronom
+						fe.Mimetype = extIndexer.Mimetype
+						fe.IdxSize = humanize.Bytes(extIndexer.Size)
+					}
+					if extMigration != nil {
+						fe.Migration[extMigration.ID] = extMigration.Source
+					}
+					entriesByKey[key] = fe
+				}
+				if !slices.Contains(fe.Versions, ver) {
+					fe.Versions = append(fe.Versions, ver)
+				}
+			}
+		}
+	}
+
+	files := make([]*fEntry, 0, len(entriesByKey))
+	areaCounts := make(map[string]int)
+	for _, fe := range entriesByKey {
+		slices.Sort(fe.Versions)
+		files = append(files, fe)
+		for _, a := range strings.Split(fe.AreasAttr, ",") {
+			if a == "" {
+				continue
+			}
+			areaCounts[areaKeyToName(a)]++
+		}
+	}
+	slices.SortFunc(files, func(a, b *fEntry) int {
+		if cmp := strings.Compare(a.Name, b.Name); cmp != 0 {
+			return cmp
+		}
+		return strings.Compare(a.Checksum, b.Checksum)
+	})
+
+	id := ""
+	if s.object != nil {
+		id = s.object.GetID()
+	} else if s.metadata != nil {
+		id = s.metadata.ID
+	}
+
+	var params = map[string]any{
+		"title":    "External Names",
+		"id":       id,
+		"versions": s.metadata.Versions,
+		"files":    files,
+		"areas":    buildAreaOptions(subPaths, areaCounts),
+	}
+
+	c.HTML(http.StatusOK, "external.gohtml", gin.H(params))
 }
 
 func (s *Server) version(c *gin.Context) {
@@ -754,9 +918,13 @@ func (s *Server) version(c *gin.Context) {
 		Attr      string
 		OS        string
 		Migration map[string]string
+		Areas     []string
+		AreasAttr string
 	}
 	var files = map[string]*fEntry{}
 	var filenames []string
+	subPaths := extractSubPaths(s.metadata.Extension)
+	areaCounts := make(map[string]int)
 
 	for cs, file := range s.metadata.Files {
 		extMigrationAny, _ := file.Extension[ext_NNNN_migration.MigrationName]
@@ -775,11 +943,16 @@ func (s *Server) version(c *gin.Context) {
 			extFilesystem, _ = extFilesystemAny.(map[string][]*ext_NNNN_filesystem.FileSystemLine)
 		}
 		extFilesystemVersion, _ := extFilesystem[iop.Version]
+		fileAreas := uniqueAreas(extractFileAreas(file.Extension))
+		areasAttr := joinAreaKeys(fileAreas)
+		labels := areaLabels(fileAreas)
 		if vNames, ok := file.VersionName[iop.Version]; ok {
 			for _, name := range vNames {
 				fe := &fEntry{
 					Checksum:  cs,
 					Migration: map[string]string{},
+					Areas:     labels,
+					AreasAttr: areasAttr,
 				}
 				if extMigration != nil {
 					fe.Migration[extMigration.ID] = extMigration.Source
@@ -802,6 +975,9 @@ func (s *Server) version(c *gin.Context) {
 				}
 				files[name] = fe
 				filenames = append(filenames, name)
+				for _, a := range fileAreas {
+					areaCounts[a]++
+				}
 			}
 		}
 	}
@@ -813,6 +989,7 @@ func (s *Server) version(c *gin.Context) {
 		"files":     files,
 		"filenames": filenames,
 		"version":   iop.Version,
+		"areas":     buildAreaOptions(subPaths, areaCounts),
 	}
 
 	c.HTML(http.StatusOK, "version.gohtml", gin.H(params))
@@ -1025,6 +1202,103 @@ func fileMatchesAreas(file *inventory.FileMetadata, reportAreas []string) bool {
 		}
 	}
 	return false
+}
+
+const defaultAreaKey = "__default__"
+
+type AreaOption struct {
+	Key         string
+	Label       string
+	Description string
+	Count       int
+}
+
+func areaNameToKey(area string) string {
+	if area == "" {
+		return defaultAreaKey
+	}
+	return area
+}
+
+func areaKeyToName(key string) string {
+	if key == defaultAreaKey {
+		return ""
+	}
+	return key
+}
+
+func areaLabel(area string) string {
+	if area == "" {
+		return "Default Area"
+	}
+	return area
+}
+
+func uniqueAreas(areas []string) []string {
+	out := make([]string, 0, len(areas))
+	for _, a := range areas {
+		if !slices.Contains(out, a) {
+			out = append(out, a)
+		}
+	}
+	slices.SortFunc(out, func(a, b string) int {
+		if a == "" && b != "" {
+			return -1
+		}
+		if a != "" && b == "" {
+			return 1
+		}
+		return strings.Compare(a, b)
+	})
+	return out
+}
+
+func joinAreaKeys(areas []string) string {
+	keys := make([]string, 0, len(areas))
+	for _, a := range areas {
+		keys = append(keys, areaNameToKey(a))
+	}
+	return strings.Join(keys, ",")
+}
+
+func areaLabels(areas []string) []string {
+	labels := make([]string, 0, len(areas))
+	for _, a := range areas {
+		labels = append(labels, areaLabel(a))
+	}
+	return labels
+}
+
+func buildAreaOptions(subPaths map[string]ext_NNNN_content_subpath.ContentSubPathEntry, counts map[string]int) []AreaOption {
+	options := make([]AreaOption, 0, len(counts))
+	for area, count := range counts {
+		if count <= 0 {
+			continue
+		}
+		entry := subPaths[area]
+		desc := entry.Description
+		if desc == "" && area == "" {
+			desc = "Default Area"
+		}
+		options = append(options, AreaOption{
+			Key:         areaNameToKey(area),
+			Label:       areaLabel(area),
+			Description: desc,
+			Count:       count,
+		})
+	}
+	slices.SortFunc(options, func(a, b AreaOption) int {
+		aEmpty := a.Key == defaultAreaKey
+		bEmpty := b.Key == defaultAreaKey
+		if aEmpty && !bEmpty {
+			return -1
+		}
+		if !aEmpty && bEmpty {
+			return 1
+		}
+		return strings.Compare(a.Label, b.Label)
+	})
+	return options
 }
 
 func (s *Server) displayObject(c *gin.Context) {
@@ -1641,6 +1915,11 @@ func (s *Server) report(c *gin.Context) {
 		}
 	}
 	reportAreas = cleanReportAreas
+	if len(reportAreas) == 0 {
+		if _, hasContent := subPaths["content"]; hasContent {
+			reportAreas = []string{"content"}
+		}
+	}
 
 	for _, file := range s.metadata.Files {
 		if !fileMatchesAreas(file, reportAreas) {

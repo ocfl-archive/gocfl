@@ -65,9 +65,9 @@
                         Indexer & Metadata
                     </button>
                     {{ end }}
-                    {{ if or $status.Thumbnail $status.Migration }}
+                    {{ if $status.Migration }}
                     <button type="button" role="tab" class="tab tab-bordered font-semibold text-xs sm:text-sm pb-3" id="tab-btn-migration" onclick="switchDetailTab('migration')">
-                        {{ if and $status.Thumbnail $status.Migration }}Thumbnail & Migration{{ else if $status.Thumbnail }}Thumbnail{{ else }}Migration{{ end }}
+                        Migration
                     </button>
                     {{ end }}
                 </div>
@@ -76,6 +76,46 @@
             <div class="card-body p-4 sm:p-6">
                 <!-- Tab 1: Overview & Checksums -->
                 <div id="tab-pane-general" class="space-y-6">
+                    {{ if $status.Thumbnail }}
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-base-content">Thumbnail Preview</h4>
+                        <div class="card bg-base-200/30 border border-base-200 p-4 rounded-xl">
+                            {{ if eq $status.Thumbnail.ThumbDigest $status.Checksum }}
+                                <div class="mb-2">
+                                    <span class="badge badge-info badge-sm">This file is a Thumbnail</span>
+                                </div>
+                                <div class="text-xs">
+                                    <strong>Thumbnail Source:</strong>
+                                    {{ range $key, $sn := $status.Thumbnail.SourceName }}
+                                        {{ if gt $key 0 }}, {{ end }}
+                                        <a href="{{ $status.Thumbnail.SourceDigest }}" class="font-mono text-primary hover:underline">{{ $sn }}</a>
+                                    {{ end }}
+                                </div>
+                            {{ else }}
+                                <div class="mb-3 text-xs">
+                                    <strong>Process:</strong> <span class="badge badge-neutral badge-xs">{{ $status.Thumbnail.ID }}</span>
+                                    {{ if $status.Thumbnail.Filename }}
+                                        <span class="text-base-content/60 font-mono ml-2">({{ $status.Thumbnail.Filename }})</span>
+                                    {{ end }}
+                                </div>
+                                {{ if $status.Thumbnail.Error }}
+                                    <div class="alert alert-error text-xs py-2 mb-3 rounded-lg">{{ $status.Thumbnail.Error }}</div>
+                                {{ end }}
+                                {{ if and (not $status.Thumbnail.Error) $status.Thumbnail.Filename }}
+                                    {{- $overviewThumbUrl := "" }}
+                                    {{- if eq $status.Thumbnail.StorageType "extension" }}
+                                        {{- $overviewThumbUrl = printf "../extension/NNNN-thumbnail/download/%s" $status.Thumbnail.Filename }}
+                                    {{- else }}
+                                        {{- $overviewThumbUrl = printf "../download/%s/%s" $status.Thumbnail.ThumbDigest (basename $status.Thumbnail.Filename) }}
+                                    {{- end }}
+                                    <div class="text-center p-4 bg-base-100 border border-base-200 rounded-xl">
+                                        <img src="{{ $overviewThumbUrl }}" alt="Thumbnail Image" class="thumb-preview-img mx-auto shadow-sm rounded-lg border border-base-200" />
+                                    </div>
+                                {{ end }}
+                            {{ end }}
+                        </div>
+                    </div>
+                    {{ end }}
                     <div>
                         <h4 class="font-bold text-sm text-base-content mb-3">Checksums & Fixity</h4>
                         <div class="overflow-x-auto rounded-xl border border-base-200">
@@ -269,49 +309,9 @@
                 </div>
                 {{ end }}
 
-                <!-- Tab 4: Thumbnail & Migration -->
-                {{ if or $status.Thumbnail $status.Migration }}
+                <!-- Tab 4: Migration -->
+                {{ if $status.Migration }}
                 <div id="tab-pane-migration" class="hidden space-y-6">
-                    {{ if $status.Thumbnail }}
-                    <div class="space-y-3">
-                        <h4 class="font-bold text-sm text-base-content">Thumbnail Preview</h4>
-                        <div class="card bg-base-200/30 border border-base-200 p-4 rounded-xl">
-                            {{ if eq $status.Thumbnail.ThumbDigest $status.Checksum }}
-                                <div class="mb-2">
-                                    <span class="badge badge-info badge-sm">This file is a Thumbnail</span>
-                                </div>
-                                <div class="text-xs">
-                                    <strong>Thumbnail Source:</strong>
-                                    {{ range $key, $sn := $status.Thumbnail.SourceName }}
-                                        {{ if gt $key 0 }}, {{ end }}
-                                        <a href="{{ $status.Thumbnail.SourceDigest }}" class="font-mono text-primary hover:underline">{{ $sn }}</a>
-                                    {{ end }}
-                                </div>
-                            {{ else }}
-                                <div class="mb-3 text-xs">
-                                    <strong>Process:</strong> <span class="badge badge-neutral badge-xs">{{ $status.Thumbnail.ID }}</span>
-                                    {{ if $status.Thumbnail.Filename }}
-                                        <span class="text-base-content/60 font-mono ml-2">({{ $status.Thumbnail.Filename }})</span>
-                                    {{ end }}
-                                </div>
-                                {{ if $status.Thumbnail.Error }}
-                                    <div class="alert alert-error text-xs py-2 mb-3 rounded-lg">{{ $status.Thumbnail.Error }}</div>
-                                {{ end }}
-                                {{- $imgUrl := "" }}
-                                {{- if eq $status.Thumbnail.StorageType "extension" }}
-                                    {{- $imgUrl = printf "../extension/NNNN-thumbnail/download/%s" $status.Thumbnail.Filename }}
-                                {{- else }}
-                                    {{- $imgUrl = printf "../download/%s/%s" $status.Thumbnail.ThumbDigest (basename $status.Thumbnail.Filename) }}
-                                {{- end }}
-                                <div class="text-center p-4 bg-base-100 border border-base-200 rounded-xl">
-                                    <img src="{{ $imgUrl }}" alt="Thumbnail Image" class="thumb-preview-img mx-auto shadow-sm rounded-lg border border-base-200" />
-                                </div>
-                            {{ end }}
-                        </div>
-                    </div>
-                    {{ end }}
-
-                    {{ if $status.Migration }}
                     <div class="space-y-3">
                         <h4 class="font-bold text-sm text-base-content">Migration Details</h4>
                         <div class="card bg-base-200/30 border border-base-200 p-4 rounded-xl text-xs space-y-2">
@@ -327,7 +327,6 @@
                             </div>
                         </div>
                     </div>
-                    {{ end }}
                 </div>
                 {{ end }}
             </div>
