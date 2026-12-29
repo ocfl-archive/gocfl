@@ -39,18 +39,41 @@ func TestPromptConfigFolder(t *testing.T) {
 	cwd, err := os.Getwd()
 	require.NoError(t, err)
 
-	t.Run("select home folder", func(t *testing.T) {
+	origDefaultPath := config.DefaultPath
+	config.DefaultPath = []string{"~/.gocfl/gocfl.toml", "/etc/gocfl.toml", "/opt/gocfl/gocfl.toml"}
+	t.Cleanup(func() { config.DefaultPath = origDefaultPath })
+
+	expectedHome := filepath.ToSlash(filepath.Join(homeDir, ".gocfl"))
+
+	t.Run("select first default config folder resolves tilde", func(t *testing.T) {
 		var out bytes.Buffer
 		folder, err := promptConfigFolder(strings.NewReader("1\n"), &out)
 		require.NoError(t, err)
-		require.Equal(t, filepath.ToSlash(filepath.Join(homeDir, "gocfl")), folder)
-		require.Contains(t, out.String(), "Home folder:")
+		require.Equal(t, expectedHome, folder)
+		require.NotContains(t, out.String(), "~")
+		require.Contains(t, out.String(), "Default config folder: "+expectedHome)
+		require.Contains(t, out.String(), "Default config folder: /etc")
+		require.Contains(t, out.String(), "Default config folder: /opt/gocfl")
 		require.Contains(t, out.String(), "Current folder:")
+	})
+
+	t.Run("select second default config folder", func(t *testing.T) {
+		var out bytes.Buffer
+		folder, err := promptConfigFolder(strings.NewReader("2\n"), &out)
+		require.NoError(t, err)
+		require.Equal(t, "/etc", folder)
+	})
+
+	t.Run("select third default config folder", func(t *testing.T) {
+		var out bytes.Buffer
+		folder, err := promptConfigFolder(strings.NewReader("3\n"), &out)
+		require.NoError(t, err)
+		require.Equal(t, "/opt/gocfl", folder)
 	})
 
 	t.Run("select current folder", func(t *testing.T) {
 		var out bytes.Buffer
-		folder, err := promptConfigFolder(strings.NewReader("2\n"), &out)
+		folder, err := promptConfigFolder(strings.NewReader("4\n"), &out)
 		require.NoError(t, err)
 		require.Equal(t, filepath.ToSlash(cwd), folder)
 	})
@@ -58,7 +81,7 @@ func TestPromptConfigFolder(t *testing.T) {
 	t.Run("select custom path", func(t *testing.T) {
 		var out bytes.Buffer
 		custom := filepath.ToSlash(filepath.Join(t.TempDir(), "custom"))
-		folder, err := promptConfigFolder(strings.NewReader("3\n"+custom+"\n"), &out)
+		folder, err := promptConfigFolder(strings.NewReader("5\n"+custom+"\n"), &out)
 		require.NoError(t, err)
 		require.Equal(t, custom, folder)
 		require.Contains(t, out.String(), "Enter config folder path:")
@@ -74,7 +97,7 @@ func TestPromptConfigFolder(t *testing.T) {
 
 	t.Run("cancel option", func(t *testing.T) {
 		var out bytes.Buffer
-		_, err := promptConfigFolder(strings.NewReader("4\n"), &out)
+		_, err := promptConfigFolder(strings.NewReader("6\n"), &out)
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "aborted")
 	})
@@ -88,7 +111,7 @@ func TestPromptConfigFolder(t *testing.T) {
 
 	t.Run("custom path empty returns error", func(t *testing.T) {
 		var out bytes.Buffer
-		_, err := promptConfigFolder(strings.NewReader("3\n\n"), &out)
+		_, err := promptConfigFolder(strings.NewReader("5\n\n"), &out)
 		require.Error(t, err)
 	})
 }

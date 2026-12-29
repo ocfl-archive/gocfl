@@ -16,6 +16,8 @@ package config
 
 import (
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	"emperror.dev/errors"
@@ -34,6 +36,23 @@ import (
 //const DefaultPath = "~/.gocfl/gocfl.toml"
 
 var DefaultPath = []string{"~/.gocfl/gocfl.toml", "/etc/gocfl.toml", "/opt/gocfl/gocfl.toml"}
+
+// DefaultConfigFolders returns the unique parent directories of DefaultPath
+// with leading ~ resolved via util.Fullpath.
+func DefaultConfigFolders() []string {
+	folders := make([]string, 0, len(DefaultPath))
+	for _, def := range DefaultPath {
+		full, err := util.Fullpath(def)
+		if err != nil {
+			continue
+		}
+		dir := filepath.ToSlash(filepath.Dir(full))
+		if !slices.Contains(folders, dir) {
+			folders = append(folders, dir)
+		}
+	}
+	return folders
+}
 
 type InitConfig struct {
 	OCFLVersion                string                   `toml:"ocflversion"`

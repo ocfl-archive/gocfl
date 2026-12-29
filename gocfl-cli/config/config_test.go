@@ -171,3 +171,24 @@ func TestLoadGOCFLConfigWithProfile_InvalidName(t *testing.T) {
 	require.Nil(t, conf)
 	require.Contains(t, err.Error(), "invalid profile name")
 }
+
+func TestDefaultConfigFolders(t *testing.T) {
+	homeDir, err := os.UserHomeDir()
+	require.NoError(t, err)
+
+	orig := DefaultPath
+	DefaultPath = []string{
+		"~/.gocfl/gocfl.toml",
+		"~/.gocfl/other.toml",
+		"/etc/gocfl.toml",
+		"/opt/gocfl/gocfl.toml",
+	}
+	t.Cleanup(func() { DefaultPath = orig })
+
+	folders := DefaultConfigFolders()
+	require.Equal(t, []string{
+		filepath.ToSlash(filepath.Join(homeDir, ".gocfl")),
+		"/etc",
+		"/opt/gocfl",
+	}, folders)
+}

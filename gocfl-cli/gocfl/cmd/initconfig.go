@@ -21,11 +21,13 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
+	"github.com/ocfl-archive/gocfl/gocfl-cli/v4/config"
 	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfl/util"
 	"github.com/ocfl-archive/gocfl/gocfl-core/v4/pkg/ocfllogger"
@@ -95,11 +97,7 @@ func doInitConfigConf(cmd *cobra.Command) error {
 }
 
 func promptConfigFolder(in io.Reader, out io.Writer) (string, error) {
-	homeDir, homeErr := os.UserHomeDir()
-	homeOption := ""
-	if homeErr == nil && homeDir != "" {
-		homeOption = filepath.ToSlash(filepath.Join(homeDir, "gocfl"))
-	}
+	defaultFolders := config.DefaultConfigFolders()
 	cwd, cwdErr := os.Getwd()
 	cwdOption := ""
 	if cwdErr == nil && cwd != "" {
@@ -107,19 +105,24 @@ func promptConfigFolder(in io.Reader, out io.Writer) (string, error) {
 	}
 
 	_, _ = fmt.Fprintln(out, "No config folder specified. Where should the configuration files be saved?")
-	if homeOption != "" {
-		_, _ = fmt.Fprintf(out, "  1) Home folder: %s\n", homeOption)
-	} else {
-		_, _ = fmt.Fprintln(out, "  1) Home folder (unavailable)")
+	optionIdx := 1
+	for _, folder := range defaultFolders {
+		_, _ = fmt.Fprintf(out, "  %d) Default config folder: %s\n", optionIdx, folder)
+		optionIdx++
 	}
+	cwdIdx := optionIdx
 	if cwdOption != "" {
-		_, _ = fmt.Fprintf(out, "  2) Current folder: %s\n", cwdOption)
+		_, _ = fmt.Fprintf(out, "  %d) Current folder: %s\n", cwdIdx, cwdOption)
 	} else {
-		_, _ = fmt.Fprintln(out, "  2) Current folder (unavailable)")
+		_, _ = fmt.Fprintf(out, "  %d) Current folder (unavailable)\n", cwdIdx)
 	}
-	_, _ = fmt.Fprintln(out, "  3) Custom path")
-	_, _ = fmt.Fprintln(out, "  4) Cancel")
-	_, _ = fmt.Fprint(out, "Select an option [1-4] or enter a path: ")
+	optionIdx++
+	customIdx := optionIdx
+	_, _ = fmt.Fprintf(out, "  %d) Custom path\n", customIdx)
+	optionIdx++
+	cancelIdx := optionIdx
+	_, _ = fmt.Fprintf(out, "  %d) Cancel\n", cancelIdx)
+	_, _ = fmt.Fprintf(out, "Select an option [1-%d] or enter a path: ", cancelIdx)
 
 	reader := bufio.NewReader(in)
 	line, err := reader.ReadString('\n')
@@ -131,33 +134,37 @@ func promptConfigFolder(in io.Reader, out io.Writer) (string, error) {
 		return "", errors.New("no config folder specified; provide a path argument: gocfl initconfig <path>")
 	}
 
-	switch choice {
-	case "1":
-		if homeOption == "" {
-			return "", errors.New("cannot determine home directory; please specify a path argument: gocfl initconfig <path>")
-		}
-		return homeOption, nil
-	case "2":
-		if cwdOption == "" {
-			return "", errors.New("cannot determine current directory; please specify a path argument: gocfl initconfig <path>")
-		}
-		return cwdOption, nil
-	case "3":
-		_, _ = fmt.Fprint(out, "Enter config folder path: ")
-		customLine, err := reader.ReadString('\n')
-		if err != nil && !errors.Is(err, io.EOF) {
-			return "", errors.Wrap(err, "cannot read custom config folder path")
-		}
-		customPath := strings.TrimSpace(customLine)
-		if customPath == "" {
-			return "", errors.New("no config folder path entered; aborting")
-		}
-		return customPath, nil
-	case "4", "q", "Q", "quit", "cancel":
+	switch strings.ToLower(choice) {
+	case "q", "quit", "cancel":
 		return "", errors.New("initconfig aborted by user")
-	default:
-		return choice, nil
 	}
+
+	if idx, err := strconv.Atoi(choice); err == nil {
+		switch {
+		case idx >= 1 && idx <= len(defaultFolders):
+			return defaultFolders[idx-1], nil
+		case idx == cwdIdx:
+			if cwdOption == "" {
+				return "", errors.New("cannot determine current directory; please specify a path argument: gocfl initconfig <path>")
+			}
+			return cwdOption, nil
+		case idx == customIdx:
+			_, _ = fmt.Fprint(out, "Enter config folder path: ")
+			customLine, err := reader.ReadString('\n')
+			if err != nil && !errors.Is(err, io.EOF) {
+				return "", errors.Wrap(err, "cannot read custom config folder path")
+			}
+			customPath := strings.TrimSpace(customLine)
+			if customPath == "" {
+				return "", errors.New("no config folder path entered; aborting")
+			}
+			return customPath, nil
+		case idx == cancelIdx:
+			return "", errors.New("initconfig aborted by user")
+		}
+	}
+
+	return choice, nil
 }
 
 // extensionConfigPrefix maps well-known extension names to their legacy TOML
